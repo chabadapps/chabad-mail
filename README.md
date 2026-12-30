@@ -2,7 +2,7 @@
 
 An email program made for Chabad institutions. Write to your community one person at a time, see who read it, and keep everyone's details in one place. It runs on your own website.
 
-**[Download](https://github.com/chabadapps/chabad-mail/releases/latest)** · **[See more pictures](https://www.chabadbuffalo.com/apps/mail/)** · **[Setup guide](SETUP.md)**
+**[Download](https://github.com/chabadapps/chabad-mail/releases/latest)** · **[See more pictures](https://www.chabadapps.com/mail/)** · **[Setup guide](SETUP.md)**
 
 ![Inbox](docs/inbox.jpg)
 
@@ -91,5 +91,3 @@ Email [apps@chabadbuffalo.com](mailto:apps@chabadbuffalo.com). Please don't send
 GPL v2 or later. See [LICENSE](LICENSE). You may use it, change it and pass it on; versions you pass on must stay open too.
 
 Includes PHPMailer (LGPL 2.1) and the MaxMind reader (Apache 2.0). Location data by [DB-IP](https://db-ip.com) (CC BY 4.0).
-
-Made by [ChabadBuffalo.com](https://www.chabadbuffalo.com/).

@@ -3,7 +3,8 @@
  * Plugin Name: Chabad Mail
  * Description: A Gmail-style email client for your Chabad house at yoursite/mail (or its own address, like mail.yourdomain.org): all your Gmail inboxes in one place, personal sends to up to 300 people, open and click tracking with the reader's location, a full history of every person from CiviCRM or Chabad Mail's own Contacts, and a phone app. Works with or without CiviCRM. Settings → Chabad Mail to set it up.
  * Version: 2.4.4
- * Author: ChabadBuffalo.com
+ * Author: ChabadApps.com
+ * Author URI: https://www.chabadapps.com/
  * Requires PHP: 8.0
  * License: GPLv2 or later
  */

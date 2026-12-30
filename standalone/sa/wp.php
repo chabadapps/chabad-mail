@@ -926,8 +926,21 @@ function wp_remote_request( $url, $args = array() ) {
 	else { $opt[ CURLOPT_CUSTOMREQUEST ] = $method; if ( null !== $body ) $opt[ CURLOPT_POSTFIELDS ] = (string) $body; elseif ( 'POST' === $method ) $opt[ CURLOPT_POSTFIELDS ] = ''; }
 	if ( defined( 'CURLOPT_REDIR_PROTOCOLS' ) ) $opt[ CURLOPT_REDIR_PROTOCOLS ] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
 	if ( ! $a['blocking'] ) { $opt[ CURLOPT_TIMEOUT_MS ] = 500; $opt[ CURLOPT_NOSIGNAL ] = 1; }
+	$fp = null;
+	if ( $a['stream'] && $a['filename'] ) { // big files go straight to disk, not through memory
+		$fp = @fopen( $a['filename'], 'wb' );
+		if ( ! $fp ) return new WP_Error( 'http_request_failed', 'Could not write ' . basename( $a['filename'] ) . '.' );
+		unset( $opt[ CURLOPT_RETURNTRANSFER ] );
+		$opt[ CURLOPT_HEADER ] = false; $opt[ CURLOPT_FILE ] = $fp;
+	}
 	curl_setopt_array( $ch, $opt );
 	$raw = curl_exec( $ch );
+	if ( $fp ) {
+		fclose( $fp );
+		$e = false === $raw ? curl_error( $ch ) : ''; $code = (int) curl_getinfo( $ch, CURLINFO_RESPONSE_CODE );
+		curl_close( $ch );
+		return $e ? new WP_Error( 'http_request_failed', $e ) : array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => $code, 'message' => '' ), 'cookies' => array(), 'filename' => $a['filename'] );
+	}
 	if ( ! $a['blocking'] ) { curl_close( $ch ); return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => false, 'message' => false ), 'cookies' => array() ); }
 	if ( false === $raw ) { $e = curl_error( $ch ); curl_close( $ch ); return new WP_Error( 'http_request_failed', $e ? $e : 'The request failed.' ); }
 	$code = (int) curl_getinfo( $ch, CURLINFO_RESPONSE_CODE );
@@ -940,8 +953,7 @@ function wp_remote_request( $url, $args = array() ) {
 		if ( 0 === $i ) { $msg = trim( (string) preg_replace( '#^HTTP/\S+\s+\d+\s*#', '', $l ) ); continue; }
 		if ( strpos( $l, ':' ) ) { list( $k, $v ) = explode( ':', $l, 2 ); $k = strtolower( trim( $k ) ); $v = trim( $v ); $rh[ $k ] = isset( $rh[ $k ] ) ? array_merge( (array) $rh[ $k ], array( $v ) ) : $v; }
 	}
-	if ( $a['stream'] && $a['filename'] ) file_put_contents( $a['filename'], $resp );
-	return array( 'headers' => $rh, 'body' => $a['stream'] ? '' : $resp, 'response' => array( 'code' => $code, 'message' => $msg ), 'cookies' => array(), 'filename' => $a['filename'] );
+	return array( 'headers' => $rh, 'body' => $resp, 'response' => array( 'code' => $code, 'message' => $msg ), 'cookies' => array(), 'filename' => $a['filename'] );
 }
 function wp_remote_get( $url, $args = array() ) { $args['method'] = 'GET'; return wp_remote_request( $url, $args ); }
 function wp_remote_post( $url, $args = array() ) { $args['method'] = 'POST'; return wp_remote_request( $url, $args ); }

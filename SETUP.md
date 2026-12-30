@@ -187,9 +187,9 @@ From the command line in that folder: `php cron.php status` (when jobs last ran)
 
 ## If cities are missing
 
-This can happen without WordPress: the city list is a large download, and it fails when the server gives PHP less than about 128 MB of memory. Everything else in Chabad Mail still works; opens and clicks then show only the country, or no place at all.
+**Fixed in 2.4.5.** Before that, without WordPress, the city list (a large download) failed when the server gave PHP less than about 128 MB of memory. If you have an older version, update first. It can still be missing when the server can't reach the download or the disk is full. Everything else in Chabad Mail still works; opens and clicks then show only the country, or no place at all.
 
-> **Claude:** always check this on an install without WordPress, and don't skip it silently. If cities don't work after the steps below, **say so plainly to the shliach you are installing it for**: that cities are not showing, why, what you tried, and what they can do (usually ask the host to raise PHP's `memory_limit` to 256 MB). Put it in your report at the end too.
+> **Claude:** always check this on an install without WordPress, and don't skip it silently. If cities don't work after the steps below, **say so plainly to the shliach you are installing it for**: that cities are not showing, why, what you tried, and what they can do (update to the newest version, or ask the host to allow the download). Put it in your report at the end too.
 
 1. Wait 10 minutes and reload **Settings → Location of opens and clicks**. *✓ Ready* means the city list is there. *Downloading…* for longer than that means it failed.
 2. Without WordPress, run this in Chabad Mail's folder, as the site's own user. It downloads the list again with more memory and changes nothing else:
@@ -197,7 +197,7 @@ This can happen without WordPress: the city list is a large download, and it fai
    php -d memory_limit=512M -r 'define("CBM_SA_DIR",getcwd()); define("CBM_SA_CRON",true); $_SERVER["REQUEST_URI"]="/cron.php"; require "sa/boot.php"; print_r(cbm_geo_refresh(true));'
    ```
    `[city] => updated` means it worked. `failed` means the server could not reach `download.db-ip.com` or the disk is full (it needs about 200 MB free).
-3. The list is refreshed every month, so also set `memory_limit` to 256M for this site in the hosting panel, or it will fail again next month and keep the old list.
+3. The list is refreshed every month. If you stay on a version before 2.4.5, also set `memory_limit` to 256M for this site in the hosting panel, or it will fail again next month and keep the old list.
 4. Test again with a **click from a phone on cell data**. Don't judge by an open in Gmail, Yahoo or Apple Mail: those never show the reader's own city, and that is not a fault.
 
 ## Updating

@@ -2,7 +2,7 @@
 
 An email program made for Chabad institutions. Write to your community one person at a time, see who read it, and keep everyone's details in one place. It runs on your own website.
 
-**[Download](https://github.com/chabadbuffalo/chabad-mail/releases/latest)** · **[See more pictures](https://www.chabadbuffalo.com/apps/mail/)** · **[Setup guide](SETUP.md)**
+**[Download](https://github.com/chabadapps/chabad-mail/releases/latest)** · **[See more pictures](https://www.chabadbuffalo.com/apps/mail/)** · **[Setup guide](SETUP.md)**
 
 ![Inbox](docs/inbox.jpg)
 
@@ -51,7 +51,7 @@ It depends on what the other system allows, so ask Claude to check yours first a
 
 ## Install
 
-1. Download `chabad-mail-plugin.zip` from the [latest release](https://github.com/chabadbuffalo/chabad-mail/releases/latest).
+1. Download `chabad-mail-plugin.zip` from the [latest release](https://github.com/chabadapps/chabad-mail/releases/latest).
 2. Back up your website.
 3. In WordPress, go to **Plugins → Add New → Upload Plugin**, choose the file and activate it.
 4. Open **Settings → Chabad Mail** and follow the checklist.

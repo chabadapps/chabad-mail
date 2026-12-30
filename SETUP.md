@@ -125,6 +125,7 @@ Chabad Mail already sends `no-store` headers, so most caches respect it. If the 
 4. Click a link in that email. Activity shows the click.
 5. Click your own name anywhere. The person popup opens with everything about you (from Contacts or CiviCRM).
 6. Without CiviCRM: open **Contacts**, check you're there, and try **Import** with a small CSV.
+7. **Check that cities show, and tell the shliach the result.** About 10 minutes after installing, open **Settings → Location of opens and clicks**: it should say **✓ Ready**. Then click the link in your test email from a phone on cell data: Activity should show a city. If it doesn't, see [If cities are missing](#if-cities-are-missing).
 
 ## 10. Optional extras
 
@@ -184,6 +185,21 @@ From the command line in that folder: `php cron.php status` (when jobs last ran)
 **Moving to another address:** change `CBM_SA_URL` in `config.php`, then update the Google *Return address* (shown in Settings) and any webhook addresses.
 **Removing:** delete the folder and the database. The private files folder `cb-mail-files` sits next to the document root (or in `data/` when the host doesn't allow that).
 
+## If cities are missing
+
+This can happen without WordPress: the city list is a large download, and it fails when the server gives PHP less than about 128 MB of memory. Everything else in Chabad Mail still works; opens and clicks then show only the country, or no place at all.
+
+> **Claude:** always check this on an install without WordPress, and don't skip it silently. If cities don't work after the steps below, **say so plainly to the shliach you are installing it for**: that cities are not showing, why, what you tried, and what they can do (usually ask the host to raise PHP's `memory_limit` to 256 MB). Put it in your report at the end too.
+
+1. Wait 10 minutes and reload **Settings → Location of opens and clicks**. *✓ Ready* means the city list is there. *Downloading…* for longer than that means it failed.
+2. Without WordPress, run this in Chabad Mail's folder, as the site's own user. It downloads the list again with more memory and changes nothing else:
+   ```bash
+   php -d memory_limit=512M -r 'define("CBM_SA_DIR",getcwd()); define("CBM_SA_CRON",true); $_SERVER["REQUEST_URI"]="/cron.php"; require "sa/boot.php"; print_r(cbm_geo_refresh(true));'
+   ```
+   `[city] => updated` means it worked. `failed` means the server could not reach `download.db-ip.com` or the disk is full (it needs about 200 MB free).
+3. The list is refreshed every month, so also set `memory_limit` to 256M for this site in the hosting panel, or it will fail again next month and keep the old list.
+4. Test again with a **click from a phone on cell data**. Don't judge by an open in Gmail, Yahoo or Apple Mail: those never show the reader's own city, and that is not a fault.
+
 ## Updating
 
 WordPress: replace the `wp-content/plugins/cb-mail` folder with the new one (settings, connected accounts and history are kept in the database). Then deactivate and activate the plugin once, so any new tables are added.
@@ -219,6 +235,8 @@ Learned while building and changing this app. Read the steps above first.
 
 - **An open is a hint, not proof.** Gmail, Yahoo and Apple load pictures through their own servers, and security scanners open links by themselves. Never tell the owner "this person read it" from an open alone.
 - **The place of a Gmail open is Google's, not the reader's.** There is no way around it. Only a click shows the reader's own connection, so keep the app's careful wording if you change those screens.
+
+- **Check that cities work before you say the install is done.** Without WordPress they may not show on a small server. Follow [If cities are missing](#if-cities-are-missing), and if they still don't, tell the shliach.
 
 **Shabbat**
 

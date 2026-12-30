@@ -120,7 +120,7 @@ Chabad Mail already sends `no-store` headers, so most caches respect it. If the 
 ## 9. Test
 
 1. Open yoursite.org/mail. The Inbox shows mail from the connected accounts.
-2. **Compose** → To: your own personal email → write something → **Send test**. A copy arrives marked [Test].
+2. **Compose** → To: any name → write something → **Send test**. A copy marked [Test] arrives in the inbox of the From address, not at the person in To.
 3. Send a real email to yourself and open it on your phone. Within a minute **Activity** shows the open. Opens from your own computer while signed in to Chabad Mail are deliberately not counted.
 4. Click a link in that email. Activity shows the click.
 5. Click your own name anywhere. The person popup opens with everything about you (from Contacts or CiviCRM).
@@ -195,3 +195,43 @@ Deactivate and delete the plugin in wp-admin. Its tables (`*_cbm_*`), options (`
 ## Privacy
 
 Contacts, tracking and settings are kept on the Chabad institution's own server. Emails pass through the mail service you use (Gmail, SMTP2GO, Amazon SES or another), like any email does, and that service sees them. Gmail keys are encrypted. The location of an open or click is looked up on the server itself, from downloaded databases; readers' IP addresses are not sent out for the lookup. Phone notifications pass through the browser's push service encrypted for that phone; if one arrives empty, the phone asks the site for the text. Opens and clicks are recorded per person for the Chabad institution's own use. If you connect ChatGPT, what you ask it to look up or send (names, addresses, the email itself, open and click results) goes to ChatGPT; nothing is shared until you connect it.
+
+## Tips for Claude (or another AI)
+
+Learned while building and changing this app. Read the steps above first.
+
+**How to work**
+
+- **Go one step at a time, in plain words.** Many people have never opened Google Cloud or a DNS page: tell them which button to press, then wait until they say what they see.
+- **Keep a CHANGES.md outside the app's folder** listing every file you changed and why, because an update replaces the app's files.
+- **Look at the mail records the domain already has before adding any.** A domain may have only one SPF record: add the new service to the existing one, because a second one breaks both.
+- **Don't touch the MX records.** Chabad Mail does not receive mail by itself, and a wrong MX record stops the whole office's email.
+
+**Testing without bothering anyone**
+
+- **Never send a test to a real list.** Use one or two addresses of the owner's, and made-up people in Contacts.
+- **"Send test" goes to the From address itself**, not to the people on the To line, and it is not tracked. To test opens and clicks, send a real email to yourself.
+- **Test opens from a phone or browser that is not signed in to the app.** Your own signed-in views are left out, so it can look as if tracking is broken.
+- **Before sending again, check Sent and Activity.** If a send seems stuck, find out whether it reached the server first, or people get it twice.
+- **Test with a photo attached, from the computer they really use.** Small emails can work while a large upload stalls.
+
+**What the numbers mean**
+
+- **An open is a hint, not proof.** Gmail, Yahoo and Apple load pictures through their own servers, and security scanners open links by themselves. Never tell the owner "this person read it" from an open alone.
+- **The place of a Gmail open is Google's, not the reader's.** There is no way around it. Only a click shows the reader's own connection, so keep the app's careful wording if you change those screens.
+
+**Shabbat**
+
+- **Scheduled emails can't be set between Friday 3 PM and the end of Saturday**, so set the right time zone. **Two things are not covered:** Yom Tov, and pressing Send right then. Tell the owner, and plan holiday emails around it.
+
+**Phones**
+
+- **On an iPhone, notifications work only from the Home Screen app.** Add it there first, then switch them on.
+- **If a notification arrives without details, open the app once** on that phone. It then gives the server the keys needed to put the text inside.
+- **Notification badges on Android must be a white shape on a transparent background.** A full-color picture shows as a white square.
+- **If Android will not reinstall right after an uninstall, restart the phone** before looking for a fault on the server.
+
+**Changing the app**
+
+- **Ask before connecting a CRM whether new people should be added to it.** Some want every address saved, others don't want their donor database filled with one-time contacts.
+- **Keep it close to Gmail.** People already know where things are there, and it is the design that needed the least explaining.

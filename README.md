@@ -58,6 +58,8 @@ It depends on what the other system allows, so ask Claude to check yours first a
 
 Not using WordPress? Download `chabad-mail-standalone.zip` and see [SETUP.md](SETUP.md#without-wordpress).
 
+**Using Claude or another AI?** Give it the folder and ask it to read [SETUP.md](SETUP.md) first. At the end are tips for the AI, from what we learned while making this app.
+
 ## Setup
 
 1. **Connect Gmail** (optional). This takes about 10 minutes on Google's website.

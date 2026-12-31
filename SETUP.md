@@ -240,7 +240,7 @@ Learned while building and changing this app. Read the steps above first.
 
 **Shabbat**
 
-- **Scheduled emails can't be set between Friday 3 PM and the end of Saturday**, so set the right time zone. **Two things are not covered:** Yom Tov, and pressing Send right then. Tell the owner, and plan holiday emails around it.
+- **"No scheduled emails on Shabbat" is off until someone turns it on** (Settings, new in 3.0; before that it was always on). Ask the owner, and set the hours together: Friday should start before the earliest candle lighting of the year, and Saturday should end after the latest nightfall. Set the right time zone too. **Two things are not covered:** Yom Tov, and pressing Send right then. Tell the owner, and plan holiday emails around it.
 
 **Phones**
 

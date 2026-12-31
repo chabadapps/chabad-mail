@@ -223,7 +223,7 @@ function cbm_mcp_tools() {
 		'separate' => array( 'type' => 'boolean', 'description' => 'Default true: each person gets their own email with only their address. false = one shared email.' ),
 		'signature' => array( 'type' => 'boolean', 'description' => 'Default true.' ),
 	), 'required' => array( 'subject', 'body' ) );
-	$send = $mail; $send['properties']['send_at'] = array( 'type' => 'string', 'description' => 'Optional: schedule instead of sending now, e.g. 2026-12-14T09:00 (local time). Not on Shabbat.' );
+	$send = $mail; $send['properties']['send_at'] = array( 'type' => 'string', 'description' => 'Optional: schedule instead of sending now, e.g. 2026-12-14T09:00 (local time).' . ( cbm_shab()['on'] ? ' Not on Shabbat.' : '' ) );
 	$ro = array( 'readOnlyHint' => true, 'destructiveHint' => false, 'openWorldHint' => false );
 	return array(
 		array( 'name' => 'get_info', 'title' => 'Chabad Mail settings', 'description' => 'From addresses, default From, saved groups, size limits and the current local time. Call once at the start.', 'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ), 'annotations' => $ro ),
@@ -238,7 +238,7 @@ function cbm_mcp_tools() {
 function cbm_gpt_for() { $f = trim( (string) get_option( 'cbm_gpt_for', '' ) ); return '' !== $f ? $f : wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); }
 
 function cbm_mcp_instructions() {
-	return 'Chabad Mail sends tracked emails for ' . cbm_gpt_for() . '. Look people up with find_people; never guess addresses; if several match, ask. Before send_email, show From, To, Subject and the full text and wait for the user to say send. For several people greet with {first_name}. Rabbis are always "Rabbi + first name". Write warm, short and plain. No signature (added automatically). Never schedule on Shabbat. '
+	return 'Chabad Mail sends tracked emails for ' . cbm_gpt_for() . '. Look people up with find_people; never guess addresses; if several match, ask. Before send_email, show From, To, Subject and the full text and wait for the user to say send. For several people greet with {first_name}. Rabbis are always "Rabbi + first name". Write warm, short and plain. No signature (added automatically). ' . ( cbm_shab()['on'] ? 'Never schedule on Shabbat. ' : '' )
 		. 'List or event emails get {unsubscribe} on its own last line; personal emails do not. After sending, give the email_id; use list_emails / get_email_tracking for who opened or clicked.';
 }
 

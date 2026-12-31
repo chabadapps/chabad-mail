@@ -192,7 +192,7 @@ function cbm_fu_r_cancel( WP_REST_Request $req ) {
 function cbm_fu_r_list() {
 	return array( 'items' => array_values( array_map( function ( $x ) { $x['due'] = gmdate( 'c', $x['due'] ); return $x; }, cbm_fus() ) ) );
 }
-/** Friday 15:00 → Saturday 23:59 (site time) is Shabbat here (same rule as sending); push a time out of it. */
+/** Friday 15:00 → Saturday 23:59 (site time) is Shabbat here ; push a time out of it. */
 function cbm_is_shabbat_ts( $ts ) {
 	$dt = ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() );
 	$w  = (int) $dt->format( 'w' );

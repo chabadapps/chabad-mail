@@ -17,7 +17,7 @@ Chabad institutions. You don't need to be a programmer, but someone has to insta
 - **See who opened and clicked.** Automatic opens by security scanners are marked separately.
 - **Contacts built in**, with birthdays, Hebrew names, groups and notes. Import a spreadsheet, or your WordPress users, GiveWP donors or WooCommerce customers. CiviCRM works too, but you don't need it.
 - **Click a name** to see your emails with that person and how engaged they are.
-- **Send later, but not on Shabbat.** Scheduled times from Friday 3 PM to Saturday midnight are refused.
+- **Send later**, and a setting that keeps scheduled emails off Shabbat. Turn it on in Settings and choose the hours.
 - **Also:** drafts, templates, signatures, snooze, reminders, unsubscribe links and reports.
 - **Phone app** with notifications.
 - **ChatGPT (optional):** ask it to write and send an email.

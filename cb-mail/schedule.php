@@ -4,7 +4,7 @@
  * The compose window posts to /send with send_at (ISO time). cbm_r_send() saves the message here instead of sending
  * (attachments are already stored under CBM_FILES). WP-Cron (run every 5 minutes by the server's crontab:
  * `wp cron event run --due-now`) sends anything due through the normal cbm_r_send() path, as the person who scheduled it.
- * No sending on Shabbat: times from Friday 3:00 PM to Saturday 11:59 PM (site time) are refused.
+ * No sending on Shabbat is a setting (cbm_shab(), off until turned on): from a time on Friday until a time on Saturday, site time.
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -27,11 +27,14 @@ function cbm_sched_install() {
 ) " . $wpdb->get_charset_collate() . ';' );
 }
 
-/** Is this moment (unix ts) on Shabbat by our simple rule? Friday 15:00 – Saturday 23:59 site time. */
+/** Settings → Sending: no scheduled emails on Shabbat, for the whole app. Off by default (user, 2026-12-30). */
+function cbm_shab() { $o = get_option( 'cbm_shab', array() ); return array_merge( array( 'on' => 0, 'from' => '16:00', 'to' => '21:00' ), is_array( $o ) ? $o : array() ); }
+function cbm_shab_words() { $o = cbm_shab(); $t = function ( $h ) { return date( 'g:i A', strtotime( "2000-01-01 $h UTC" ) ); }; $z = date_default_timezone_get(); date_default_timezone_set( 'UTC' ); $w = 'Friday ' . $t( $o['from'] ) . ' to Saturday ' . $t( $o['to'] ); date_default_timezone_set( $z ); return $w; }
+/** Is this moment (unix ts) in the hours when nothing is sent? Always false while the setting is off. */
 function cbm_is_shabbat_time( $ts ) {
 	$d = new DateTime( '@' . $ts ); $d->setTimezone( wp_timezone() );
-	$w = (int) $d->format( 'w' ); $h = (int) $d->format( 'G' );
-	return 6 === $w || ( 5 === $w && $h >= 15 );
+	$o = cbm_shab(); if ( ! $o['on'] ) return false; $w = (int) $d->format( 'w' ); $h = $d->format( 'H:i' );
+	return ( 5 === $w && $h >= $o['from'] ) || ( 6 === $w && $h < $o['to'] );
 }
 
 /** Called from cbm_r_send() after attachments are saved. Returns a REST response array or WP_Error. */
@@ -41,7 +44,7 @@ function cbm_sched_store( WP_REST_Request $req, $atts ) {
 	if ( ! $ts ) return new WP_Error( 'cbm', 'That send time wasn’t understood. Please pick it again.', array( 'status' => 400 ) );
 	if ( $ts < time() + 60 ) return new WP_Error( 'cbm', 'Please pick a time at least a couple of minutes from now.', array( 'status' => 400 ) );
 	if ( $ts > time() + 366 * DAY_IN_SECONDS ) return new WP_Error( 'cbm', 'Please pick a time within the next year.', array( 'status' => 400 ) );
-	if ( cbm_is_shabbat_time( $ts ) ) return new WP_Error( 'cbm', 'That time is on Shabbat (Friday afternoon to Saturday night). Please pick another time.', array( 'status' => 400 ) );
+	if ( cbm_is_shabbat_time( $ts ) ) return new WP_Error( 'cbm', 'That time is on Shabbat (' . cbm_shab_words() . '). Please pick another time.', array( 'status' => 400 ) );
 	$payload = array();
 	foreach ( array( 'from', 'to', 'cc', 'bcc', 'subject', 'html', 'separate', 'reply', 'save', 'tag' ) as $k ) $payload[ $k ] = (string) $req[ $k ];
 	$wpdb->insert( cbm_sched_table(), array(
@@ -60,6 +63,7 @@ add_action( 'cbm_sched_tick', 'cbm_sched_run' );
 
 function cbm_sched_run( $only_id = 0 ) {
 	global $wpdb;
+	if ( ! $only_id && cbm_is_shabbat_time( time() ) ) return; // set earlier, before this setting was on: it waits until Shabbat is out
 	$T   = cbm_sched_table();
 	$due = $only_id
 		? $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $T WHERE id=%d AND status='scheduled'", $only_id ) )

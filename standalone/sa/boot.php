@@ -4,7 +4,7 @@
  * the WordPress-compatible layer, then the Chabad Mail plugin folder (cb-mail) exactly as WordPress would.
  */
 defined( 'CBM_SA_DIR' ) || exit;
-define( 'CBM_SA_VER', '1.0.0' );
+define( 'CBM_SA_VER', '3.0.0' );
 define( 'CBM_SA_DB', '1' );
 
 if ( PHP_VERSION_ID < 80000 ) { http_response_code( 500 ); exit( 'Chabad Mail needs PHP 8.0 or newer. This server has PHP ' . PHP_VERSION . '. Ask your host to switch this site to PHP 8.1 or newer.' ); }

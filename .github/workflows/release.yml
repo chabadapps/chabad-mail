@@ -13,7 +13,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check the tag matches the plugin version
         run: |
@@ -48,6 +48,9 @@ jobs:
           `chabad-mail-full-package.zip` has both, the setup guide (SETUP.md) and the optional extras.
           NOTES
           sed -i 's/^          //' notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then # made by hand already
+            gh release upload "$GITHUB_REF_NAME" chabad-mail-plugin.zip chabad-mail-standalone.zip chabad-mail-full-package.zip --clobber; exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" \
             chabad-mail-plugin.zip chabad-mail-standalone.zip chabad-mail-full-package.zip \
             --title "Chabad Mail $GITHUB_REF_NAME" --notes-file notes.md

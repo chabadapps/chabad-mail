@@ -101,6 +101,12 @@
 	function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
 
 	var toastT;
+	function fromNow(iso) {
+		var m = Math.round((dt(iso) - Date.now()) / 6e4), p = [];
+		if (m < 1) return 'less than a minute from now';
+		[[Math.floor(m / 1440), 'day'], [Math.floor(m % 1440 / 60), 'hour'], [m % 60, 'minute']].forEach(function (x) { if (x[0]) p.push(x[0] + ' ' + x[1] + (x[0] === 1 ? '' : 's')); });
+		return (p.length > 2 ? p[0] + ', ' + p[1] + ' and ' + p[2] : p.join(' and ')) + ' from now';
+	}
 	function toast(msg, label, fn) {
 		var t = $('.cbm-toast'); if (t) t.remove();
 		t = document.createElement('div'); t.className = 'cbm-toast'; t.setAttribute('role', 'status');
@@ -825,7 +831,7 @@
 			if (CW === cw) closeCW(true);
 			if (d.scheduled) {
 				S.schedCount = (S.schedCount || 0) + 1; renderBoxes();
-				toast('Scheduled for ' + fmt(d.send_at, 1) + '.', 'View scheduled', function () { S.box = 'scheduled'; location.hash = ''; loadList(); });
+				toast('Scheduled for ' + fromNow(d.send_at) + ' (' + fmt(d.send_at, 1) + ').', 'View scheduled', function () { S.box = 'scheduled'; location.hash = ''; loadList(); });
 				if (S.box === 'scheduled' && !S.view) loadList(true);
 				return;
 			}
@@ -1006,14 +1012,15 @@
 	}
 
 	/* ---------- Send later ---------- */
-	function isShabbat(d) { var w = d.getDay(); return w === 6 || (w === 5 && d.getHours() >= 15); }   // same rule as the server
+	function isShabbat(d) { var w = d.getDay(); return w === 6 || (w === 5 && d.getHours() >= 15); }   // reminders: never brought back on Shabbat
+	function noSend(d) { var o = SET(), w = d.getDay(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); return !!+o.shab_on && ((w === 5 && t >= o.shab_from) || (w === 6 && t < o.shab_to)); } // Settings, same rule as the server
 	function at(daysAhead, hour, min) { var d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(hour, min || 0, 0, 0); return d; }
 	function laterMenu(btn) {
 		var old = $('.cbm-later-pop', CW.el); if (old) { old.remove(); return; }
 		var opts = [], seen = {};
-		var add = function (label, d) { if (!d || d <= new Date(Date.now() + 120000) || isShabbat(d) || seen[+d]) return; seen[+d] = 1; opts.push([label, d]); };
+		var add = function (label, d) { if (!d || d <= new Date(Date.now() + 120000) || noSend(d) || seen[+d]) return; seen[+d] = 1; opts.push([label, d]); };
 		var tm = function (v, dflt) { var p = String(v || dflt).split(':'); return [+p[0], +p[1] || 0]; }, AM = tm(SET().later_am, '08:00'), PM = tm(SET().later_pm, '13:00'); // Settings → Send later times
-		if (S.boot.best != null) { var bh = +S.boot.best, bd = at(0, bh), k = 0; while ((bd <= new Date(Date.now() + 120000) || isShabbat(bd)) && k < 4) bd = at(++k, bh); add('Best time (' + hourLabel(bh) + ')', bd); } // when people usually open (Reports)
+		if (S.boot.best != null) { var bh = +S.boot.best, bd = at(0, bh), k = 0; while ((bd <= new Date(Date.now() + 120000) || noSend(bd)) && k < 4) bd = at(++k, bh); add('Best time (' + hourLabel(bh) + ')', bd); } // when people usually open (Reports)
 		add('This morning', at(0, AM[0], AM[1]));
 		add('This afternoon', at(0, PM[0], PM[1]));
 		var t = at(1, AM[0], AM[1]), sunday = false;
@@ -1025,7 +1032,7 @@
 		var pad = function (n) { return String(n).padStart(2, '0'); };
 		var mn = new Date(Date.now() + 5 * 60000); var minStr = mn.getFullYear() + '-' + pad(mn.getMonth() + 1) + '-' + pad(mn.getDate()) + 'T' + pad(mn.getHours()) + ':' + pad(mn.getMinutes());
 		pop.innerHTML = '<p class="t">Schedule send</p>' + opts.map(function (o, i) { return '<button type="button" data-i="' + i + '"><span>' + o[0] + '</span><small>' + esc(o[1].toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</small></button>'; }).join('') +
-			'<div class="pick"><label>Pick date &amp; time<input type="datetime-local" min="' + minStr + '" step="300"></label><button type="button" class="cbm-send sm" data-pick>Schedule</button></div><p class="note">Nothing is sent on Shabbat (Friday afternoon to Saturday night).</p>';
+			'<div class="pick"><label>Pick date &amp; time<input type="datetime-local" min="' + minStr + '" step="300"></label><button type="button" class="cbm-send sm" data-pick>Schedule</button></div>' + (+SET().shab_on ? '<p class="note">Nothing is scheduled on Shabbat. The hours are in Settings.</p>' : '');
 		CW.el.appendChild(pop);
 		pop.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-i]');
@@ -1034,7 +1041,7 @@
 				var v = pop.querySelector('input').value; if (!v) { pop.querySelector('input').focus(); return; }
 				var d = new Date(v);
 				if (isNaN(d) || d <= new Date(Date.now() + 120000)) { toast('Pick a time at least a few minutes from now.'); return; }
-				if (isShabbat(d)) { toast('That time is on Shabbat. Please pick another time.'); return; }
+				if (noSend(d)) { toast('That time is on Shabbat. Please pick another time.'); return; }
 				pop.remove(); send(d.toISOString());
 			}
 		});
@@ -1208,6 +1215,8 @@
 			row('Unknown names', 'Used for {first_name} when there’s no name, as in “Hi friend,”', '<input type="text" data-s="fallback" maxlength="30" value="' + esc(st.fallback || 'friend') + '">') +
 			row('Signature on replies', 'Add your signature to replies and forwards too', chk('sig_reply', +st.sig_reply)) +
 			row('Main reply button', 'The button shown first in a conversation. The R key does the same.', '<select data-s="reply">' + opt('reply', 'Reply', st.reply) + opt('all', 'Reply all', st.reply) + '</select>') +
+			row('No scheduled emails on Shabbat', 'When this is on, Send later can’t be set for these hours. Friday should start before your earliest candle lighting.', chk('shab_on', +st.shab_on)) +
+			row('Friday from … Saturday until', '', '<span class="cbm-times"><input type="time" data-s="shab_from" step="900" value="' + esc(st.shab_from || '16:00') + '" aria-label="Friday from"><input type="time" data-s="shab_to" step="900" value="' + esc(st.shab_to || '21:00') + '" aria-label="Saturday until"></span>') +
 			'<div class="cbm-setsec">Reading</div>' +
 			row('Open Chabad Mail on', 'The folder you see when you open the app. Refreshing keeps you where you were.', '<select data-s="start">' + opt('smart', 'Inbox, or Tracked when nothing is new', st.start) + (hasG() ? opt('inbox', 'Inbox', st.start) : '') + opt('sent', 'Tracked', st.start) + opt('opened', 'Opened emails', st.start) + opt('reports', 'Reports', st.start) + opt('activity', 'Activity', st.start) + '</select>') +
 			(hasG() ? row('Inbox shows', 'The Unread / All switch at the top of the Inbox', '<select data-s="unread">' + opt(1, 'Unread first', +st.unread) + opt(0, 'All mail', +st.unread) + '</select>') : '') +
@@ -2689,7 +2698,7 @@
 		try { S.push = !!localStorage.getItem('cbm-push-id'); } catch (e) {}
 		setTimeout(pushRefresh, 2500);
 		if (isApp()) setTimeout(notifAsk, 1500); // only inside the installed app
-		if (/[?&]compose=1/.test(location.search)) compose(); // app shortcut: New message
+		if (/[?&]compose=1/.test(location.search)) { var to0 = new URLSearchParams(location.search).get('to') || ''; compose(/^[^\s@"<>?&]+@[^\s@"<>?&]+$/.test(to0) ? { to: [{ email: to0, name: '' }] } : undefined); } // app shortcut: New message
 		if (/[?&](box|compose|app)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 		if (isApp()) leaveGuard();
 		if (!b.from.length) toast(OWN() ? 'No From address yet: add one in ' + (SA() ? 'Setup' : 'WordPress → Settings → Chabad Mail') + ' → Contacts.' : 'No From addresses were found in CiviCRM, so mail cannot be sent yet.');

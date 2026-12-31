@@ -26,6 +26,7 @@ function cbm_settings() {
 	$s = cbm_pref( 'cbm_settings' );
 	$s = array_merge( cbm_settings_defaults(), is_array( $s ) ? $s : array() );
 	if ( function_exists( 'cbm_quiet' ) ) foreach ( cbm_quiet() as $k => $v ) $s[ 'quiet_' . $k ] = $v; // notification quiet hours (whole app)
+	if ( function_exists( 'cbm_shab' ) ) foreach ( cbm_shab() as $k => $v ) $s[ 'shab_' . $k ] = $v; // no scheduled emails on Shabbat (whole app)
 	return $s;
 }
 function cbm_fallback_name() {
@@ -64,6 +65,11 @@ function cbm_r_settings( WP_REST_Request $req ) {
 		if ( isset( $in['quiet_shabbat'] ) ) $q['shabbat'] = $in['quiet_shabbat'] ? 1 : 0;
 		foreach ( array( 'from', 'to' ) as $k ) if ( isset( $in[ 'quiet_' . $k ] ) && preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', (string) $in[ 'quiet_' . $k ] ) ) $q[ $k ] = (string) $in[ 'quiet_' . $k ];
 		update_option( 'cbm_quiet', $q, false );
+	}
+	if ( isset( $in['shab_on'] ) || isset( $in['shab_from'] ) || isset( $in['shab_to'] ) ) { // schedule.php
+		$q = cbm_shab(); if ( isset( $in['shab_on'] ) ) $q['on'] = $in['shab_on'] ? 1 : 0;
+		foreach ( array( 'from', 'to' ) as $k ) if ( isset( $in[ 'shab_' . $k ] ) && preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', (string) $in[ 'shab_' . $k ] ) ) $q[ $k ] = (string) $in[ 'shab_' . $k ];
+		update_option( 'cbm_shab', $q, false );
 	}
 	cbm_pref( 'cbm_settings', array_intersect_key( $s, $def ) );
 	return array( 'settings' => cbm_settings(), 'default_from' => cbm_default_from() );

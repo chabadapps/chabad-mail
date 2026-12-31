@@ -106,7 +106,7 @@ function cbm_handoff() {
 	}
 
 	$q = array();
-	foreach ( array( 'box', 'compose', 'app', 'cbm_g', 'out' ) as $k ) if ( isset( $_GET[ $k ] ) ) $q[ $k ] = (string) wp_unslash( $_GET[ $k ] );
+	foreach ( array( 'box', 'compose', 'to', 'app', 'cbm_g', 'out' ) as $k ) if ( isset( $_GET[ $k ] ) ) $q[ $k ] = (string) wp_unslash( $_GET[ $k ] );
 	$t = null;
 	$s = cbm_session();
 	if ( $admin ) { if ( ! $s || (int) ( $s['uid'] ?? 0 ) !== get_current_user_id() ) $t = array( 'uid' => get_current_user_id() ); }
@@ -136,7 +136,7 @@ function cbm_sso_in() {
 		}
 	}
 	$q = array();
-	foreach ( array( 'box', 'compose', 'app', 'cbm_g' ) as $x ) if ( isset( $_GET[ $x ] ) ) $q[ $x ] = (string) wp_unslash( $_GET[ $x ] );
+	foreach ( array( 'box', 'compose', 'to', 'app', 'cbm_g' ) as $x ) if ( isset( $_GET[ $x ] ) ) $q[ $x ] = (string) wp_unslash( $_GET[ $x ] );
 	wp_redirect( cbm_self() . ( $q ? '?' . http_build_query( $q, '', '&', PHP_QUERY_RFC3986 ) : '' ), 303 );
 	exit;
 }

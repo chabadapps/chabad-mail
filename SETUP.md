@@ -212,9 +212,27 @@ Deactivate and delete the plugin in wp-admin. Its tables (`*_cbm_*`), options (`
 
 Contacts, tracking and settings are kept on the Chabad institution's own server. Emails pass through the mail service you use (Gmail, SMTP2GO, Amazon SES or another), like any email does, and that service sees them. Gmail keys are encrypted. The location of an open or click is looked up on the server itself, from downloaded databases; readers' IP addresses are not sent out for the lookup. Phone notifications pass through the browser's push service encrypted for that phone; if one arrives empty, the phone asks the site for the text. Opens and clicks are recorded per person for the Chabad institution's own use. If you connect ChatGPT, what you ask it to look up or send (names, addresses, the email itself, open and click results) goes to ChatGPT; nothing is shared until you connect it.
 
+## Easy addresses, and Cloudflare
+
+Recommended addresses, because they are easy to remember: `mail.yoursite.org` for Chabad Mail, `stats.yoursite.org` for Chabad Stats and `line.yoursite.org` for Chabad Line. If one is already used, for example `mail.` for your webmail, leave it alone and pick another, like `email.`.
+
+If your domain is at Cloudflare (the free account is enough), Claude can do that part for you:
+
+1. **Make a token with full access** (recommended, so Claude doesn't get stuck halfway). On dash.cloudflare.com: **My Profile → API Tokens → Create Token → Create Custom Token**. Under *Permissions* add the **Account** and **Zone** permissions Claude needs, each with **Edit**. At least these Zone ones: DNS, Zone, Zone Settings, SSL and Certificates, Cache Rules, Cache Purge, Zone WAF. Under *Account Resources* choose your account, and under *Zone Resources* choose **All zones**. Leave out *Billing*, which none of this needs. Use a token and not the *Global API Key*: a token can be deleted by itself at any time. If you want to give less, choose **Specific zone → your domain**; that is enough for these apps.
+2. **Keep it on the server**, in a file only you can read. It is shown once. Put it there yourself instead of pasting it into a chat:
+   ```bash
+   mkdir -p ~/.cloudflare && chmod 700 ~/.cloudflare
+   read -rsp "Token: " T && printf %s "$T" > ~/.cloudflare/token && chmod 600 ~/.cloudflare/token; unset T
+   ```
+   Then tell Claude the token is in `~/.cloudflare/token`.
+3. **Ask for a wildcard.** One DNS record, type A, name `*`, pointing at the server's IP address, with the proxy (orange cloud) on. Every address you didn't set up separately then reaches your server, so a new app needs no DNS change. Addresses that already have their own record stay as they are.
+4. **The server still has to know each address:** add the subdomain there, with its own folder and HTTPS. A free Cloudflare *Origin Certificate* for `yoursite.org` and `*.yoursite.org` covers all of them, as long as the proxy stays on.
+
+Whoever has this token controls your domain, so never put it in a file that visitors can open, in GitHub or in an email. To take the access back, delete the token on the same Cloudflare page.
+
 ## On a free Oracle server
 
-A new Oracle Cloud server needs two things that other hosting usually has already.
+A new Oracle Cloud server needs two things that other hosting usually has already. It also has no control panel. You don't need one, but if you want a screen for websites, databases and backups, install it first, on the empty server: [HestiaCP](https://hestiacp.com/) is free and runs on Oracle's Arm servers (also open port 8083 for it), or Plesk with a license.
 
 **1. Open it to visitors.** A new server is closed to the internet, except for signing in to it (SSH). So the app can be installed correctly and its address still doesn't open. There are two locks, and both have to be opened for ports 80 and 443:
 

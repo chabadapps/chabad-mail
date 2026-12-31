@@ -488,6 +488,7 @@ button.cbm-att:hover { background: #f8fafd; }
 }
 .cbm-setdlg > div { position: relative; }
 .cbm-setx { position: absolute; top: 14px; right: 14px; }
+.cbm-setx + h2 { padding-right: 40px; }
 @media (min-width: 783px) { .cbm-setrow select, .cbm-setrow input[type=text] { width: 270px; } }
 
 .cbm-setrow input[type=time] { height: 36px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; background: #fff; color: #1f1f1f; }

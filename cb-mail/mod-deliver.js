@@ -31,8 +31,8 @@
 	function check(cw) {
 		var old = document.querySelector('.cbm-ckdlg'); if (old) old.close();
 		['to', 'cc', 'bcc'].forEach(function (k) { var i = cw.f[k].input; if (i.value.trim()) i.dispatchEvent(new Event('blur')); });
-		var d = X.dialog('Check before sending', '<button type="button" class="cbm-icon cbm-setx" data-x title="Close" aria-label="Close">' + ic('close') + '</button><h2>' + ic('check') + 'Check before sending</h2><div class="cbm-ck" aria-live="polite"></div>', 'cbm-ckdlg'), rows = [];
-		var box = $('.cbm-ck', d);
+		var d = X.dialog('Check before sending', '<button type="button" class="cbm-icon cbm-setx" data-x title="Close" aria-label="Close">' + ic('close') + '</button><h2>' + ic('check') + 'Check before sending</h2><div class="cbm-ckb" aria-live="polite"></div>', 'cbm-ckdlg'), rows = [];
+		var box = $('.cbm-ckb', d);
 		var run = function () {
 			box.innerHTML = '<p class="cbm-ckwait">Looking at the message, the people and the links…</p>';
 			X.post('check', state(cw)).then(function (r) { if (d.isConnected) draw(r); }).catch(function (e) { box.innerHTML = '<p>' + esc(e.message) + '</p>'; });

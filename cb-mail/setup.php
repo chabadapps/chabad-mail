@@ -484,6 +484,7 @@ function cbm_setup_page() {
 	echo '<p style="color:#6b5f62">' . ( $tp ? 'Connected topic: <code>' . esc_html( implode( ', ', $tp ) ) . '</code>' . ( $last ? '. Last event: ' . esc_html( get_date_from_gmt( $last, 'M j, g:i A' ) ) . '.' : '. No events yet.' ) : 'No SNS topic connected yet.' ) . '</p>';
 	endif; ?>
 
+	<?php do_action( 'cbm_setup_sections', $msg ); // sections of the add-ons (ai.php …) ?>
 	<h2 id="chatgpt">ChatGPT (optional)</h2>
 	<p>Lets you write and send tracked emails by asking ChatGPT, for example “email the volunteers a reminder about Sunday”. ChatGPT looks people up in <?php echo cbm_civi() ? 'CiviCRM' : 'your Contacts'; ?>, shows you the email, and sends it through Chabad Mail only after you approve. Tracking, <?php echo cbm_civi() ? 'CiviCRM' : 'Contacts'; ?> and unsubscribe work like any other Chabad Mail email.</p>
 	<?php

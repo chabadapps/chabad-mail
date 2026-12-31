@@ -8,7 +8,7 @@
  *   civimail      CiviCRM mass mailings they got, with opens/clicks (CiviCRM counts every open, also automatic ones)
  *   gmail         conversations with them in the connected Gmail accounts + how often they wrote / you wrote
  *   civi.*_all    all CiviCRM activities, events, gifts, relationships
- *   eng           engagement score 0–100, label, the numbers behind it, and the last 24 emails as a dot strip
+ *   eng           email activity score 0–100 (only about emails, never about the person), label, the numbers behind it, and the last 24 emails as a dot strip
  * Read only. Nothing here is cached except the "everyone's average" numbers (6 h).
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -23,7 +23,7 @@ function cbm_eng_avg() {
 	if ( is_array( $c ) ) return $c;
 	global $wpdb;
 	$t = cbm_t();
-	$r = $wpdb->get_row( "SELECT COUNT(*) n, SUM(opens > 0) o, SUM(clicks > 0) c FROM {$t['m']} WHERE kind <> 'all' AND status <> 'failed'
+	$r = $wpdb->get_row( "SELECT COUNT(*) n, SUM(opens + popens > 0) o, SUM(clicks > 0) c FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE b.track_open = 1" . cbm_nt() . " AND m.kind <> 'all' AND m.status = 'sent'
 		AND delivery NOT IN ('bounced','rejected') AND sent_at > UTC_TIMESTAMP() - INTERVAL 365 DAY", ARRAY_A );
 	$n = (int) $r['n']; $o = (int) $r['o']; $k = (int) $r['c'];
 	if ( cbm_civi() ) {
@@ -53,21 +53,20 @@ function cbm_r_person_full( WP_REST_Request $req ) {
 	$dec   = function ( $v ) { return html_entity_decode( (string) $v, ENT_QUOTES, 'UTF-8' ); };
 
 	/* ---- Chabad Mail: every email, every open/click ---- */
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT m.id mid, b.id, b.subject, b.from_header, b.separate, m.kind, m.status, m.delivery, m.opens, m.clicks, m.uopens, m.uclicks,
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT EXISTS (SELECT 1 FROM {$t['m']} g WHERE g.batch_id = b.id AND g.kind = 'all') shared, m.id mid, b.id, b.subject, b.from_header, b.separate, m.kind, m.status, m.error, m.delivery, m.opens, m.popens, m.prefetch, m.clicks, m.uopens, m.uclicks, m.first_reply, b.track_open, b.track_click, b.mailtype,
 		m.first_open, m.last_open, m.last_click, m.sent_at, (SELECT COUNT(*) FROM {$t['m']} x WHERE x.batch_id = b.id AND x.kind <> 'all') n
 		FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.email = %s ORDER BY m.sent_at DESC, m.id DESC LIMIT 400", $email ), ARRAY_A );
 	$emails = array();
 	foreach ( $rows as $r ) {
-		$bad = 'failed' === $r['status'] || in_array( $r['delivery'], array( 'bounced', 'rejected', 'spam' ), true );
-		$st  = $bad ? ( 'failed' === $r['status'] ? 'failed' : $r['delivery'] ) : ( $r['clicks'] > 0 ? 'clicked' : ( $r['opens'] > 0 ? 'opened' : ( $r['uopens'] > 0 || $r['uclicks'] > 0 ? 'maybe' : 'not' ) ) );
+		$st  = cbm_msg_state( $r, (bool) (int) $r['track_open'] );
 		$emails[] = array( 'id' => (int) $r['id'], 'mid' => (int) $r['mid'], 'subject' => $dec( $r['subject'] ), 'date' => $z( $r['sent_at'] ), 'from' => cbm_email_of( $r['from_header'] ),
-			'n' => (int) $r['n'], 'kind' => $r['kind'], 'st' => $st, 'opens' => (int) $r['opens'], 'clicks' => (int) $r['clicks'], 'first_open' => $z( $r['first_open'] ) );
+			'n' => (int) $r['n'], 'kind' => $r['kind'], 'st' => $st, 'replied' => $z( $r['first_reply'] ), 'noopen' => ! (int) $r['track_open'], 'noclick' => ! (int) $r['track_click'], 'test' => 'test' === $r['mailtype'], 'opens' => (int) $r['opens'] + (int) $r['popens'], 'clicks' => (int) $r['clicks'], 'first_open' => $z( $r['first_open'] ) );
 	}
-	$ev = $wpdb->get_results( $wpdb->prepare( "SELECT e.type, e.url, e.client, e.verdict, e.created_at, b.id, b.subject, m.id mid FROM {$t['e']} e
+	$ev = $wpdb->get_results( $wpdb->prepare( "SELECT e.type, e.url, e.client, e.verdict, " . cbm_class_sql() . " class, e.final, e.created_at, b.id, b.subject, m.id mid FROM {$t['e']} e
 		JOIN {$t['m']} m ON m.id = e.msg_id JOIN {$t['b']} b ON b.id = m.batch_id
-		WHERE m.email = %s AND e.verdict <> 'auto' AND e.type IN ('open','click') ORDER BY e.created_at DESC LIMIT 400", $email ), ARRAY_A );
+		WHERE m.email = %s AND e.verdict <> 'auto' AND e.type IN ('open','click') AND " . cbm_not_test_sql( 'b' ) . " ORDER BY e.created_at DESC LIMIT 400", $email ), ARRAY_A );
 	$events = array_map( function ( $x ) use ( $z, $dec ) {
-		return array( 'type' => $x['type'], 'url' => (string) $x['url'], 'client' => (string) $x['client'], 'maybe' => 'unsure' === $x['verdict'], 'at' => $z( $x['created_at'] ), 'id' => (int) $x['id'], 'mid' => (int) $x['mid'], 'subject' => $dec( $x['subject'] ) );
+		return array( 'type' => $x['type'], 'url' => (string) $x['url'], 'client' => (string) $x['client'], 'maybe' => ! in_array( $x['class'], array( 'human', 'proxy', 'confirmed' ), true ), 'class' => $x['class'], 'final' => (int) $x['final'], 'at' => $z( $x['created_at'] ), 'id' => (int) $x['id'], 'mid' => (int) $x['mid'], 'subject' => $dec( $x['subject'] ) );
 	}, $ev );
 	$out['mail']['emails'] = $emails;
 	$out['mail']['events'] = $events;
@@ -152,7 +151,7 @@ function cbm_r_person_full( WP_REST_Request $req ) {
 	}
 
 	$out['eng'] = cbm_engagement( $out );
-	// notes + each family member's email score (family view)
+	// notes + each family member's email activity score (family view)
 	if ( function_exists( 'cbm_person_notes' ) ) $out['notes'] = cbm_person_notes( $email, $cid );
 	if ( function_exists( 'cbm_eng_all' ) ) {
 		$ea = cbm_eng_all();
@@ -162,17 +161,18 @@ function cbm_r_person_full( WP_REST_Request $req ) {
 	return $out;
 }
 
-/** Engagement 0–100 from: open rate (45), click rate (15), writing to you (15), how recently (15), events/RSVPs/gifts (10). */
+/** Email activity score 0–100, from emails only: open rate (50), click rate (17), writing to you (16), how recently (17). It says how much
+ *  email activity was detected, nothing about a person's interest or connection. Events and gifts are listed next to it, they don't count. */
 function cbm_engagement( $p ) {
 	$avg = cbm_eng_avg();
 	$got = 0; $op = 0; $cl = 0; $last = array(); $strip = array(); $split = array( 'cm' => array( 0, 0 ), 'cv' => array( 0, 0 ) );
 	foreach ( (array) ( $p['mail']['emails'] ?? array() ) as $e ) {
-		if ( 'all' === $e['kind'] ) continue;
-		if ( in_array( $e['st'], array( 'failed', 'bounced', 'rejected', 'spam' ), true ) ) { $strip[] = array( $e['date'], 'b' ); continue; }
+		if ( 'all' === $e['kind'] || ! empty( $e['test'] ) || in_array( $e['st'], array( 'off', 'sending', 'shared' ), true ) ) continue;
+		if ( in_array( $e['st'], array( 'failed', 'unsure', 'bounced', 'rejected', 'spam' ), true ) ) { $strip[] = array( $e['date'], 'b' ); continue; }
 		$got++; $split['cm'][0]++;
-		if ( in_array( $e['st'], array( 'opened', 'clicked' ), true ) ) { $op++; $split['cm'][1]++; }
-		if ( 'clicked' === $e['st'] ) $cl++;
-		$strip[] = array( $e['date'], 'clicked' === $e['st'] ? 'c' : ( 'opened' === $e['st'] ? 'o' : ( 'maybe' === $e['st'] ? 'm' : 'n' ) ) );
+		if ( in_array( $e['st'], array( 'opened', 'proxy', 'clicked', 'replied' ), true ) ) { $op++; $split['cm'][1]++; }
+		if ( $e['clicks'] ) $cl++;
+		$strip[] = array( $e['date'], $e['clicks'] || 'replied' === $e['st'] ? 'c' : ( in_array( $e['st'], array( 'opened', 'proxy' ), true ) ? 'o' : ( in_array( $e['st'], array( 'maybe', 'prefetch' ), true ) ? 'm' : 'n' ) ) );
 	}
 	foreach ( (array) ( $p['mail']['events'] ?? array() ) as $x ) if ( empty( $x['maybe'] ) ) { $last[] = $x['at']; break; }
 	foreach ( (array) ( $p['civimail'] ?? array() ) as $e ) {
@@ -188,7 +188,6 @@ function cbm_engagement( $p ) {
 	$evn = $c ? count( array_filter( (array) ( $c['events_all'] ?? array() ), function ( $x ) { return ! in_array( $x['status'], array( 'Cancelled', 'No-show', 'Rejected' ), true ); } ) ) : 0;
 	$rsvp = $c ? count( array_filter( (array) ( $c['acts_all'] ?? array() ), function ( $x ) { return 'Website RSVP' === $x['type']; } ) ) : 0;
 	$gifts = $c && ! empty( $c['gifts']['n'] ) ? (int) $c['gifts']['n'] : 0;
-	foreach ( array( $c['events_all'][0]['reg'] ?? null, $c['gifts_all'][0]['at'] ?? null ) as $x ) if ( $x && $x <= gmdate( 'Y-m-d\TH:i:s\Z' ) ) $last[] = $x;
 	rsort( $last );
 	$lastAt = $last ? $last[0] : null;
 	$days = $lastAt ? max( 0, ( time() - strtotime( $lastAt ) ) / DAY_IN_SECONDS ) : null;
@@ -196,18 +195,17 @@ function cbm_engagement( $p ) {
 	// small numbers are pulled toward everyone's average, so 1 of 1 doesn't read as "100%"
 	$rate  = $got ? ( $op + 4 * $avg['open'] ) / ( $got + 4 ) : 0;
 	$crate = $got ? ( $cl + 4 * $avg['click'] ) / ( $got + 4 ) : 0;
-	$s  = $got ? min( 1, $rate / max( 0.85, $avg['open'] * 2 ) ) * 45 : 0;
-	$s += $got ? min( 1, $crate / max( 0.12, $avg['click'] * 3 ) ) * 15 : 0;
-	$s += min( 1, $wrote / 4 ) * 15;
-	$s += null === $days ? 0 : ( $days <= 14 ? 15 : ( $days <= 45 ? 11 : ( $days <= 120 ? 6 : ( $days <= 365 ? 3 : 0 ) ) ) );
-	$s += min( 1, ( $evn + $rsvp ) / 3 ) * 6 + ( $gifts ? 4 : 0 );
+	$s  = $got ? min( 1, $rate / max( 0.85, $avg['open'] * 2 ) ) * 50 : 0;
+	$s += $got ? min( 1, $crate / max( 0.12, $avg['click'] * 3 ) ) * 17 : 0;
+	$s += min( 1, $wrote / 4 ) * 16;
+	$s += null === $days ? 0 : ( $days <= 14 ? 17 : ( $days <= 45 ? 12 : ( $days <= 120 ? 7 : ( $days <= 365 ? 3 : 0 ) ) ) );
 	$s = (int) round( $s );
-	if ( ! $got && ! $wrote && ! $evn && ! $rsvp && ! $gifts ) $label = array( 'new', 'Not enough yet' );
-	elseif ( $s >= 70 ) $label = array( 'hi', 'Very engaged' );
-	elseif ( $s >= 45 ) $label = array( 'ok', 'Engaged' );
-	elseif ( $s >= 25 ) $label = array( 'mid', 'Sometimes' );
-	elseif ( $s > 0 && ( $op || $wrote || $evn || $rsvp ) ) $label = array( 'lo', 'Rarely' );
-	else $label = array( 'no', 'Not engaged' );
+	if ( ! $got && ! $wrote ) $label = array( 'new', 'Not enough yet' );
+	elseif ( $s >= 70 ) $label = array( 'hi', 'Very active by email' );
+	elseif ( $s >= 45 ) $label = array( 'ok', 'Active by email' );
+	elseif ( $s >= 25 ) $label = array( 'mid', 'Some email activity' );
+	elseif ( $s > 0 && ( $op || $wrote ) ) $label = array( 'lo', 'Little email activity' );
+	else $label = array( 'no', 'No detected email activity' );
 	usort( $strip, function ( $a, $b ) { return strcmp( (string) $b[0], (string) $a[0] ); } );
 	return array( 'score' => $s, 'level' => $label[0], 'label' => $label[1], 'got' => $got, 'opened' => $op, 'clicked' => $cl,
 		'rate' => $got ? round( $op / $got, 3 ) : null, 'avg' => round( $avg['open'], 3 ), 'wrote' => $wrote, 'you_wrote' => (int) ( $p['gmail']['to_them'] ?? 0 ),

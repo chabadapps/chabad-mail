@@ -54,10 +54,23 @@ function cbm_list_remember( $email, $first, $last, $title = '' ) {
 	cbm_list_person( "", true );
 }
 
+/** A corrected name for someone on a kept list. True when they were on one. */
+function cbm_list_rename( $email, $first, $last, $title ) {
+	$email = strtolower( trim( (string) $email ) ); $lists = cbm_lists(); $hit = false;
+	foreach ( $lists as $k => $l ) {
+		if ( empty( $l['nocivi'] ) || ! empty( $l['soft'] ) || ! isset( $l['people'][ $email ] ) ) continue;
+		$name = trim( $first . ' ' . $last );
+		$lists[ $k ]['people'][ $email ] = array_merge( $l['people'][ $email ], array( 'first' => $first, 'last' => $last, 'title' => $title, 'name' => $name, 'label' => trim( $title . ' ' . $name ) ), '' !== $name ? array( 'kind' => 'person' ) : array() );
+		$hit = true;
+	}
+	if ( $hit ) { update_option( 'cbm_lists', $lists, false ); cbm_list_person( '', true ); }
+	return $hit;
+}
+
 /** An organization on a kept list: "Hi {first_name}," → "Hello,". */
 function cbm_list_greeting( $s, $r ) {
 	if ( empty( $r['email'] ) ) return $s;
 	$p = cbm_list_person( $r['email'] );
 	if ( ! $p || 'org' !== ( $p['kind'] ?? '' ) ) return $s;
-	return preg_replace( '/\b(Hi|Hey|Hello|Dear)\s+\{(first_name|full_name)\}/', 'Hello', (string) $s );
+	return preg_replace( '/\b(Hi|Hey|Hello|Dear)\s+\{(?:first_name|full_name|preferred_name)(?:\|[^{}]*)?\}/', 'Hello', (string) $s );
 }

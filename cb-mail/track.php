@@ -1,15 +1,18 @@
 <?php
 /**
  * Tracking accuracy:
- * - /m/o and /m/c answer first, then record (fastcgi_finish_request), with IP, country and reverse-DNS host.
+ * - /m/o and /m/c answer first, then record (fastcgi_finish_request), with IP, country, reverse-DNS host, method and a few headers.
  * - Your own views (signed in to WordPress as admin, or to yoursite/mail) are not recorded.
- * - Every event gets a verdict: human ("Likely person"), unsure ("Uncertain") or auto ("Automated"), with the reason.
- *   Only "human" counts as an open/click; uncertain ones are counted separately (msg.uopens / msg.uclicks).
+ * - Every event is judged by engine.php right away (provisional, final = 0) and once more after the check time (Settings → Reading,
+ *   60 seconds by default), when it is clear what else happened around it. Only then the phone is notified (action cbm_human_event, once).
+ *   Nothing waits in between: events that are due are finished by the next tracking hit, the next app request, one timed job, or the 5-minute job.
+ * - Numbers per person: cbm_recount(). A link click never counts as an open.
  * - Outgoing mail: our old tracking links/pixels in quoted text are turned back into the real links / removed, Outlook
  *   Safe Links are unwrapped, links inside quoted or forwarded text and security-banner links are not tracked,
  *   and data: images are saved as files so they show in every mail app.
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
+require_once __DIR__ . '/engine.php';
 
 function cbm_track_hosts_rx() {
 	$h = array( preg_replace( '/^www\./', '', (string) parse_url( home_url(), PHP_URL_HOST ) ) );
@@ -24,6 +27,16 @@ function cbm_req_ip() {
 	return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
 }
 function cbm_req_country() { $c = strtoupper( (string) ( $_SERVER['HTTP_CF_IPCOUNTRY'] ?? '' ) ); return preg_match( '/^[A-Z]{2}$/', $c ) && 'XX' !== $c ? $c : ''; }
+/** The few request headers that help tell people from programs, short and without anything personal. */
+function cbm_req_hdr( $relay = false ) {
+	$s = function ( $k ) { return substr( preg_replace( '/[^\x20-\x7e]/', '', (string) wp_unslash( $_SERVER[ $k ] ?? '' ) ), 0, 40 ); };
+	$h = array( 'mode' => $s( 'HTTP_SEC_FETCH_MODE' ), 'dest' => $s( 'HTTP_SEC_FETCH_DEST' ), 'user' => $s( 'HTTP_SEC_FETCH_USER' ), 'purpose' => '' );
+	foreach ( array( 'HTTP_SEC_PURPOSE', 'HTTP_PURPOSE', 'HTTP_X_PURPOSE', 'HTTP_X_MOZ' ) as $k ) if ( preg_match( '/prefetch|prerender|preview|instant/i', $s( $k ) ) ) { $h['purpose'] = $s( $k ); break; }
+	if ( $relay ) $h = array( 'relay' => 1, 'purpose' => preg_match( '/prefetch|prerender|preview/i', $s( 'HTTP_X_CBM_PURPOSE' ) ) ? $s( 'HTTP_X_CBM_PURPOSE' ) : '' ); // the relay's own headers are not the reader's
+	elseif ( 'https' === strtolower( $s( 'HTTP_X_FORWARDED_PROTO' ) ) || in_array( strtolower( $s( 'HTTPS' ) ), array( 'on', '1' ), true ) ) $h['tls'] = 1;
+	$h = array_filter( $h );
+	return $h ? (string) wp_json_encode( $h ) : '';
+}
 function cbm_relay_key() {
 	$f = CBM_FILES . '/relay.key';
 	if ( ! is_file( $f ) ) { if ( ! is_dir( CBM_FILES ) ) wp_mkdir_p( CBM_FILES ); file_put_contents( $f, wp_generate_password( 48, false ) ); @chmod( $f, 0640 ); }
@@ -75,6 +88,7 @@ function cbm_unsafe( $url ) {
 }
 /** Clean HTML coming back into our hands (thread view, quoted replies): no live pixels of ours, real links instead of ours. */
 function cbm_clean_ours( $html ) {
+	if ( function_exists( 'cbm_acks_unlink' ) ) $html = cbm_acks_unlink( $html ); // somebody else's response links
 	$html = preg_replace( '#<img\b[^>]*\bsrc\s*=\s*["\']?https?://(?:www\.)?(?:' . cbm_track_hosts_rx() . ')/m/o/[A-Za-z0-9]{20}[^>]*>#i', '', (string) $html );
 	$html = preg_replace_callback( '#(\bhref\s*=\s*)(["\'])(.*?)\2#is', function ( $m ) {
 		$u = html_entity_decode( trim( $m[3] ), ENT_QUOTES, 'UTF-8' );
@@ -132,6 +146,7 @@ function cbm_host_images( $html ) {
 /** Allowed HTML for mail bodies: like posts, plus data: pictures (kept only on <img src>). */
 function cbm_kses( $html ) {
 	$html = wp_kses( (string) $html, 'post', array_merge( wp_allowed_protocols(), array( 'data' ) ) );
+	$html = preg_replace( '/%7B(\w+)%7D/i', '{$1}', $html ); // the standalone cleaner encodes the braces of a field inside a link, such as {unsubscribe}
 	return preg_replace( '#(\s(?:href|action|formaction|background|xlink:href)\s*=\s*["\']?)\s*data:[^"\'\s>]*#i', '$1#', $html );
 }
 
@@ -149,10 +164,11 @@ function cbm_track() {
 		return;
 	}
 	if ( preg_match( '#^/m/u/([A-Za-z0-9]{20})/?$#', $p, $um ) ) { cbm_unsub_page( $um[1] ); exit; } // unsubscribe page / one-click (unsub.php)
+	if ( preg_match( '#^/m/t/([1-9])/?$#', $p, $tm ) && function_exists( 'cbm_lab_page' ) ) { cbm_lab_page( (int) $tm[1] ); exit; } // where the links of a tracking test go (lab.php)
 	if ( ! preg_match( '#^/m/(o|c)/([A-Za-z0-9]{20})(?:/(\d{1,4}))?/?$#', $p, $m ) ) return;
 	global $wpdb;
 	$t     = cbm_t();
-	$msg   = $wpdb->get_row( $wpdb->prepare( "SELECT m.id, m.batch_id, m.sent_at, m.last_open, b.links FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.token = %s", $m[2] ) );
+	$msg   = $wpdb->get_row( $wpdb->prepare( "SELECT m.id, m.batch_id, m.sent_at, m.last_open, b.links, b.mailtype FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.token = %s", $m[2] ) );
 	$ua    = substr( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 255 );
 	$relay = ! empty( $_SERVER['HTTP_X_CBM_RELAY'] ); // came through another site's relay (cbm_track_map)
 	if ( $relay && 'CBM-relay' === $ua ) $ua = '';
@@ -165,7 +181,7 @@ function cbm_track() {
 		$cl  = function ( $k, $n ) { return substr( trim( preg_replace( '/[\x00-\x1f<>]/', '', wp_check_invalid_utf8( (string) ( $_SERVER[ $k ] ?? '' ) ) ) ), 0, $n ); };
 		$rl  = array( $ip, $cl( 'HTTP_X_CBM_LANG', 60 ), $cl( 'HTTP_X_CBM_REF', 255 ) ); // the reader's language and where the click came from (where.php)
 	}
-	$own = cbm_own_view();
+	$own = ( ! $msg || 'test' !== $msg->mailtype ) && cbm_own_view(); // a tracking test counts in your own browser too
 	header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
 	header( 'Pragma: no-cache' );
 	header( 'Expires: Thu, 01 Jan 1970 00:00:00 GMT' );
@@ -173,8 +189,10 @@ function cbm_track() {
 	$type = 'o' === $m[1] ? 'open' : 'click';
 	$i = null; $url = null;
 	if ( 'open' === $type ) {
+		$gif = base64_decode( 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' );
 		header( 'Content-Type: image/gif' );
-		echo base64_decode( 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' );
+		header( 'Content-Length: ' . strlen( $gif ) );
+		echo $gif;
 	} else {
 		$links = $msg ? (array) json_decode( $msg->links, true ) : array();
 		$i     = isset( $m[3] ) ? (int) $m[3] : -1;
@@ -182,6 +200,7 @@ function cbm_track() {
 			$url = $links[ $i ];
 			$to  = cbm_dest_of( $url ) ?: cbm_unsafe( $url ); // an old link quoted from an earlier email: go straight to the page, without recording a click on that earlier email
 			if ( function_exists( 'cbm_rsvp_url' ) && ! cbm_dest_of( $url ) ) $to = cbm_rsvp_url( $to, $m[2] ); // RSVP links carry the person's token so the form fills itself in
+			if ( ! $own && function_exists( 'cbm_cbo_url' ) ) $to = cbm_cbo_url( $to, (int) $msg->id, $i ); // outcomes.php: what happens after the click (off until turned on)
 		} else {
 			if ( $relay ) { status_header( 404 ); exit; } // the relay then sends the reader to its own site's home page
 			$to = home_url( '/' ); $msg = null;
@@ -189,8 +208,11 @@ function cbm_track() {
 		header( 'Location: ' . $to, true, 302 );
 	}
 	if ( ! $msg || $own ) exit;
-	if ( function_exists( 'fastcgi_finish_request' ) ) { fastcgi_finish_request(); $host = cbm_rdns( $ip ); } else $host = '';
-	cbm_log( $msg, $type, $i, $url, $ua, $ip, $cc, $host, function_exists( 'cbm_where_now' ) ? cbm_where_now( $ip, $cc, $rl ) : array() );
+	if ( function_exists( 'fastcgi_finish_request' ) ) { fastcgi_finish_request(); $GLOBALS['cbm_slow_ok'] = true; $host = cbm_rdns( $ip ); } else $host = ''; // the reader has the answer: from here on time doesn't matter
+	if ( get_option( 'cbm_db' ) !== CBM_VER ) cbm_install(); // first request after an update
+	$rmeth = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) ( $relay ? ( $_SERVER['HTTP_X_CBM_METHOD'] ?? 'GET' ) : ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) );
+	cbm_log( $msg, $type, $i, $url, $ua, $ip, $cc, $host, function_exists( 'cbm_where_now' ) ? cbm_where_now( $ip, $cc, $rl ) : array(), array( 'method' => substr( $rmeth, 0, 8 ), 'hdr' => cbm_req_hdr( $relay ) ) );
+	cbm_final_due( 10 ); // finish earlier events whose check time has passed
 	exit;
 }
 function cbm_rdns( $ip ) {
@@ -203,143 +225,277 @@ function cbm_rdns( $ip ) {
 	return $h;
 }
 
-/* ---------- judging ---------- */
-function cbm_bot_ua( $ua ) {
-	return '' === $ua || preg_match( '/bot\b|bot\/|crawl|spider|scanner|barracuda|mimecast|proofpoint|safelinks|python|curl|wget|java\/|go-http|headless|facebookexternalhit|slack|whatsapp|preview|phantom|okhttp|axios|node-fetch|libwww|httpclient/i', $ua );
-}
-/** 'scan' = an email-security service, 'cloud' = a data center (not a home or office line), '' = nothing known. */
-function cbm_host_kind( $host ) {
-	if ( '' === $host ) return '';
-	if ( preg_match( '/protection\.outlook\.com|outbound\.protection|mimecast|pphosted|proofpoint|barracuda|messagelabs|ironport|iphmx|fireeye|trendmicro|sophos|forcepoint|mailcontrol|spamtitan|appriver|zixcorp/', $host ) ) return 'scan';
-	if ( preg_match( '/amazonaws\.com|googleusercontent\.com|cloudapp\.(azure|net)|azure|msedge\.net|linode|akamaitechnologies|digitalocean|ovh\.|hetzner|vultr|leaseweb|contabo|choopa|oraclecloud|scaleway|upcloud/', $host ) ) return 'cloud';
-	return '';
-}
-function cbm_secs( $n ) { return $n <= 1 ? 'a second' : (int) $n . ' seconds'; }
-function cbm_ago( $s ) { $s = max( 0, (int) $s ); return $s < 120 ? $s . ' seconds' : ( $s < 7200 ? round( $s / 60 ) . ' minutes' : ( $s < 172800 ? round( $s / 3600 ) . ' hours' : round( $s / 86400 ) . ' days' ) ); }
-
-/** Decide one event, using only what happened before it. May also re-mark earlier events (a scanner burst). Returns [verdict, reason]. */
-function cbm_judge( $ev ) {
+/* ---------- settings and extra columns ---------- */
+/** verify = seconds before an event is final (30–120); keep = months that network details are kept (0 = always). Whole app. */
+function cbm_track_set() { $o = get_option( 'cbm_track_set', array() ); $o = array_merge( array( 'verify' => 60, 'keep' => 0 ), is_array( $o ) ? $o : array() ); $o['verify'] = max( 30, min( 120, (int) $o['verify'] ) ); $o['keep'] = max( 0, (int) $o['keep'] ); return $o; }
+add_filter( 'cbm_settings', function ( $s ) { foreach ( cbm_track_set() as $k => $v ) $s[ 'track_' . $k ] = $v; return $s; } );
+add_action( 'cbm_settings_save', function ( $in ) {
+	if ( ! isset( $in['track_verify'] ) && ! isset( $in['track_keep'] ) || ! current_user_can( 'manage_options' ) ) return;
+	$o = cbm_track_set();
+	if ( isset( $in['track_verify'] ) ) $o['verify'] = max( 30, min( 120, (int) $in['track_verify'] ) );
+	if ( isset( $in['track_keep'] ) ) { $o['keep'] = in_array( (int) $in['track_keep'], array( 0, 1, 3, 6, 12, 24 ), true ) ? (int) $in['track_keep'] : 0; delete_transient( 'cbm_keep_day' ); }
+	update_option( 'cbm_track_set', $o, true );
+} );
+add_action( 'cbm_install', function () {
 	global $wpdb;
-	$t   = cbm_t();
-	$at  = strtotime( $ev['created_at'] . ' UTC' );
-	$age = $at - strtotime( $ev['sent_at'] . ' UTC' );
-	$ua  = (string) $ev['ua']; $ip = (string) $ev['ip'];
-	$kind = cbm_host_kind( (string) $ev['host'] );
-	// earlier events from the same computer (same IP, or the same browser string when the IP is unknown), last 5 minutes, any email
-	$src  = '' !== $ip ? $wpdb->prepare( 'e.ip = %s', $ip ) : $wpdb->prepare( "e.ip = '' AND e.ua = %s AND e.ua <> ''", $ua );
-	$near = ( '' === $ua && '' === $ip ) ? array() : $wpdb->get_results( $wpdb->prepare( "SELECT e.id, e.msg_id, e.type, e.link_index, e.url, e.verdict, e.created_at FROM {$t['e']} e WHERE e.id < %d AND e.created_at >= %s AND e.created_at <= %s AND $src ORDER BY e.id", $ev['id'], gmdate( 'Y-m-d H:i:s', $at - 300 ), $ev['created_at'] ), ARRAY_A );
-	$within = function ( $r, $s ) use ( $at ) { return $at - strtotime( $r['created_at'] . ' UTC' ) <= $s; };
-	$remark = function ( $rows, $reason ) use ( $wpdb, $t ) {
-		$ids = array(); foreach ( $rows as $r ) if ( 'auto' !== $r['verdict'] ) $ids[] = (int) $r['id'];
-		if ( ! $ids ) return array();
-		$wpdb->query( $wpdb->prepare( "UPDATE {$t['e']} SET verdict = 'auto', auto = 1, reason = %s WHERE id IN (" . implode( ',', $ids ) . ')', $reason ) );
-		return array_unique( wp_list_pluck( $rows, 'msg_id' ) );
-	};
-	$touched = array();
+	$t = cbm_t(); $c = $wpdb->get_charset_collate();
+	dbDelta( "CREATE TABLE {$t['e']} (
+  method varchar(8) NOT NULL DEFAULT '',
+  hdr varchar(255) NOT NULL DEFAULT '',
+  why text NULL
+) $c;" ); // why = every sign the engine weighed, as JSON [[kind, points, text], …]
+	dbDelta( "CREATE TABLE {$wpdb->prefix}cbm_rejudge (
+  run int(10) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  msg_id bigint(20) unsigned NOT NULL,
+  class varchar(12) NOT NULL DEFAULT '',
+  verdict varchar(6) NOT NULL DEFAULT '',
+  reason varchar(255) NOT NULL DEFAULT '',
+  why text NULL,
+  engine varchar(16) NOT NULL DEFAULT '',
+  judged_at datetime NULL,
+  PRIMARY KEY  (run,event_id),
+  KEY msg_id (msg_id)
+) $c;" ); // what events were before the last reprocessing, to compare and to undo
+} );
 
-	if ( 'click' === $ev['type'] ) {
-		if ( cbm_bot_ua( $ua ) ) return array( 'auto', '' === $ua ? 'No browser name at all: an automatic program' : 'The browser name says it is an automatic program or link checker' );
-		if ( $ev['url'] && cbm_skip_url( $ev['url'] ) ) {
-			$touched = $remark( array_filter( $near, function ( $r ) use ( $within ) { return 'click' === $r['type'] && $within( $r, 15 ); } ), 'Clicked together with a security-banner link, so it was the scanner' );
-			$GLOBALS['cbm_touched'] = $touched;
-			return array( 'auto', 'A security-banner link (like Microsoft’s “Learn why this is important”). People almost never click these; scanners click every link' );
-		}
-		if ( 'scan' === $kind ) return array( 'auto', 'Came from an email-security service (' . $ev['host'] . ')' );
-		if ( $age < 20 ) return array( 'auto', 'Clicked ' . cbm_ago( $age ) . ' after sending, faster than a person can open and read an email' );
-		$same  = array_filter( $near, function ( $r ) use ( $ev, $within ) { return 'click' === $r['type'] && (int) $r['msg_id'] === (int) $ev['msg_id'] && $within( $r, 10 ); } );
-		$other = array_filter( $near, function ( $r ) use ( $ev, $within ) { return 'click' === $r['type'] && (int) $r['msg_id'] !== (int) $ev['msg_id'] && $within( $r, 15 ); } );
-		if ( $same ) {
-			$why = ( count( $same ) + 1 ) . ' links clicked within ' . cbm_secs( $at - min( array_map( function ( $r ) { return strtotime( $r['created_at'] . ' UTC' ); }, $same ) ) ) . ' by the same computer, the way a security scanner tests every link';
-			$GLOBALS['cbm_touched'] = $remark( $same, $why );
-			return array( 'auto', $why );
-		}
-		if ( $other ) {
-			$n   = count( array_unique( wp_list_pluck( $other, 'msg_id' ) ) ) + 1;
-			$why = 'The same computer clicked links in ' . $n . ' different emails within seconds (a scanner following a link quoted from an earlier email)';
-			$GLOBALS['cbm_touched'] = $remark( $other, $why );
-			return array( 'auto', $why );
-		}
-		if ( array_filter( $near, function ( $r ) use ( $ev ) { return 'auto' === $r['verdict'] && 'click' === $r['type'] && (int) $r['msg_id'] === (int) $ev['msg_id']; } ) )
-			return array( 'auto', 'Same computer that ran the automatic link check a few minutes earlier' );
-		if ( 'cloud' === $kind ) return array( 'unsure', 'From a data-center computer (' . $ev['host'] . '), not a home or office connection; may be a scanner' );
-		$opened = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['e']} WHERE msg_id = %d AND id < %d AND type = 'open' AND verdict = 'human'", $ev['msg_id'], $ev['id'] ) );
-		if ( $age < 120 && ! $opened ) return array( 'unsure', 'Clicked ' . cbm_ago( $age ) . ' after sending, before any real open. Could be a person, or a security scanner checking the link' );
-		return array( 'human', 'A normal browser, ' . cbm_ago( $age ) . ' after sending' . ( $opened ? ', after the email was opened' : '' ) . ', with no signs of an automatic check' );
-	}
-
-	if ( 'open' === $ev['type'] ) {
-		$proxy = preg_match( '/GoogleImageProxy|YahooMailProxy/i', $ua );
-		if ( ! $proxy && cbm_bot_ua( $ua ) ) return array( 'auto', '' === $ua ? 'No browser name at all: an automatic program' : 'The browser name says it is an automatic program' );
-		if ( $age < 5 ) return array( 'auto', 'Pictures loaded ' . cbm_ago( $age ) . ' after sending, before a person could open it' );
-		if ( 'scan' === $kind ) return array( 'auto', 'Came from an email-security service (' . $ev['host'] . ')' );
-		if ( array_filter( $near, function ( $r ) use ( $ev, $within ) { return 'auto' === $r['verdict'] && 'click' === $r['type'] && (int) $r['msg_id'] === (int) $ev['msg_id'] && $within( $r, 120 ); } ) )
-			return array( 'auto', 'Same computer that ran the automatic link check moments before' );
-		if ( $proxy ) return array( 'human', ( stripos( $ua, 'Yahoo' ) !== false ? 'Yahoo Mail' : 'Gmail' ) . ' loaded the pictures when the email was opened' );
-		if ( 'Mozilla/5.0' === trim( $ua ) ) return array( 'unsure', 'Probably Apple Mail Privacy Protection, which can load pictures without the person reading the email' );
-		if ( 'cloud' === $kind ) return array( 'unsure', 'From a data-center computer (' . $ev['host'] . '); may be a scanner' );
-		$c = cbm_client( $ua );
-		return array( 'human', 'Pictures loaded' . ( $c ? ' in ' . $c : '' ) . ' ' . cbm_ago( $age ) . ' after sending' );
-	}
-	return array( '', '' );
+/* ---------- judging, recording ---------- */
+/** May this request ask DNS (slow)? Only after the reader has the answer, or in a background job. */
+function cbm_slow_ok() { return ! empty( $GLOBALS['cbm_slow_ok'] ) || defined( 'DOING_CRON' ) || defined( 'CBM_SA_CRON' ); }
+/** One event with what the engine needs about the email: sent_ref = when this person's own copy went out. */
+function cbm_event_full( $id ) {
+	global $wpdb;
+	$t  = cbm_t();
+	$ev = $wpdb->get_row( $wpdb->prepare( "SELECT e.*, IFNULL(m.accepted_at, IFNULL(m.submitted_at, m.sent_at)) sent_ref, m.email, m.kind, m.batch_id, b.mailtype, b.links FROM {$t['e']} e JOIN {$t['m']} m ON m.id = e.msg_id JOIN {$t['b']} b ON b.id = m.batch_id WHERE e.id = %d", $id ), ARRAY_A );
+	if ( $ev ) { $ev['nlinks'] = count( (array) json_decode( (string) $ev['links'], true ) ); unset( $ev['links'] ); }
+	return $ev;
+}
+/** Judge an event row (from cbm_event_full) with today's rules; nothing is written. → [ verdict, reason, class, signs ] */
+function cbm_judge( $ev ) {
+	$j = cbm_engine_judge( $ev, cbm_engine_ctx( $ev, cbm_slow_ok() ) );
+	return array( cbm_verdict_of( $j['class'] ), mb_substr( $j['reason'], 0, 255 ), $j['class'], $j['signs'] );
+}
+function cbm_judged_cols( $j ) {
+	return array( 'verdict' => $j[0], 'reason' => $j[1], 'class' => $j[2], 'why' => $j[3] ? (string) wp_json_encode( $j[3], JSON_UNESCAPED_UNICODE ) : null, 'auto' => 'auto' === $j[0] ? 1 : 0, 'engine' => cbm_engine_ver(), 'judged_at' => gmdate( 'Y-m-d H:i:s' ) );
 }
 
-/** Record one open/click, judge it, and update the numbers. */
-function cbm_log( $msg, $type, $i, $url, $ua, $ip = '', $cc = '', $host = '', $w = array() ) {
+/** Record one open/click with a first judgement and update the numbers. The final one follows after the check time. */
+function cbm_log( $msg, $type, $i, $url, $ua, $ip = '', $cc = '', $host = '', $w = array(), $rq = array() ) {
 	global $wpdb;
 	$t   = cbm_t();
 	$now = current_time( 'mysql', true );
 	// Mail apps often load the picture several times in a row: one open per minute from the same place is enough.
-	if ( 'open' === $type && (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['e']} WHERE msg_id = %d AND type = 'open' AND ua = %s AND ip = %s AND created_at > %s", $msg->id, $ua, $ip, gmdate( 'Y-m-d H:i:s', time() - 60 ) ) ) ) return;
-	$row = array( 'msg_id' => $msg->id, 'type' => $type, 'link_index' => $i, 'url' => $url, 'client' => cbm_client( $ua ), 'ua' => $ua, 'ip' => $ip, 'country' => $cc, 'host' => $host, 'auto' => 0, 'verdict' => '', 'created_at' => $now );
+	if ( 'open' === $type && (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['e']} WHERE msg_id = %d AND type = 'open' AND ua = %s AND ip = %s AND created_at > %s", $msg->id, $ua, $ip, gmdate( 'Y-m-d H:i:s', time() - 60 ) ) ) ) return 0;
+	$row = array( 'msg_id' => $msg->id, 'type' => $type, 'link_index' => $i, 'url' => $url, 'client' => cbm_client( $ua ), 'ua' => $ua, 'ip' => $ip, 'country' => $cc, 'host' => $host, 'auto' => 0, 'verdict' => '', 'final' => 0,
+		'method' => (string) ( $rq['method'] ?? '' ), 'hdr' => (string) ( $rq['hdr'] ?? '' ), 'created_at' => $now );
 	if ( $w ) { // city, zip, time zone, provider, language (where.php)
 		foreach ( array( 'city', 'region', 'postal', 'tz', 'isp', 'lang', 'ref' ) as $k ) $row[ $k ] = (string) ( $w[ $k ] ?? '' );
 		$row['asn'] = (int) ( $w['asn'] ?? 0 );
 		if ( isset( $w['lat'], $w['lon'] ) ) { $row['lat'] = $w['lat']; $row['lon'] = $w['lon']; }
 		if ( '' === $row['country'] && ! empty( $w['country'] ) ) $row['country'] = $w['country'];
 	}
-	$wpdb->insert( $t['e'], $row );
+	if ( 'open' === $type && ( $app = cbm_observed( $row )['app'] ) ) $row['client'] = $app;
+	if ( ! $wpdb->insert( $t['e'], $row ) ) return 0;
 	$id = (int) $wpdb->insert_id;
 	cbm_judge_one( $id );
-	// phone notifications — only for live activity judged to be a real person (never when old events are re-judged)
-	$ev = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['e']} WHERE id = %d", $id ), ARRAY_A );
-	if ( $ev && 'human' === $ev['verdict'] ) do_action( 'cbm_human_event', $ev );
+	$v = cbm_track_set()['verify'];
+	if ( ! wp_next_scheduled( 'cbm_final_tick' ) ) wp_schedule_single_event( time() + $v + 2, 'cbm_final_tick' );
+	return $id;
 }
+/** Judge again and save (no notification, "final" stays as it is). */
 function cbm_judge_one( $id ) {
 	global $wpdb;
-	$t  = cbm_t();
-	$ev = $wpdb->get_row( $wpdb->prepare( "SELECT e.*, m.sent_at FROM {$t['e']} e JOIN {$t['m']} m ON m.id = e.msg_id WHERE e.id = %d", $id ), ARRAY_A );
+	$ev = cbm_event_full( $id );
 	if ( ! $ev || ! in_array( $ev['type'], array( 'open', 'click' ), true ) ) return;
-	$GLOBALS['cbm_touched'] = array();
-	list( $v, $why ) = cbm_judge( $ev );
-	$wpdb->update( $t['e'], array( 'verdict' => $v, 'reason' => substr( $why, 0, 255 ), 'auto' => 'auto' === $v ? 1 : 0 ), array( 'id' => $id ) );
-	foreach ( array_unique( array_merge( array( (int) $ev['msg_id'] ), array_map( 'intval', (array) $GLOBALS['cbm_touched'] ) ) ) as $mid ) cbm_recount( $mid );
+	$wpdb->update( cbm_t()['e'], cbm_judged_cols( cbm_judge( $ev ) ), array( 'id' => $id ) );
+	cbm_recount( (int) $ev['msg_id'] );
 }
-/** Numbers for one recipient, from its events: only "Likely person" counts; a real click also means it was opened. */
+
+/** Finish events whose check time has passed: final judgement, numbers, then one notification. Returns how many. */
+function cbm_final_due( $max = 40 ) {
+	global $wpdb;
+	$t    = cbm_t(); $n = 0;
+	$due  = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t['e']} WHERE final = 0 AND created_at <= %s ORDER BY id LIMIT %d", gmdate( 'Y-m-d H:i:s', time() - cbm_track_set()['verify'] ), $max ) );
+	$tell = array();
+	foreach ( $due as $id ) {
+		$ev = cbm_event_full( (int) $id );
+		if ( ! $ev ) { $wpdb->update( $t['e'], array( 'final' => 1 ), array( 'id' => (int) $id ) ); continue; } // its email was deleted
+		if ( '' === $ev['host'] && '' !== $ev['ip'] && cbm_slow_ok() ) $ev['host'] = cbm_rdns( $ev['ip'] );
+		$j = cbm_judge( $ev );
+		// whoever sets final = 1 finishes it: two requests at once never tell twice
+		if ( ! $wpdb->update( $t['e'], cbm_judged_cols( $j ) + array( 'host' => $ev['host'], 'final' => 1 ), array( 'id' => (int) $id, 'final' => 0 ) ) ) continue;
+		$n++; cbm_recount( (int) $ev['msg_id'] );
+		if ( in_array( $j[2], array( 'human', 'confirmed', 'proxy' ), true ) && strtotime( $ev['created_at'] . ' UTC' ) > time() - DAY_IN_SECONDS ) $tell[] = $id;
+	}
+	foreach ( $tell as $id ) {
+		$ev = $wpdb->get_row( $wpdb->prepare( "SELECT e.*, b.mailtype FROM {$t['e']} e JOIN {$t['m']} m ON m.id = e.msg_id JOIN {$t['b']} b ON b.id = m.batch_id WHERE e.id = %d", $id ), ARRAY_A );
+		if ( $ev && 'test' !== $ev['mailtype'] ) do_action( 'cbm_human_event', $ev ); // class human | confirmed | proxy ("Possible open")
+	}
+	return $n;
+}
+function cbm_final_job() {
+	global $wpdb;
+	$GLOBALS['cbm_slow_ok'] = true; $s = time();
+	while ( cbm_final_due() >= 40 && time() - $s < 20 );
+	$t = cbm_t(); $next = $wpdb->get_var( "SELECT MIN(created_at) FROM {$t['e']} WHERE final = 0" );
+	if ( $next && ! wp_next_scheduled( 'cbm_final_tick' ) ) wp_schedule_single_event( max( time() + 5, strtotime( $next . ' UTC' ) + cbm_track_set()['verify'] + 2 ), 'cbm_final_tick' );
+}
+add_action( 'cbm_final_tick', 'cbm_final_job' );
+add_action( 'cbm_sched_tick', 'cbm_final_job', 5 );
+/* the app asks for news every minute: finish what is due after that answer went out */
+add_action( 'rest_api_init', function () {
+	if ( false === strpos( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), 'cbmail' ) ) return;
+	add_action( 'shutdown', function () {
+		global $wpdb;
+		if ( ! $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . cbm_t()['e'] . ' WHERE final = 0 AND created_at <= %s LIMIT 1', gmdate( 'Y-m-d H:i:s', time() - cbm_track_set()['verify'] ) ) ) ) return;
+		if ( function_exists( 'fastcgi_finish_request' ) ) { @fastcgi_finish_request(); $GLOBALS['cbm_slow_ok'] = true; }
+		cbm_final_due( 20 );
+	}, 5 );
+} );
+
+/* ---------- numbers ---------- */
+/**
+ * Numbers for one recipient, from its events and signals:
+ *   images = pictures loaded, not counting automatic checks · opens = likely human opens · popens = mail company's image proxy ·
+ *   prefetch = Apple privacy protection · uopens = everything uncertain (popens + prefetch + possible) ·
+ *   clicks / links = likely human link requests / different links · uclicks = uncertain ones.
+ *   first_image, first_open (likely human), first_act (first open, click, reply, response or outcome), first_reply.
+ * A click never makes an open. Only events from before version 4.0 that were never reprocessed keep the older rule
+ * (a click also counted as one open), so old numbers don't change until somebody chooses "Use the new rules on old activity".
+ */
 function cbm_recount( $mid ) {
 	global $wpdb;
-	$t = cbm_t();
+	$t = cbm_t(); $k = cbm_class_sql(); $mid = (int) $mid;
+	$m = $wpdb->get_row( $wpdb->prepare( "SELECT id, batch_id, email, kind FROM {$t['m']} WHERE id = %d", $mid ), ARRAY_A );
+	if ( ! $m ) return;
+	$O = "type = 'open' AND k"; $C = "type = 'click' AND k"; $H = "IN ('human','confirmed')"; $U = "IN ('proxy','prefetch','possible')";
 	$r = $wpdb->get_row( $wpdb->prepare( "SELECT
-		SUM(type = 'open' AND verdict = 'human') o, SUM(type = 'click' AND verdict = 'human') c,
-		SUM(type = 'open' AND verdict = 'unsure') uo, SUM(type = 'click' AND verdict = 'unsure') uc,
-		MIN(IF(verdict = 'human' AND type IN ('open', 'click'), created_at, NULL)) fo,
-		MAX(IF(verdict = 'human' AND type = 'open', created_at, NULL)) lo,
-		MIN(IF(verdict = 'human' AND type = 'click', created_at, NULL)) fc,
-		MAX(IF(verdict = 'human' AND type = 'click', created_at, NULL)) lc
-		FROM {$t['e']} WHERE msg_id = %d", $mid ), ARRAY_A );
-	$o = (int) $r['o']; $c = (int) $r['c'];
+		SUM($O $H) o, SUM($C $H) c, SUM($O $U) uo, SUM($C $U) uc, SUM($O = 'proxy') po, SUM($O = 'prefetch') pre, SUM($C $H AND class = '') oldc,
+		COUNT(DISTINCT IF($C $H, link_index, NULL)) links,
+		MIN(IF($O $H OR $O $U, created_at, NULL)) fi, MIN(IF($O $H, created_at, NULL)) fo, MAX(IF($O $H, created_at, NULL)) lo,
+		MIN(IF($C $H, created_at, NULL)) fc, MAX(IF($C $H, created_at, NULL)) lc, MIN(IF($C $H AND class = '', created_at, NULL)) ofc
+		FROM (SELECT type, link_index, class, created_at, $k k FROM {$t['e']} e WHERE msg_id = %d AND type IN ('open','click')) x", $mid ), ARRAY_A );
+	$o = (int) $r['o']; $fo = $r['fo']; $lo = $r['lo'];
+	if ( (int) $r['oldc'] ) { // the older rule, see above
+		$o  = max( 1, $o );
+		$fo = $fo ? min( $fo, $r['ofc'] ) : $r['ofc'];
+		$lo = $lo ? $lo : $r['ofc'];
+	}
+	$first = array_filter( array( $fo, $r['fc'] ) ); $rep = null;
+	if ( function_exists( 'cbm_sig_t' ) ) {
+		$mine = 'all' === $m['kind'] ? 'msg_id = ' . $mid : $wpdb->prepare( '(msg_id = %d OR (msg_id = 0 AND email = %s))', $mid, $m['email'] );
+		foreach ( array( 'reply' => '', 'response' => '', 'outcome' => " AND status = 'confirmed'" ) as $kind => $and ) {
+			$x = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(created_at) FROM ' . cbm_sig_t( $kind ) . " WHERE batch_id = %d AND ", $m['batch_id'] ) . $mine . $and . apply_filters( 'cbm_recount_signal_sql', '', $kind ) );
+			if ( $x ) { $first[] = $x; if ( 'reply' === $kind ) $rep = $x; }
+		}
+	}
 	$wpdb->update( $t['m'], array(
-		'opens' => max( $o, $c ? 1 : 0 ), 'clicks' => $c, 'uopens' => (int) $r['uo'], 'uclicks' => (int) $r['uc'],
-		'first_open' => $r['fo'], 'last_open' => $r['lo'] ? $r['lo'] : ( $c ? $r['fc'] : null ), 'last_click' => $r['lc'],
-	), array( 'id' => (int) $mid ) );
+		'images' => (int) $r['o'] + (int) $r['uo'], 'opens' => $o, 'popens' => (int) $r['po'], 'prefetch' => (int) $r['pre'], 'uopens' => (int) $r['uo'],
+		'clicks' => (int) $r['c'], 'links' => (int) $r['links'], 'uclicks' => (int) $r['uc'],
+		'first_image' => $r['fi'], 'first_open' => $fo, 'last_open' => $lo, 'last_click' => $r['lc'], 'first_act' => $first ? min( $first ) : null, 'first_reply' => $rep,
+	), array( 'id' => $mid ) );
 }
-/** Judge every event again with today's rules (raw events are kept), then recount everyone. */
-function cbm_rejudge_all() {
+/** Count one email again: everyone on it, or only some addresses. */
+function cbm_recount_batch( $bid, $emails = null ) {
 	global $wpdb;
-	$t = cbm_t();
-	$wpdb->query( "UPDATE {$t['e']} SET verdict = '', reason = '' WHERE type IN ('open', 'click')" );
-	foreach ( $wpdb->get_col( "SELECT id FROM {$t['e']} WHERE type IN ('open', 'click') ORDER BY id" ) as $id ) cbm_judge_one( (int) $id );
-	foreach ( $wpdb->get_col( "SELECT id FROM {$t['m']}" ) as $mid ) cbm_recount( (int) $mid );
+	$t = cbm_t(); $and = '';
+	if ( $emails ) { $emails = array_values( (array) $emails ); $and = $wpdb->prepare( ' AND email IN (' . implode( ',', array_fill( 0, count( $emails ), '%s' ) ) . ')', $emails ); }
+	foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t['m']} WHERE batch_id = %d", $bid ) . $and ) as $mid ) cbm_recount( (int) $mid );
 }
+/** A reply, button response or confirmed result came in: update first_act / first_reply, and the link that led to it becomes "confirmed". */
+function cbm_signal_counted( $row, $kind ) {
+	global $wpdb;
+	$t = cbm_t(); $mid = (int) ( $row['msg_id'] ?? 0 ); $bid = (int) ( $row['batch_id'] ?? 0 );
+	if ( $mid && 'reply' !== $kind ) {
+		$at = strtotime( ( $row['created_at'] ?? gmdate( 'Y-m-d H:i:s' ) ) . ' UTC' );
+		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t['e']} WHERE msg_id = %d AND type = 'click' AND class <> '' AND class <> 'confirmed' AND created_at BETWEEN %s AND %s", $mid, gmdate( 'Y-m-d H:i:s', $at - 7200 ), gmdate( 'Y-m-d H:i:s', $at + 5 ) ) ) as $id ) cbm_judge_one( (int) $id );
+	}
+	if ( $mid ) cbm_recount( $mid ); elseif ( $bid && ! empty( $row['email'] ) ) cbm_recount_batch( $bid, array( $row['email'] ) );
+}
+foreach ( array( 'reply', 'response', 'outcome' ) as $cbm_k ) add_action( 'cbm_' . $cbm_k, function ( $row ) use ( $cbm_k ) { cbm_signal_counted( (array) $row, $cbm_k ); }, 5 );
+unset( $cbm_k );
+
+/* ---------- small steps in the 5-minute job ---------- */
+/** After the update: fill the new number columns for older emails, 400 at a time. Opens and clicks keep their values (see cbm_recount). */
+add_action( 'cbm_sched_tick', function () {
+	global $wpdb;
+	if ( 'done' === ( $at = get_option( 'cbm_recount_at', '' ) ) ) return;
+	$t = cbm_t(); $s = time();
+	if ( '' === $at ) $at = 1 + (int) $wpdb->get_var( "SELECT MAX(id) FROM {$t['m']}" ); // newest first
+	do {
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT msg_id FROM {$t['e']} WHERE msg_id < %d AND type IN ('open','click') ORDER BY msg_id DESC LIMIT 100", $at ) );
+		foreach ( $ids as $id ) { cbm_recount( (int) $id ); $at = (int) $id; }
+	} while ( count( $ids ) === 100 && time() - $s < 10 );
+	update_option( 'cbm_recount_at', count( $ids ) < 100 ? 'done' : $at, false );
+}, 60 );
+/** Settings: remove network details (address, host name, exact place, page, language) of opens and clicks after some months. Country, state and results stay. */
+function cbm_keep_run() {
+	global $wpdb;
+	$k = cbm_track_set()['keep'];
+	if ( ! $k || get_transient( 'cbm_keep_day' ) ) return 0;
+	$t = cbm_t(); $cut = gmdate( 'Y-m-d H:i:s', strtotime( '-' . $k . ' months' ) );
+	$n = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$t['e']} SET ip = '', host = '', city = '', postal = '', tz = '', lat = NULL, lon = NULL, ref = '', lang = '' WHERE created_at < %s AND type IN ('open','click') AND (ip <> '' OR host <> '' OR city <> '' OR postal <> '' OR lat IS NOT NULL OR ref <> '' OR lang <> '') LIMIT 1000", $cut ) );
+	if ( $n < 1000 ) set_transient( 'cbm_keep_day', 1, DAY_IN_SECONDS ); // nothing left for today
+	return $n;
+}
+add_action( 'cbm_sched_tick', 'cbm_keep_run', 70 );
+
+/* ---------- judging old activity again (Settings → Tracking tests → Tracking rules; lab.php) ---------- */
+/** Judge an event from the past. Older events miss some details (no headers, sometimes no address): that never turns an automatic one into a person. */
+function cbm_rejudge_ev( $ev ) {
+	$j = cbm_judge( $ev );
+	if ( 'auto' === $ev['verdict'] && 'auto' !== $j[0] && 'confirmed' !== $j[2] && '' === $ev['ip'] && '' === $ev['host'] ) return array( 'auto', $ev['reason'], cbm_class_of( $ev ), (array) json_decode( (string) $ev['why'], true ) );
+	return $j;
+}
+/** One step over the emails with activity, after message $after. Writes only when $run > 0. → numbers of this step */
+function cbm_rejudge_step( $after, $run = 0, $max = 40, $secs = 6 ) {
+	global $wpdb;
+	$t = cbm_t(); $s = microtime( true ); $J = $wpdb->prefix . 'cbm_rejudge';
+	$out = array( 'after' => (int) $after, 'events' => 0, 'changed' => 0, 'move' => array(), 'people' => array( 'opened0' => 0, 'opened1' => 0, 'clicked0' => 0, 'clicked1' => 0, 'clickopen' => 0 ), 'done' => false );
+	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT msg_id FROM {$t['e']} WHERE msg_id > %d AND type IN ('open','click') AND final = 1 ORDER BY msg_id LIMIT %d", $after, $max ) );
+	$n = 0;
+	foreach ( $ids as $mid ) {
+		if ( microtime( true ) - $s > $secs ) break;
+		$n++; $h = array( 'open' => 0, 'click' => 0 ); $test = false;
+		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t['e']} WHERE msg_id = %d AND type IN ('open','click') AND final = 1 ORDER BY id", $mid ) ) as $id ) {
+			$ev = cbm_event_full( (int) $id ); if ( ! $ev ) continue;
+			$old = cbm_class_of( $ev ); $j = cbm_rejudge_ev( $ev ); $test = 'test' === $ev['mailtype'];
+			if ( 'human' === $j[0] ) $h[ $ev['type'] ]++;
+			if ( ! $test ) { $out['events']++; if ( $old !== $j[2] ) $out['changed']++; $key = $ev['type'] . '|' . $old . '|' . $j[2]; $out['move'][ $key ] = ( $out['move'][ $key ] ?? 0 ) + 1; }
+			if ( ! $run ) continue;
+			if ( false === $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $J (run, event_id, msg_id, class, verdict, reason, why, engine, judged_at) SELECT %d, id, msg_id, class, verdict, reason, why, engine, judged_at FROM {$t['e']} WHERE id = %d", $run, $id ) ) ) return new WP_Error( 'cbm', 'The earlier results could not be saved, so nothing more was changed.', array( 'status' => 500 ) );
+			$wpdb->update( $t['e'], cbm_judged_cols( $j ), array( 'id' => (int) $id ) );
+		}
+		if ( ! $test ) {
+			$m = $wpdb->get_row( $wpdb->prepare( "SELECT opens, clicks, kind FROM {$t['m']} WHERE id = %d", $mid ), ARRAY_A );
+			if ( $m && 'all' !== $m['kind'] ) {
+				$P = &$out['people'];
+				if ( $m['opens'] > 0 ) $P['opened0']++; if ( $h['open'] ) $P['opened1']++; if ( $m['clicks'] > 0 ) $P['clicked0']++; if ( $h['click'] ) $P['clicked1']++;
+				if ( $m['opens'] > 0 && ! $h['open'] && $h['click'] ) $P['clickopen']++;
+				unset( $P );
+			}
+		}
+		if ( $run ) cbm_recount( (int) $mid );
+		$out['after'] = (int) $mid;
+	}
+	$out['done'] = $n === count( $ids ) && $n < $max;
+	return $out;
+}
+/** One step back: events of a run get their earlier result again. */
+function cbm_rejudge_undo_step( $run, $max = 300 ) {
+	global $wpdb;
+	$t = cbm_t(); $J = $wpdb->prefix . 'cbm_rejudge';
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $J WHERE run = %d ORDER BY event_id LIMIT %d", $run, $max ), ARRAY_A ); $mids = array();
+	foreach ( $rows as $r ) {
+		$wpdb->update( $t['e'], array( 'class' => $r['class'], 'verdict' => $r['verdict'], 'reason' => $r['reason'], 'why' => $r['why'], 'engine' => $r['engine'], 'judged_at' => $r['judged_at'], 'auto' => 'auto' === $r['verdict'] ? 1 : 0 ), array( 'id' => (int) $r['event_id'] ) );
+		$mids[ (int) $r['msg_id'] ] = 1;
+	}
+	foreach ( array_keys( $mids ) as $mid ) cbm_recount( $mid );
+	if ( $rows ) $wpdb->query( $wpdb->prepare( "DELETE FROM $J WHERE run = %d AND event_id <= %d", $run, end( $rows )['event_id'] ) );
+	return array( 'n' => count( $rows ), 'done' => count( $rows ) < $max );
+}
+/** Scores and averages kept for a while are worked out again. */
+function cbm_scores_refresh() { foreach ( array( 'cbm_eng_all', 'cbm_eng_avg', 'cbm_besttime', 'cbm_tw_stats', 'cbm_tw_count' ) as $k ) delete_transient( $k ); do_action( 'cbm_tracking_reprocessed' ); }
 
 /** Outgoing body → [clean html, html with tracked links (%%CBM_TOKEN%%), tracked link list]. */
 function cbm_wrap_links( $html, $base ) {

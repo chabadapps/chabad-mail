@@ -53,6 +53,7 @@
 		acct: 'M9 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h11.1c-.07-.32-.1-.66-.1-1 0-1.2.36-2.32.98-3.25C11.67 13.27 10.25 14 9 14zm11.71 1.29l-.71-.71V13h-2v2.41l1.71 1.71 1.42-1.42zM18 11c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z',
 		alarm: 'M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39L6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 0-18zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
 		book: 'M20 0H4v2h16V0zM4 24h16v-2H4v2zM20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25s-1.01 2.25-2.25 2.25S9.75 10.24 9.75 9 10.76 6.75 12 6.75zM17 17H7v-1.5c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V17z', // 2.4.0 Contacts
+		people: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
 		cake: 'M12 6c1.11 0 2-.9 2-2 0-.38-.1-.73-.29-1.03L12 0l-1.71 2.97c-.19.3-.29.65-.29 1.03 0 1.1.9 2 2 2zm4.6 9.99l-1.07-1.07-1.08 1.07c-1.3 1.3-3.58 1.31-4.89 0l-1.07-1.07-1.09 1.07C6.75 16.64 5.88 17 4.96 17c-.73 0-1.4-.23-1.96-.61V21c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-4.61c-.56.38-1.23.61-1.96.61-.92 0-1.79-.36-2.44-1.01zM18 9h-5V7h-2v2H6c-1.66 0-3 1.34-3 3v1.54c0 1.08.88 1.96 1.96 1.96.52 0 1.02-.2 1.38-.57l2.14-2.13 2.13 2.13c.74.74 2.03.74 2.77 0l2.14-2.13 2.13 2.13c.37.37.86.57 1.38.57 1.08 0 1.96-.88 1.96-1.96V12C21 10.34 19.66 9 18 9z',
 		tpl: 'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
 		gear: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
@@ -107,13 +108,36 @@
 		[[Math.floor(m / 1440), 'day'], [Math.floor(m % 1440 / 60), 'hour'], [m % 60, 'minute']].forEach(function (x) { if (x[0]) p.push(x[0] + ' ' + x[1] + (x[0] === 1 ? '' : 's')); });
 		return (p.length > 2 ? p[0] + ', ' + p[1] + ' and ' + p[2] : p.join(' and ')) + ' from now';
 	}
-	function toast(msg, label, fn) {
+	function toast(msg, label, fn, ms) {
 		var t = $('.cbm-toast'); if (t) t.remove();
 		t = document.createElement('div'); t.className = 'cbm-toast'; t.setAttribute('role', 'status');
 		t.innerHTML = '<span>' + esc(msg) + '</span>' + (label ? '<button type="button">' + esc(label) + '</button>' : '');
 		if (label) t.querySelector('button').onclick = function () { t.remove(); fn(); };
 		app.appendChild(t);
-		clearTimeout(toastT); toastT = setTimeout(function () { t.remove(); }, 9000);
+		clearTimeout(toastT); toastT = setTimeout(function () { t.remove(); }, ms || 9000);
+	}
+
+	/* ---------- add-ons: mod-*.js files (loaded after this one) plug in through window.CBMX ---------- */
+	var HK = {};
+	function on(n, fn) { (HK[n] = HK[n] || []).push(fn); }
+	function fire(n) { // every listener runs; one that breaks never stops the app. Returns what they returned (without undefined)
+		var a = Array.prototype.slice.call(arguments, 1), out = [];
+		(HK[n] || []).forEach(function (f) { try { var r = f.apply(null, a); if (r !== undefined) out.push(r); } catch (e) { if (window.console) console.error('Chabad Mail add-on (' + n + ')', e); } });
+		return out;
+	}
+	function fireHtml() { return fire.apply(null, arguments).join(''); }
+	function post(path, data) { return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }); }
+	var XBOX = []; // extra folders: { id, label, icon, title, count: fn, show: fn, load: fn(quiet) }
+	function xbox(id) { return XBOX.filter(function (b) { return b.id === id; })[0]; }
+	/** A dialog in the app's own look. Returns the element; d.close() closes it. */
+	function dialog(label, html, cls) {
+		var d = document.createElement('div'); d.className = 'cbm-dlg ' + (cls || '');
+		d.innerHTML = '<div role="dialog" aria-label="' + esc(label) + '">' + html + '</div>';
+		d.close = function () { d.remove(); document.removeEventListener('keydown', k, true); };
+		var k = function (e) { if (e.key !== 'Escape') return; var all = document.querySelectorAll('.cbm-dlg'); if (all[all.length - 1] !== d) return; e.stopPropagation(); e.preventDefault(); d.close(); };
+		document.addEventListener('keydown', k, true);
+		d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+		app.appendChild(d); return d;
 	}
 
 	/* ---------- state + shell ---------- */
@@ -121,10 +145,10 @@
 	var lSeq = 0;
 	var GBOXES = [['inbox', 'Inbox', 'inbox'], ['starred', 'Starred', 'star'], ['snoozed', 'Snoozed', 'snooze'], ['gsent', 'Sent', 'send']];
 	function hasG() { return !!(S.boot && S.boot.gmail && S.boot.gmail.length); }
-	function isG(b) { return b === 'inbox' || b === 'starred' || b === 'gsent'; }
+	function isG(b) { return b === 'inbox' || b === 'starred' || b === 'gsent' || /^l:/.test(b); } // l:Name = one Gmail label
 	function emailOf(h) { var m = String(h || '').match(/<([^>]+)>/); return (m ? m[1] : String(h || '')).trim().toLowerCase(); }
 	function isGmailFrom(f) { return hasG() && S.boot.gmail.indexOf(emailOf(f)) > -1; }
-	var BOXES = [['sent', 'All', 'mail'], ['opened', 'Opened', 'eye'], ['clicked', 'Clicked', 'link'], ['unopened', 'Not opened', 'clock'], ['failed', 'Failed', 'error']];
+	var BOXES = [['sent', 'All', 'mail'], ['opened', 'Opened', 'eye'], ['clicked', 'Clicked', 'link'], ['unopened', 'No detected open', 'clock'], ['failed', 'Failed', 'error']];
 
 	function shell() {
 		app.innerHTML =
@@ -151,20 +175,21 @@
 			GBOXES.forEach(function (b) {
 				h += '<button type="button" class="cbm-nav' + (S.box === b[0] ? ' on' : '') + (b[0] === 'inbox' && S.gunread ? ' bold' : '') + '" data-box="' + b[0] + '">' + ic(b[2]) + '<span>' + b[1] + '</span><b>' + (b[0] === 'inbox' && S.gunread ? S.gunread : '') + '</b></button>';
 			});
-			h += '<div class="cbm-sec">Tracking</div>';
+			h += fireHtml('gboxes') + '<div class="cbm-sec">Tracking</div>';
 		}
 		h += '<button type="button" class="cbm-nav' + (S.box === 'activity' ? ' on' : '') + (c.new_activity ? ' bold' : '') + '" data-box="activity" title="Every open, click, delivery and unsubscribe, newest first">' + ic('pulse') + '<span>Activity</span><b>' + (c.new_activity || '') + '</b></button>';
 		h += '<button type="button" class="cbm-nav' + (S.box === 'drafts' ? ' on' : '') + '" data-box="drafts">' + ic('edit') + '<span>Drafts</span><b>' + (S.draftCount || '') + '</b></button>';
 		h += '<button type="button" class="cbm-nav' + (S.box === 'scheduled' ? ' on' : '') + '" data-box="scheduled">' + ic('clock') + '<span>Scheduled</span><b>' + (S.schedCount || '') + '</b></button>';
+		XBOX.forEach(function (b) { if (b.show && !b.show()) return; var n = b.count ? b.count() : ''; h += '<button type="button" class="cbm-nav' + (S.box === b.id ? ' on' : '') + (n ? ' bold' : '') + '" data-box="' + b.id + '" title="' + esc(b.title || '') + '">' + ic(b.icon) + '<span>' + esc(b.label) + '</span><b>' + (n || '') + '</b></button>'; });
 		// All tracked / Opened / Not opened yet / Clicked a link / Failed → one "Tracked" folder with a filter row (Activity already lists
 		// every open and click). Only new failures are counted here; new opens/clicks are on Activity.
 		var tOn = BOXES.some(function (b) { return b[0] === S.box; }), fN = c.new_failed || 0;
-		h += '<button type="button" class="cbm-nav' + (tOn ? ' on' : '') + (fN ? ' bold' : '') + '" data-box="sent" title="' + (fN ? fN + ' failed email' + (fN > 1 ? 's' : '') + ' you haven’t looked at' : 'Every email you sent. Filter by Opened, Clicked, Not opened or Failed.') + '">' + ic('eye') + '<span>Tracked</span><b class="red">' + (fN || '') + '</b></button>';
+		h += '<button type="button" class="cbm-nav' + (tOn ? ' on' : '') + (fN ? ' bold' : '') + '" data-box="sent" title="' + (fN ? fN + ' failed email' + (fN > 1 ? 's' : '') + ' you haven’t looked at' : 'Every email you sent. Filter by Opened, Clicked, No detected open or Failed.') + '">' + ic('eye') + '<span>Tracked</span><b class="red">' + (fN || '') + '</b></button>';
 		if (OWN()) h += '<button type="button" class="cbm-nav' + (S.box === 'contacts' ? ' on' : '') + '" data-box="contacts" title="Everyone you email: names, phone, address, birthday, notes and groups">' + ic('book') + '<span>Contacts</span><b></b></button>'; // 2.4.0
-		h += '<button type="button" class="cbm-nav' + (S.box === 'people' ? ' on' : '') + '" data-box="people" title="Your most engaged readers, and people who stopped opening">' + ic('person') + '<span>People</span><b></b></button>';
+		h += '<button type="button" class="cbm-nav' + (S.box === 'people' ? ' on' : '') + '" data-box="people" title="Your most active readers, and people who have become less active">' + ic('person') + '<span>Engagement</span><b></b></button>';
 		h += '<button type="button" class="cbm-nav' + (S.box === 'unsub' ? ' on' : '') + (c.new_unsub ? ' bold' : '') + '" data-box="unsub" title="People who unsubscribed from a list">' + ic('unsub') + '<span>Unsubscribed</span><b>' + (c.new_unsub || '') + '</b></button>';
 		h += '<button type="button" class="cbm-nav' + (S.box === 'reports' ? ' on' : '') + '" data-box="reports">' + ic('chart') + '<span>Reports</span><b></b></button>';
-		h += '<button type="button" class="cbm-nav' + (S.box === 'thisweek' ? ' on' : '') + '" data-box="thisweek" title="' + (OWN() ? 'Birthdays in the next 7 days' : 'Birthdays and yahrzeits in the next 7 days') + '">' + ic('cake') + '<span>This week</span><b>' + ((S.boot && S.boot.thisweek) || '') + '</b></button>';
+		h += '<button type="button" class="cbm-nav' + (S.box === 'thisweek' ? ' on' : '') + '" data-box="thisweek" title="' + (OWN() ? 'Birthdays in the next 7 days' : 'Birthdays and yahrzeits in the next 7 days') + '">' + ic('cake') + '<span>Upcoming</span><b>' + ((S.boot && S.boot.thisweek) || '') + '</b></button>';
 		$('#cbm-boxes').innerHTML = h;
 		var tb = $('#cbm-tabs'); // phones: only Inbox and Tracked up top, everything else in the ☰ menu
 		if (tb) tb.innerHTML = (hasG() ? '<button type="button" class="cbm-tab' + (S.box === 'inbox' ? ' on' : '') + '" data-box="inbox">' + ic('inbox') + '<span>Inbox</span>' + (S.gunread ? '<b>' + S.gunread + '</b>' : '') + '</button>' : '') +
@@ -176,26 +201,46 @@
 	}
 
 	/* ---------- list ---------- */
+	// words for what tracking saw. Opens are a sign, never proof that someone read it; no open is never "not read"
+	var CLS = { human: ['ok', 'Likely open', 'The pictures were loaded in a way that looks like a person opening it'], confirmed: ['ok', 'Interaction confirmed by reply', 'They answered this email'], proxy: ['ok', 'Opened through Gmail’s image proxy', 'It was displayed. Not proof that someone read it'],
+		prefetch: ['gray', 'Apple privacy protection', 'Actual opening time unknown: Apple Mail loads pictures by itself'], possible: ['warn', 'Possible open', 'Pictures were loaded, possibly automatically'], likelyauto: ['gray', 'Likely automated', 'Several signs together point to a program'], auto: ['gray', 'Automated', 'A scanner or mail filter, not a person'] };
+	function clsOf(e) { return e.class || { human: 'human', unsure: 'possible', auto: 'auto' }[e.verdict] || 'possible'; }
+	function clsText(e) { // [chip color, words, explanation] for one open or click
+		var k = clsOf(e), c = CLS[k] || CLS.possible;
+		if (e.final === 0) return ['gray', 'Checking…', 'Just came in. In a moment it is clear whether this was a person or a scanner'];
+		if (e.type === 'click') return k === 'human' ? ['ok', 'Likely click', 'Nothing about this link request looks automatic'] : k === 'confirmed' || k === 'auto' || k === 'likelyauto' ? c : ['warn', 'Possible click', 'Could be the person or an automatic check'];
+		if (k === 'proxy' && /yahoo/i.test(e.client || '')) return [c[0], 'Opened through Yahoo’s image proxy', c[2]];
+		return c;
+	}
+	function chip(c, i, t, title) { return '<span class="cbm-chip' + (c ? ' ' + c : '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + (i ? ic(i) : '') + t + '</span>'; }
+	function dop(r) { return (+r.opens || 0) + (+r.popens || 0); } // detected opens: likely a person, or shown through Gmail or Yahoo
+	var NOOPEN = 'No open was detected. Many mail apps hide it, so this does not mean the email wasn’t read.', LIKELY = 'Opens are detected when the pictures load. A sign, not proof that someone read it.', UNSENT = 'Nobody can say whether this went out. Check before sending it again.';
 	function chips(m) {
-		var o = [];
-		if (m.group) {
-			if (m.failed) o.push('<span class="cbm-chip bad">' + ic('error') + 'Not sent</span>');
-			else o.push(m.opens ? '<span class="cbm-chip ok">' + ic('eye') + 'Opened' + (m.opens > 1 ? ' ' + m.opens + '×' : '') + '</span>' : '<span class="cbm-chip">' + ic('clock') + 'Not opened</span>');
-			if (m.clicks) o.push('<span class="cbm-chip clk">' + ic('link') + m.clicks + ' click' + (m.clicks > 1 ? 's' : '') + '</span>');
-			if (m.attach) o.push('<span class="cbm-chip" title="Has attachments">' + ic('attach') + '</span>');
-			return o.join('');
+		var o = [], n = dop(m), one = m.group || m.n < 2, all = m.n + (m.group ? 1 : 0), bad = m.failed - (m.unsure || 0);
+		if (m.test) o.push(chip('gray', '', 'Test', 'A test email. Tests are not counted in any numbers'));
+		if (bad > 0) o.push(chip('bad', 'error', m.group || (bad === m.n && m.n > 0) ? 'Not delivered' : bad + ' not delivered'));
+		if (m.unsure) o.push(chip('warn', 'error', one || m.unsure === m.n ? 'Not confirmed' : m.unsure + ' not confirmed', UNSENT));
+		if (m.waiting) o.push(chip('', 'send', one || m.waiting >= m.n ? 'Sending…' : 'Sending… ' + m.waiting + ' left'));
+		if (m.replied) o.push(chip('ok', 'reply', one ? 'Replied' : m.replied + ' replied', 'An answer came into your connected Gmail'));
+		if (m.failed < (m.group ? 1 : m.n) && m.waiting < all) {
+			if (m.noopen) o.push(chip('gray', 'eye', 'Open tracking off', 'This email was sent without open tracking'));
+			else if (n) o.push(chip('ok', 'eye', one ? 'Likely open' + (n > 1 ? ' ' + n + '×' : '') : m.opened + ' of ' + m.n + ' likely opened', LIKELY));
+			else if (one ? m.uopens : m.maybe) o.push(chip('warn', 'eye', one ? 'Possible open' : m.maybe + ' possible', 'Pictures were loaded, possibly automatically'));
+			else if (!m.waiting && !m.replied && !m.clicks) o.push(chip('', 'clock', 'No detected open', NOOPEN));
 		}
-		if (m.failed) o.push('<span class="cbm-chip bad">' + ic('error') + (m.failed === m.n ? 'Not delivered' : m.failed + ' not delivered') + '</span>');
-		if (m.n > 1) {
-			if (m.opened) o.push('<span class="cbm-chip ok">' + ic('eye') + m.opened + ' of ' + m.n + ' opened</span>');
-			else if (m.failed < m.n) o.push('<span class="cbm-chip">' + ic('clock') + 'Not opened</span>');
-		} else if (!m.failed) {
-			o.push(m.opens ? '<span class="cbm-chip ok">' + ic('eye') + 'Opened' + (m.opens > 1 ? ' ' + m.opens + '×' : '') + '</span>' : '<span class="cbm-chip">' + ic('clock') + 'Not opened</span>');
-		}
-		if (m.clicks) o.push('<span class="cbm-chip clk">' + ic('link') + m.clicks + ' click' + (m.clicks > 1 ? 's' : '') + '</span>');
-		else if (m.uclicks) o.push('<span class="cbm-chip warn" title="Could be a person or a security scanner">' + ic('link') + m.uclicks + ' uncertain click' + (m.uclicks > 1 ? 's' : '') + '</span>');
+		if (m.clicks) o.push(chip('clk', 'link', m.clicks + ' click' + (m.clicks > 1 ? 's' : '')));
+		else if (m.uclicks) o.push(chip('warn', 'link', m.uclicks + ' uncertain click' + (m.uclicks > 1 ? 's' : ''), 'Could be a person or a security scanner'));
+		else if (m.noclick) o.push(chip('gray', 'link', 'Link tracking off', 'This email was sent without link tracking'));
 		if (m.attach) o.push('<span class="cbm-chip" title="Has attachments">' + ic('attach') + '</span>');
 		return o.join('');
+	}
+	/** Tracking status of a sent Gmail conversation (t.trk, from the server). A click opens the full history (mod-sessions.js). */
+	function trackIcon(t) {
+		var k = t.trk; if (!k) return '';
+		var many = k.n > 1 && !k.group, w = { replied: ['ok', 'reply', 'Replied'], clicked: ['clk', 'link', 'Clicked'], opened: ['ok', 'eye', 'Likely open'], proxy: ['ok', 'eye', 'Likely open'], maybe: ['warn', 'eye', 'Possible open'], prefetch: ['gray', 'eye', 'Opening time unknown'], not: ['', 'clock', 'No detected open'], off: ['gray', 'eye', 'Open tracking off'],
+			sending: ['', 'send', 'Sending…'], unsure: ['warn', 'error', 'Not confirmed'], failed: ['bad', 'error', 'Not sent'], bounced: ['bad', 'error', 'Bounced'], rejected: ['bad', 'error', 'Rejected'], spam: ['bad', 'error', 'Marked as spam'] }[k.st] || ['', 'eye', 'Tracked'];
+		var txt = many && k.act ? k.act + ' of ' + k.n + ' active' : w[2];
+		return '<button type="button" class="cbm-chip cbm-trk ' + w[0] + '" data-trk="' + k.id + '" title="' + esc(txt) + '. Show the full tracking history" aria-label="' + esc(txt) + ', show tracking history">' + ic(w[1]) + '<span>' + txt + '</span></button>';
 	}
 	function rowHtml(m) {
 		var fresh = m.new_open || m.new_click;
@@ -206,11 +251,12 @@
 	function emptyHtml() {
 		var t = S.q ? 'No sent messages matched your search.' : {
 			sent: 'Nothing sent yet. Click Compose to write your first email.', opened: 'No opened messages yet.',
-			unopened: 'Every message you sent has been opened.', clicked: 'Nobody has clicked a link yet.', failed: 'No failed messages.'
+			unopened: 'An open was detected for every message.', clicked: 'No link clicks detected yet.', failed: 'No failed messages.'
 		}[S.box];
 		return '<div class="cbm-empty">' + ic('mail') + esc(t) + '</div>';
 	}
 	function loadList(quiet) {
+		var sp = splitSet();
 		if (S.box === 'reports') return loadReports(quiet);
 		if (S.box === 'activity') return loadActivity(quiet);
 		if (S.box === 'thisweek') return loadThisWeek(quiet);
@@ -221,7 +267,8 @@
 		if (S.box === 'scheduled') return loadSched(quiet);
 		if (S.box === 'drafts') return loadDrafts(quiet);
 		if (isG(S.box)) return loadG(quiet);
-		S.view = null; S.msg = null; renderBoxes();
+		var xb = xbox(S.box); if (xb) { S.view = null; S.msg = null; S.thread = null; renderBoxes(); return xb.load(quiet); }
+		if (!sp) { S.view = null; S.msg = null; } renderBoxes();
 		var main = $('#cbm-main');
 		var lkey = S.box + '|' + S.q + '|' + S.page + (S.older ? '|old' : ''), seq = ++lSeq;
 		var draw = function (d) {
@@ -239,12 +286,13 @@
 				'<div class="cbm-scroll">' + (S.items.length ? S.items.map(rowHtml).join('') : emptyHtml()) +
 				(!S.q && d.older && !S.older && !S.more ? '<div class="cbm-older"><span>Showing the last 7 days.</span><button type="button" class="cbm-btn2 sm" data-act="older">Show ' + d.older + ' older</button></div>' : '') + '</div>';
 			if (S.listTop) { main.querySelector('.cbm-scroll').scrollTop = S.listTop; S.listTop = 0; }
+			fire('list', main);
 		};
 		if (S.lcache[lkey]) { draw(S.lcache[lkey]); quiet = true; }
 		else if (!quiet) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
 		return api('messages?box=' + S.box + '&q=' + encodeURIComponent(S.q) + '&page=' + S.page + (S.older ? '&older=1' : '')).then(function (d) {
 			S.lcache[lkey] = d;
-			if (S.view || seq !== lSeq) return;
+			if ((S.view && !split()) || seq !== lSeq) return;
 			var top = main.querySelector('.cbm-scroll') ? main.querySelector('.cbm-scroll').scrollTop : 0;
 			draw(d);
 			if (top) main.querySelector('.cbm-scroll').scrollTop = top;
@@ -252,20 +300,26 @@
 	}
 
 	/* ---------- one message ---------- */
-	function statusChip(r, grp) {
-		if (grp && r.status !== 'failed') return '<span class="cbm-chip">' + ic('check') + 'Sent</span>';
-		if (r.status === 'failed') return '<span class="cbm-chip bad">' + ic('error') + 'Not sent</span>' + (r.error ? '<small>' + esc(r.error) + '</small>' : '');
-		var note = r.delivery_note ? '<small>' + esc(r.delivery_note) + '</small>' : '';
-		if (r.delivery === 'bounced') return '<span class="cbm-chip bad">' + ic('error') + 'Bounced</span>' + note;
-		if (r.delivery === 'rejected') return '<span class="cbm-chip bad">' + ic('error') + 'Rejected</span>' + note;
-		if (r.delivery === 'spam') return '<span class="cbm-chip bad">' + ic('error') + 'Marked as spam</span>';
-		if (r.clicks) return '<span class="cbm-chip clk">' + ic('link') + 'Opened and clicked</span>';
-		if (r.opens) return '<span class="cbm-chip ok">' + ic('eye') + 'Opened</span>' + (r.uclicks ? '<small>plus ' + r.uclicks + ' uncertain click' + (r.uclicks > 1 ? 's' : '') + '</small>' : '');
-		if (r.uclicks) return '<span class="cbm-chip warn">' + ic('link') + 'Uncertain click</span><small>Could be the person or a security scanner</small>';
-		if (r.uopens) return '<span class="cbm-chip warn">' + ic('eye') + 'Maybe opened</span><small>Pictures loaded, but possibly automatically</small>';
-		if (r.delivery === 'delayed') return '<span class="cbm-chip warn">' + ic('clock') + 'Delayed, retrying</span>' + note;
-		if (r.delivery === 'delivered') return '<span class="cbm-chip">' + ic('check') + 'Delivered, not opened yet</span>';
-		return '<span class="cbm-chip">' + ic('check') + 'Sent, not opened yet</span>';
+	function statusChip(r, grp, m) {
+		if (r.status === 'failed' && /^Unconfirmed: /.test(r.error || '')) return chip('warn', 'error', 'Not confirmed', UNSENT) + '<small>' + esc(r.error.replace(/^Unconfirmed: ./, function (x) { return x.slice(-1).toUpperCase(); })) + '</small>';
+		if (r.status === 'failed') return chip('bad', 'error', 'Not sent') + (r.error ? '<small>' + esc(r.error) + '</small>' : '');
+		if (r.status === 'queued' || r.status === 'sending') return chip('', 'send', 'Sending…');
+		var note = r.delivery_note ? '<small>' + esc(r.delivery_note) + '</small>' : '', rep = r.first_reply ? chip('ok', 'reply', 'Replied', 'Interaction confirmed by reply') + '<small>' + esc(fmt(r.first_reply, 1)) + '</small>' : '';
+		if (r.delivery === 'bounced') return chip('bad', 'error', 'Bounced') + note;
+		if (r.delivery === 'rejected') return chip('bad', 'error', 'Rejected') + note;
+		if (r.delivery === 'spam') return chip('bad', 'error', 'Marked as spam');
+		var dl = r.delivery === 'delivered' ? 'Delivered' : 'Sent', off = m && m.noopen;
+		if (rep) return rep;
+		if (grp) return chip('', 'check', dl);
+		if (r.clicks) return chip('clk', 'link', 'Clicked a link') + (dop(r) ? '' : '<small>' + (off ? 'Open tracking off' : 'No picture open detected') + '</small>');
+		if (r.opens) return chip('ok', 'eye', 'Likely open', LIKELY) + (r.uclicks ? '<small>plus ' + r.uclicks + ' uncertain click' + (r.uclicks > 1 ? 's' : '') + '</small>' : '');
+		if (r.popens) return chip('ok', 'eye', 'Likely open', 'Opened through the image proxy of Gmail or Yahoo. ' + LIKELY) + '<small>Through an image proxy</small>';
+		if (r.uclicks) return chip('warn', 'link', 'Uncertain click') + '<small>Could be the person or a security scanner</small>';
+		if (r.prefetch && r.uopens <= r.prefetch) return chip('gray', 'eye', 'Apple privacy protection') + '<small>Actual opening time unknown</small>';
+		if (r.uopens) return chip('warn', 'eye', 'Possible open') + '<small>Pictures loaded, possibly automatically</small>';
+		if (r.delivery === 'delayed') return chip('warn', 'clock', 'Delayed, retrying') + note;
+		if (off) return chip('', 'check', dl) + '<small>Open tracking off</small>';
+		return chip('', 'check', dl + ', no detected open', NOOPEN + (r.delivery === 'delivered' ? '' : ' Sent means the sending service accepted it; there is no delivery report.'));
 	}
 	// where.php
 	var WK = { gmail: 'Location hidden by Gmail', yahoo: 'Location hidden by Yahoo Mail', scan: 'Security scanner', cloud: 'Data center, not a home or office' };
@@ -277,12 +331,12 @@
 	}
 	function placeFull(w) { var p = [w.city, w.region].filter(Boolean).join(', '); if (w.postal) p += ' ' + w.postal; if (w.cc) p += (p ? ', ' : '') + ccName(w.cc); return p; }
 	/** Their newest open/click from their own connection, on any email: shown when this one's address is not theirs. */
-	function lastSeen(l) { return '<span class="ls">last seen ' + (l.kind === 'mobile' ? 'near ' : 'in ') + '<b>' + esc(l.place) + '</b> on ' + esc(dt(l.at).toLocaleDateString([], { month: 'short', day: 'numeric' })) + ' <small>(from ' + (l.type === 'click' ? 'a click' : 'an open') + ')</small></span>'; }
+	function lastSeen(l) { return '<span class="ls">an earlier event came from a network near <b>' + esc(l.place) + '</b> on ' + esc(dt(l.at).toLocaleDateString([], { month: 'short', day: 'numeric' })) + ' <small>(from ' + (l.type === 'click' ? 'a click' : 'an open') + ')</small></span>'; }
 	/** One line under an open/click: place · IP · provider · device. */
 	function whereLine(e) {
 		var w = e.where; if (!w || !e.ip) return '';
 		var own = w.kind === 'real' || w.kind === 'mobile' || w.kind === 'apple';
-		var place = w.kind === 'apple' ? 'Hidden by Apple' + (w.place ? ', region of ' + w.place : '') : own ? (w.place ? (w.kind === 'real' ? '' : 'near ') + w.place : '') : (WK[w.kind] || '');
+		var place = w.kind === 'apple' ? 'Hidden by Apple' + (w.place ? ', region of ' + w.place : '') : own ? (w.place ? 'near ' + w.place : '') : (WK[w.kind] || '');
 		var dev = [w.dev, w.os, w.app].filter(Boolean).join(', ');
 		var bits = [place ? '<b>' + esc(place) + '</b>' : '', w.last ? lastSeen(w.last) : '', esc(e.ip), esc(w.isp), esc(dev)].filter(Boolean);
 		return '<div class="cbm-wh ' + (own && w.kind !== 'apple' ? 'own' : 'not') + '" title="' + esc(w.note) + '">' + ic('pin') + '<span>' + bits.join(' · ') + '</span></div>';
@@ -293,8 +347,8 @@
 		if (!w || !e.ip) return '<dt>IP address</dt><dd><small>not recorded for older activity</small></dd>';
 		var own = w.kind === 'real' || w.kind === 'mobile' || w.kind === 'apple', pf = placeFull(w), h = '';
 		var map = w.lat != null && w.lon != null ? ' <a href="https://www.google.com/maps?q=' + w.lat + ',' + w.lon + '&z=11" target="_blank" rel="noopener noreferrer">map</a>' : '';
-		h += '<dt>' + (own ? 'Location' : 'Server location') + '</dt><dd>' + (pf ? esc((w.kind === 'apple' ? 'Region of ' : w.kind === 'mobile' ? 'Near ' : '') + pf) + map : '<small>unknown</small>') + '</dd>';
-		if (w.last) h += '<dt>Last known place</dt><dd>' + esc(w.last.place) + ' <small>(' + (w.last.kind === 'mobile' ? 'roughly; phone network; ' : '') + 'from ' + (w.last.type === 'click' ? 'a click' : 'an open') + ' on ' + esc(fmt(w.last.at, 1)) + ', not from this one)</small></dd>';
+		h += '<dt>' + (own ? 'Approximate network location' : 'Server location') + '</dt><dd>' + (pf ? esc((w.kind === 'apple' ? 'Region of ' : own ? 'Near ' : '') + pf) + map : '<small>unknown</small>') + '</dd>';
+		if (w.last) h += '<dt>Earlier network location</dt><dd>Near ' + esc(w.last.place) + ' <small>(approximate, from ' + (w.last.type === 'click' ? 'a click' : 'an open') + ' on ' + esc(fmt(w.last.at, 1)) + ', not from this one)</small></dd>';
 		h += '<dt>Whose address</dt><dd>' + esc(w.note) + '</dd>';
 		if (w.tz) { var lt = ''; try { lt = dt(e.at).toLocaleString([], { timeZone: w.tz, weekday: 'short', hour: 'numeric', minute: '2-digit' }); } catch (x) {} h += '<dt>Time zone</dt><dd>' + esc(w.tz.replace(/_/g, ' ')) + (lt ? ' <small>(' + esc(lt) + ' their time)</small>' : '') + '</dd>'; }
 		h += '<dt>IP address</dt><dd>' + esc(e.ip) + '</dd>';
@@ -310,23 +364,22 @@
 		var g = m.group, multi = m.recipients.length > 1 && !g, who = {};
 		var wem = {}; m.recipients.forEach(function (r) { who[r.id] = r.name || r.email; wem[r.id] = r.email; });
 		if (g) who[g.id] = '';
-		var opened = m.recipients.filter(function (r) { return r.opens; }).length;
+		var opened = m.recipients.filter(dop).length;
 		var rows = m.recipients.map(function (r) {
-			var last = [r.last_open, r.last_click].filter(Boolean).sort().pop();
+			var last = m.events.filter(function (e) { return e.msg_id === r.id && ['human', 'proxy', 'confirmed'].indexOf(e.class) > -1; }).map(function (e) { return e.at; }).concat([r.last_open, r.last_click]).filter(Boolean).sort().pop();
 			return '<tr data-mid="' + r.id + '"><td>' + pl(esc(r.name || r.email), r.email) + (r.kind && r.kind !== 'to' ? ' <span class="cbm-kind">' + (r.kind === 'cc' ? 'Cc' : 'Bcc') + '</span>' : '') + (r.name ? '<small>' + pl(esc(r.email), r.email) + '</small>' : '') + (r.civi ? '<small><a href="' + esc(r.civi) + '" target="_blank">CiviCRM record</a></small>' : '') + '</td>' +
-				'<td>' + statusChip(r, g) + '</td><td data-l="Opens">' + (g ? '·' : (r.opens || '–') + (r.uopens ? ' <small class="u">+' + r.uopens + '?</small>' : '')) + '</td><td data-l="Clicks">' + (g ? '·' : (r.clicks || '–') + (r.uclicks ? ' <small class="u">+' + r.uclicks + '?</small>' : '')) + '</td><td data-l="Last">' + (g ? '' : (last ? esc(fmt(last, 1)) : '–')) + '</td></tr>';
+				'<td>' + statusChip(r, g, m) + '</td><td data-l="Opens">' + (g ? '·' : m.noopen ? '<small>off</small>' : (dop(r) || '–') + (r.uopens > (r.popens || 0) ? ' <small class="u" title="Possible opens">+' + (r.uopens - (r.popens || 0)) + '?</small>' : '')) + '</td><td data-l="Clicks">' + (g ? '·' : m.noclick ? '<small>off</small>' : (r.clicks || '–') + (r.uclicks ? ' <small class="u">+' + r.uclicks + '?</small>' : '')) + '</td><td data-l="Last">' + (g ? '' : (last ? esc(fmt(last, 1)) : '–')) + '</td></tr>';
 		}).join('');
-		var VL = { human: ['ok', 'Likely person'], unsure: ['warn', 'Uncertain'], auto: ['gray', 'Automated'] };
 		var tl = m.events.map(function (e) {
 			var name = multi ? pl(esc(who[e.msg_id]), wem[e.msg_id]) + ' ' : '';
 			var D = { delivered: 'Delivered to their mail server', bounce: 'Bounced', delayed: 'Delivery delayed, retrying', reject: 'Rejected by ' + OUT(), spam: 'Marked as spam', unsubscribe: 'Unsubscribed', resubscribe: 'Resubscribed' };
 			var dest = e.url ? '<span class="u">' + esc(e.url) + '</span>' + (e.via_old ? ' <small>(through a link quoted from an earlier email)</small>' : '') : '';
 			var what = e.type === 'open'
-				? (multi ? name + 'opened it' : 'Opened') + (e.client ? ' <small>(' + esc(e.client) + ')</small>' : '')
+				? (multi ? name : '') + 'Pictures loaded' + (e.client ? ' <small>(' + esc(e.client) + ')</small>' : '')
 				: e.type === 'click'
-				? (multi ? name + 'clicked' : 'Clicked') + ' ' + dest
+				? (multi ? name : '') + 'Link requested: ' + dest
 				: (multi ? name + '— ' : '') + esc(D[e.type] || e.type) + (e.url ? ' <small>(' + esc(e.url) + ')</small>' : '');
-			var v = VL[e.verdict], lab = v ? ' <span class="cbm-chip ' + v[0] + ' vd">' + v[1] + '</span>' : '';
+			var v = e.type === 'open' || e.type === 'click' ? clsText(e) : null, lab = v ? ' <span class="cbm-chip ' + v[0] + ' vd" title="' + esc(v[2]) + '">' + v[1] + '</span>' : '';
 			var exact = dt(e.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
 			var det = (e.type === 'open' || e.type === 'click') ? '<details><summary>Details</summary><dl>' +
 				'<dt>Why</dt><dd>' + esc(e.reason || (e.auto ? 'Automatic check (older rule)' : '—')) + '</dd>' +
@@ -337,11 +390,14 @@
 			return '<li class="' + (e.verdict === 'auto' ? 'auto' : e.verdict === 'unsure' ? 'unsure' : '') + '"><time>' + esc(fmt(e.at, 1)) + '</time><span>' + what + lab + whereLine(e) + det + '</span></li>';
 		}).join('');
 		tl += '<li><time>' + esc(fmt(m.date, 1)) + '</time><span>Sent' + (m.sent_by ? ' by ' + esc(m.sent_by) : '') + (m.via === 'gmail' ? ' from Gmail' : ' through ' + OUT()) + '</span></li>';
-		var sum = g ? (g.opens ? 'Opened ' + g.opens + '×' : 'Not opened yet') + (g.clicks ? ' · ' + g.clicks + ' click' + (g.clicks > 1 ? 's' : '') : '') + (g.uclicks ? ' · ' + g.uclicks + ' uncertain' : '') + '. Sent as one email, so opens and clicks count for everyone together' : (multi ? opened + ' of ' + m.recipients.length + ' opened' : '');
+		var gn = g ? dop(g) : 0, sum = g ? (m.noopen ? 'Open tracking off' : gn ? 'Likely open ' + gn + '×' : 'No detected open') + (g.clicks ? ' · ' + g.clicks + ' click' + (g.clicks > 1 ? 's' : '') : '') + (g.uclicks ? ' · ' + g.uclicks + ' uncertain' : '') + '. Sent as one email, so opens and clicks count for everyone together' : m.noopen ? 'Open tracking off' : multi ? opened + ' of ' + m.recipients.length + ' likely opened' : '';
+		if (m.noclick) sum += (sum ? ' · ' : '') + 'Link tracking off';
 		return '<section class="cbm-track"><h3>' + ic('eye') + 'Tracking <span>' + esc(sum) + '</span></h3>' +
 			'<table><thead><tr><th>Recipient</th><th>Status</th><th>Opens</th><th>Clicks</th><th>Last activity</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-			'<h3 style="border-top:1px solid var(--line)">Activity <span>Only “Likely person” counts. “Uncertain” may be the person or a security scanner. “Automated” is a scanner or mail filter. Opens are approximate, since some mail apps load pictures on their own and others block them. Your own views aren’t counted. The place comes from the internet address: a click shows the reader’s own; an open in Gmail or Yahoo shows only the mail company’s server. City data: <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">DB-IP</a>.</span></h3>' +
-			'<ul class="cbm-tl">' + tl + '</ul></section>';
+			'<div data-sess="' + m.id + '"></div>' +
+			'<details class="cbm-evs"' + (+SET().sess_win === 0 ? ' open' : '') + '><summary>Every single event (' + m.events.length + (m.events.length >= 300 ? ' newest' : '') + ')</summary>' +
+			'<p class="cbm-evn">Opens are detected when the pictures load, so they are approximate: some mail apps load pictures on their own and others block them. “Automated” is a scanner or mail filter and never counts. Your own views aren’t counted. Places are the approximate location of the internet network, not of the person; Gmail, Yahoo and Apple hide it. City data: <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">DB-IP</a>.</p>' +
+			'<ul class="cbm-tl">' + tl + '</ul></details></section>';
 	}
 	function recipLine(rs, sep) {
 		var cut = function (l) { return l.length > 8 ? '<span class="cbm-rl">' + l.slice(0, 6).join(', ') + ' <button type="button" class="cbm-more" data-more="' + esc(l.join(', ')) + '">and ' + (l.length - 6) + ' more</button></span>' : l.join(', '); }; // long lists folded (phones)
@@ -355,13 +411,13 @@
 	}
 	function openMsg(id, quiet) {
 		S.view = id; renderBoxes();
-		var main = $('#cbm-main');
+		var main = rpane();
 		if (!quiet) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
 		return api('messages/' + id).then(function (m) {
 			if (S.view !== id) return;
 			S.msg = m;
 			var fm = m.from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/) || [null, m.from, ''];
-			var nop = m.group ? 0 : m.recipients.filter(function (r) { return !r.opens && !r.uopens && r.status !== 'failed' && ['bounced', 'rejected', 'spam'].indexOf(r.delivery) < 0; }).length;
+			var nop = m.group ? 0 : m.recipients.filter(function (r) { return !m.noopen && !r.opens && !r.uopens && !r.clicks && !r.first_reply && r.status === 'sent' && ['bounced', 'rejected', 'spam'].indexOf(r.delivery) < 0; }).length;
 			var atts = m.attachments.length ? '<div class="cbm-atts">' + m.attachments.map(function (a) { return '<span class="cbm-att">' + ic('attach') + esc(a.name) + ' <small>' + size(a.size) + '</small></span>'; }).join('') + '</div>' : '';
 			var top = main.querySelector('.cbm-scroll') ? main.querySelector('.cbm-scroll').scrollTop : 0;
 			main.innerHTML = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="back" title="Back to the list">' + ic('back') + '</button>' +
@@ -371,16 +427,17 @@
 				'<div class="to">' + recipLine(m.recipients, m.separate) + '</div></div><div class="d">' + esc(fmt(m.date, 1)) + '</div></div>' +
 				trackHtml(m) + '<iframe class="cbm-body-frame" title="Message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>' + atts +
 				'<div class="cbm-actions"><button type="button" class="cbm-btn2" data-act="follow">' + ic('reply') + 'Follow up</button>' +
-				(nop ? '<button type="button" class="cbm-btn2" data-act="resend" title="A copy of this email, ready to send again to the people who haven’t opened it">' + ic('send') + (m.recipients.length > 1 ? 'Resend to ' + nop + ' who didn’t open' : 'Resend') + '</button>' : '') +
-				(m.gthread && isGmailFrom(m.from) ? '<button type="button" class="cbm-btn2" data-act="mremind" data-fu="' + esc(fuKey(emailOf(m.from), m.gthread)) + '">' + ic('alarm') + '<span>Remind me if no reply</span></button>' : '') + '</div></div></div>';
+				(nop ? '<button type="button" class="cbm-btn2" data-act="resend" title="A copy of this email, ready to send again to the people who haven’t opened it">' + ic('send') + (m.recipients.length > 1 ? 'Resend to ' + nop + ' with no detected open' : 'Resend') + '</button>' : '') +
+				(m.gthread && isGmailFrom(m.from) ? '<button type="button" class="cbm-btn2" data-act="mremind" data-fu="' + esc(fuKey(emailOf(m.from), m.gthread)) + '">' + ic('alarm') + '<span>Remind me if no reply</span></button>' : '') + fireHtml('messageActions', m) + '</div></div></div>';
 			if (!m.group && m.recipients.length === 1) personPanel(m.recipients[0].email.toLowerCase());
 			if (!m.group && m.recipients.length > 2 && nop) api('resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, mode: 'regulars', dry: 1 }) }).then(function (d) {
-				var bar = S.view === id && $('#cbm-main .cbm-actions'); if (!bar || !d.n || $('[data-act="nudge"]', bar)) return;
+				var bar = S.view === id && $('.cbm-actions', main); if (!bar || !d.n || $('[data-act="nudge"]', bar)) return;
 				bar.insertAdjacentHTML('beforeend', '<button type="button" class="cbm-btn2" data-act="nudge" title="A copy for people who usually open your emails but missed this one">' + ic('pulse') + 'Nudge ' + d.n + ' regular reader' + (d.n > 1 ? 's' : '') + ' who missed it</button>');
 			}).catch(function () {});
 			if (S.focusMsg && !quiet) { var fr = main.querySelector('tr[data-mid="' + S.focusMsg + '"]'); if (fr) { fr.classList.add('cbm-hl'); setTimeout(function () { fr.scrollIntoView({ block: 'center' }); }, 30); } }
 			S.focusMsg = 0;
 			markRemind();
+			fire('message', m, $('.cbm-view', main));
 			if (quiet) main.querySelector('.cbm-scroll').scrollTop = top;
 			var f = main.querySelector('iframe');
 			f.onload = function () { try { f.style.height = (f.contentDocument.documentElement.scrollHeight + 10) + 'px'; swipeOn(f.contentDocument); } catch (e) {} };
@@ -392,18 +449,30 @@
 	var CW = null, DRAFT = 'cbm-draft', KINDS = ['to', 'cc', 'bcc'], LABEL = { to: 'To', cc: 'Cc', bcc: 'Bcc' };
 	var TOOLS = [['bold', 'bold', 'Bold (Ctrl+B)'], ['italic', 'italic', 'Italic (Ctrl+I)'], ['underline', 'underline', 'Underline (Ctrl+U)'], 0,
 		['link', 'link', 'Insert link'], ['ul', 'insertUnorderedList', 'Bulleted list'], ['ol', 'insertOrderedList', 'Numbered list'], 0,
-		['clear', 'removeFormat', 'Remove formatting'], ['person', 'name', 'Insert a name (first name, title and last name, or full name)'], ['tpl', 'tpl', 'Templates: add a saved email, or save this one']];
+		['clear', 'removeFormat', 'Remove formatting'], ['person', 'name', 'Insert a field: the name, greeting, family and other details of each person'], ['tpl', 'tpl', 'Templates: use a saved email, or save this one']];
 	function sigHtml(from) { var s = sigFor(from); return s ? '<div><br></div><div class="cbm-sig">' + s + '</div>' : ''; }
+	// Several messages can be open at once. CW is the one being used; clicking into another window makes that one CW.
+	var CWS = [], CW_MAX = 3;
+	function withCW(cw, fn) { if (CWS.indexOf(cw) < 0) return; var o = CW; CW = cw; try { return fn(); } finally { if (CW === cw) CW = CWS.indexOf(o) > -1 ? o : (CWS.indexOf(cw) > -1 ? cw : CWS[CWS.length - 1] || null); } }
+	function soon(fn, ms) { var cw = CW; setTimeout(function () { withCW(cw, fn); }, ms || 0); } // later, for the window it was asked from
+	function cwFocus(cw) { if (CW === cw || CWS.indexOf(cw) < 0) return; CW = cw; }
+	function cwShow(cw) { CWS.forEach(function (c) { if (c !== cw) { c.el.classList.add('min'); c.el.classList.remove('max'); } }); CW = cw; cw.el.classList.remove('min'); cw.el.classList.add('max'); cwPlace(); }
+	function cwDrop(cw) { var i = CWS.indexOf(cw); if (i > -1) CWS.splice(i, 1); cw.el.remove(); if (CW === cw) CW = CWS[CWS.length - 1] || null; cwPlace(); }
+	function cwPlace() { // minimized windows sit side by side (stacked on a phone)
+		var n = 0; CWS.forEach(function (c) { var m = c.el.classList.contains('min') && c.el.style.display !== 'none'; c.el.style.setProperty('--cwn', m ? n++ : 0); });
+	}
+	function hasC(cw) { return withCW(cw, hasContent); }
 	function allAddr() { return CW ? CW.f.to.list.concat(CW.f.cc.list, CW.f.bcc.list) : []; }
 	function hasContent() { return CW && (allAddr().length || CW.subj.value.trim() || CW.ed.textContent.trim().length > (S.boot.signature ? 1 : 0) && CW.ed.innerHTML !== CW.start || CW.files.length); }
 
 	function compose(pre) {
-		if (CW) {
-			if (!pre) { CW.el.classList.remove('min'); CW.el.classList.add('max'); CW.ed.focus(); return; }
-			if (pre.draftId && CW.draftId === pre.draftId) { CW.el.classList.remove('min'); CW.el.classList.add('max'); return; }
-			if (CW.dirty && hasContent() && !confirm('Close the message you are writing without saving it?')) return;   // no autosave, nothing is saved without the Save button
-			closeCW(true);
-		}
+		var same = pre && pre.draftId && CWS.filter(function (c) { return String(c.draftId) === String(pre.draftId); })[0];
+		if (same) { cwShow(same); return; }
+		var blank = CWS.filter(function (c) { return !c.busy && !c.draftId && !hasC(c); })[0]; // an empty window is used again
+		if (blank && !pre) { cwShow(blank); blank.ed.focus(); return; }
+		if (blank) cwDrop(blank);
+		if (CWS.filter(function (c) { return !c.busy; }).length >= CW_MAX) { toast('You have ' + CW_MAX + ' messages open. Close or save one first.'); return; }
+		CWS.forEach(function (c) { c.el.classList.add('min'); c.el.classList.remove('max'); });
 		var draft = null;
 		var el = document.createElement('div'); el.className = 'cbm-cw max';
 		var tools = TOOLS.map(function (t) { return t ? '<button type="button" data-cmd="' + t[1] + '" title="' + esc(t[2]) + '" aria-label="' + esc(t[2]) + '">' + ic(t[0]) + '</button>' : '<i></i>'; }).join('');
@@ -414,19 +483,22 @@
 		el.innerHTML = '<div class="cbm-cwh" data-cw="toggle"><span>New message</span><small class="cbm-saved"></small><button type="button" data-cw="min" title="Minimize">' + ic('min') + '</button><button type="button" data-cw="max" title="Full screen">' + ic('max') + '</button><button type="button" data-cw="close" title="Close without saving">' + ic('close') + '</button></div>' +
 			'<div class="cbm-f"><label>From</label><select aria-label="From">' + S.boot.from.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f.replace(/"/g, '')) + '</option>'; }).join('') + '</select></div>' +
 			rows +
-			'<div class="cbm-f cbm-savef" hidden><label>Save</label><select class="cbm-save" aria-label="New people (not in ' + CRMN() + ' yet)" title="What to do with people on this email who are not in ' + CRMN() + ' yet">' + (OWN() ? '<option value="civi">New people: add to Contacts</option>' : '<option value="civi">New people: add to CiviCRM</option><option value="mail">New people: Chabad Mail only</option>') + '<option value="none">New people: don’t save</option></select>' +
+			'<div class="cbm-f cbm-savef" hidden><label>New contacts</label><select class="cbm-save" aria-label="New people (not in ' + CRMN() + ' yet)" title="What to do with people on this email who are not in ' + CRMN() + ' yet">' + (OWN() ? '<option value="civi">New people: add to Contacts</option>' : '<option value="civi">New people: add to CiviCRM</option><option value="mail">New people: Chabad Mail only</option>') + '<option value="none">New people: don’t save</option></select>' +
 			'<input type="text" class="cbm-tag" list="cbm-tags" maxlength="60" placeholder="Tag this group (optional)" aria-label="Tag this group" title="Saves everyone on this email under this name (' + (OWN() ? 'a group in Contacts' : 'a CiviCRM tag, and a list in Chabad Mail') + '). Type the name in To next time to add them all."><datalist id="cbm-tags">' + (S.boot.tags || []).map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist><small class="cbm-newn"></small></div>' +
 			'<div class="cbm-f"><input type="text" class="cbm-subj" placeholder="Subject" aria-label="Subject"></div>' +
-			'<div class="cbm-tools">' + tools + '</div>' +
+			'<div class="cbm-tools">' + tools + fireHtml('composeTools') + '</div>' +
 			'<div class="cbm-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message body" data-ph="Write your message…"></div>' +
 			'<div class="cbm-cw-atts"></div>' +
-			'<div class="cbm-cwf"><button type="button" class="cbm-send">Send</button><button type="button" class="cbm-icon cbm-later" data-cw="later" title="Send later" aria-label="Send later">' + ic('clock') + '</button><button type="button" class="cbm-btn2 sm" data-cw="save" title="Save in Drafts without sending">Save</button><button type="button" class="cbm-btn2 sm cbm-testbtn" data-cw="test" title="Send one test copy to the From address">Send test</button><button type="button" class="cbm-icon" data-cw="attach" title="Attach files">' + ic('attach') + '</button><input type="file" multiple hidden>' +
+			'<div class="cbm-cwf"><button type="button" class="cbm-send">Send</button><button type="button" class="cbm-icon cbm-later" data-cw="later" title="Send later" aria-label="Send later">' + ic('clock') + '</button><button type="button" class="cbm-btn2 sm" data-cw="save" title="Save in Drafts without sending">Save draft</button><button type="button" class="cbm-btn2 sm cbm-testbtn" data-cw="test" title="Send one test copy to the From address">Send test</button><button type="button" class="cbm-icon" data-cw="attach" title="Attach files">' + ic('attach') + '</button><button type="button" class="cbm-icon" data-cw="more" title="Options for this email" aria-label="Options for this email">' + ic('gear') + '</button><input type="file" multiple hidden>' +
 			'<label class="cbm-sep" hidden title="Each person gets a private copy with only their address on it. Nobody sees who else got it, and each person is tracked separately."><input type="checkbox"> Send separately</label><span class="sp"></span><span class="hint"></span><button type="button" class="cbm-icon" data-cw="discard" title="Discard">' + ic('trash') + '</button></div>';
 		app.appendChild(el);
 		CW = { el: el, f: {}, files: [], sel: $('select', el), subj: $('.cbm-subj', el), ed: $('.cbm-ed', el), atts: $('.cbm-cw-atts', el), file: $('input[type=file]', el), send: $('.cbm-send', el), title: $('.cbm-cwh span', el) };
+		CWS.push(CW); (function (cw) { ['pointerdown', 'focusin', 'keydown', 'click'].forEach(function (n) { el.addEventListener(n, function () { cwFocus(cw); }, true); }); })(CW);
+		cwPlace();
 		KINDS.forEach(function (k) { var row = $('.cbm-f[data-k="' + k + '"]', el); CW.f[k] = { k: k, row: row, list: [], box: $('.cbm-to', row), input: $('.cbm-to input', row) }; });
 		var d = draft || pre || {};
 		CW.reply = d.reply || null;
+		CW.opts = Object.assign({}, d.opts || {}); // per-message choices (tracking, mailing list…): saved with drafts and schedules, sent as "opts"
 		CW.draftId = d.draftId || null; CW.draftNew = !d.draftId; // Discard removes a draft only if this window made it
 		CW.draftVer = d.ver || '';   // the saved version this editor started from (server refuses to overwrite a newer one)
 		var from = d.from || S.boot.default_from || S.boot.last_from; // Settings → Default From (blank = the address used last)
@@ -447,6 +519,7 @@
 		wireCompose();
 		(CW.f.to.list.length ? (CW.subj.value ? CW.ed : CW.subj) : CW.f.to.input).focus();
 		if (CW.f.to.list.length && CW.subj.value) placeCaretStart(CW.ed);
+		fire('compose', CW, d);
 	}
 	function showRow(k, focus) {
 		CW.f[k].row.hidden = false;
@@ -457,9 +530,8 @@
 	function setTitle() { CW.title.textContent = CW.subj.value.trim() || 'New message'; }
 	var draftT;
 	// Drafts are saved on the server (Drafts folder): a moment after each change, and when the window is closed.
-	var draftBusy = false, draftDirty = false;
 	// no autosave. Changes only mark the message as unsaved; the Save button saves it, X closes without saving.
-	function saveDraft() { if (!CW) return; CW.dirty = true; if (!CW.conflict) setSaved(CW, 'Not saved'); }
+	function saveDraft() { if (!CW) return; CW.dirty = true; if (CW.rid) { CW.oldRid = CW.rid; CW.rid = null; } if (!CW.conflict) setSaved(CW, 'Not saved'); }
 	function askClose() {
 		if (!CW) return;
 		if (!hasContent()) { closeCW(true); return; }
@@ -481,14 +553,14 @@
 				clearTimeout(draftT);
 				if (!cw.dirty && cw.draftId) toast('Saved to Drafts.');
 				else { toast('Saving to Drafts…'); draftSave(cw, function () { toast('Saved to Drafts.', 'Open Drafts', function () { S.box = 'drafts'; location.hash = ''; loadList(); }); }); }
-				clearTimeout(acT); cw.el.remove(); if (CW === cw) CW = null;
+				clearTimeout(acT); cwDrop(cw);
 				return;
 			}
 			// discard: a draft this window autosaved goes away; a draft opened from Drafts keeps its last saved version
 			cw.discarded = true;
 			if (cw.draftNew && cw.draftId) api('drafts/' + cw.draftId, { method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } }).then(function () { S.draftCount = Math.max(0, (S.draftCount || 1) - 1); renderBoxes(); if (S.box === 'drafts' && !S.view) loadList(true); }).catch(function () {});
 			store(DRAFT, null);
-			closeCW(true);
+			cwDrop(cw);
 			toast('Discarded.');
 		});
 		app.appendChild(d);
@@ -501,8 +573,8 @@
 		var empty = !(cw.f.to.list.length || cw.f.cc.list.length || cw.f.bcc.list.length || cw.subj.value.trim() || cw.files.length || (cw.ed.textContent.trim() && cw.ed.innerHTML !== cw.start));
 		if (empty && !cw.draftId) return;
 		if (cw.conflict) return;   // a newer copy is on the server: stop autosaving this one
-		if (draftBusy) { draftDirty = true; return; }
-		draftBusy = true; draftDirty = false;
+		if (cw.saving) { cw.again = true; return; }
+		cw.saving = true; cw.again = false; cw.dirty = false;
 		var fd = new FormData();
 		if (cw.draftId) fd.append('id', cw.draftId);
 		if (cw.draftId && cw.draftVer) fd.append('base', cw.draftVer);
@@ -512,30 +584,30 @@
 		var sp = $('.cbm-sep input', cw.el); if (sp && sp.checked) fd.append('separate', '1');
 		fd.append('save', $('.cbm-save', cw.el).value); fd.append('tag', $('.cbm-tag', cw.el).value.trim());
 		if (cw.reply) fd.append('reply', JSON.stringify(cw.reply));
+		fd.append('opts', JSON.stringify(cw.opts));
 		var up = cw.files.filter(function (f) { return !f.srv; });
 		up.forEach(function (f) { fd.append('files[]', f, f.name); });
 		var keep = cw.files.filter(function (f) { return f.srv; }).map(function (f) { return f.id; });
 		fd.append('keep_atts', JSON.stringify(keep));
 		setSaved(cw, 'Saving…');
 		api('drafts', { method: 'POST', body: fd }).then(function (d) {
-			draftBusy = false;
+			cw.saving = false;
 			if (cw.discarded) { api('drafts/' + d.id, { method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } }).catch(function () {}); return; }
 			cw.draftId = d.id; cw.draftVer = d.ver || cw.draftVer; S.draftCount = d.count; renderBoxes();
-			if (!draftDirty) cw.dirty = false;
 			var fresh = d.atts.filter(function (a) { return keep.indexOf(a.id) < 0; });
 			up.forEach(function (f, i) { var j = cw.files.indexOf(f); if (j > -1 && fresh[i]) cw.files[j] = fresh[i]; });
-			if (cw === CW) drawFiles();
-			setSaved(cw, 'Saved');
+			drawFiles(cw);
+			setSaved(cw, cw.dirty ? 'Not saved' : 'Saved');
 			if (S.box === 'drafts' && !S.view) loadList(true);
-			if (draftDirty) draftSave(cw);
+			if (cw.again) draftSave(cw);
 			if (cb) cb();
 		}).catch(function (e) {
-			draftBusy = false;
+			cw.saving = false; cw.dirty = true;
 			if (/changed somewhere else/.test(e.message)) { cw.conflict = true; setSaved(cw, 'Newer version saved elsewhere'); toast(e.message); return; }
-			setSaved(cw, 'Not saved yet');
+			setSaved(cw, 'Not saved'); toast('The draft was not saved: ' + e.message, 'Try again', function () { draftSave(cw, cb); });
 		});
 	}
-	function closeCW(silent) { if (!CW) return; clearTimeout(draftT); if (!silent) draftSave(CW); clearTimeout(acT); CW.el.remove(); CW = null; }
+	function closeCW(silent) { if (!CW) return; clearTimeout(draftT); if (!silent) draftSave(CW); clearTimeout(acT); cwDrop(CW); }
 
 	function parseAddr(s) {
 		s = s.trim().replace(/^[,;\s]+|[,;\s]+$/g, '');
@@ -549,7 +621,7 @@
 		if (f.list.some(function (x) { return x.email.toLowerCase() === r.email.toLowerCase(); })) return;
 		r = { email: r.email, name: r.name || '', on_hold: !!r.on_hold, title: r.title || '', first: r.first || '', last: r.last || '', known: !!r.known };
 		r.bad = !/^[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}$/i.test(r.email);
-		f.list.push(r); drawAddr(k); if (!quiet) saveDraft();
+		f.list.push(r); if (quiet !== 'many') drawAddr(k); if (!quiet) saveDraft(); // 'many': the caller draws once at the end
 		if (!r.bad && !r.known) lookupSoon(r.email);
 	}
 	// Who is this address? Ask CiviCRM (batched), then show "Name · email" on the chip.
@@ -560,7 +632,7 @@
 			var emails = Object.keys(lkQ); lkQ = {};
 			if (!emails.length || !CW) return;
 			api('lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emails: emails }) }).then(function (d) {
-				if (!CW) return;
+				CWS.slice().forEach(function (cw) { withCW(cw, function () {
 				var changed = false;
 				KINDS.forEach(function (k) {
 					CW.f[k].list.forEach(function (r) {
@@ -572,45 +644,94 @@
 					drawAddr(k);
 				});
 				if (changed) saveDraft();   // only when a name was actually added; looking names up when a draft opens is not an edit
+				}); });
 			}).catch(function () {});
 		}, 250);
 	}
-	function personDlg(r, k) {
-		var d = document.createElement('div'); d.className = 'cbm-dlg';
-		var parts = (r.first || r.last) ? [r.first, r.last] : (r.name || '').split(/\s+(.+)/);
-		var sv = $('.cbm-save', CW.el), toCivi = r.known || !sv || sv.value === 'civi';
-		d.innerHTML = '<div role="dialog" aria-label="Who is this?"><h2>Who is ' + esc(r.email) + '?</h2><p>Saved in ' + (OWN() ? 'Contacts' : toCivi ? 'CiviCRM' : 'Chabad Mail only (not CiviCRM)') + ', so this address shows the name next time and {first_name}, {last_name} and {title} fill in correctly.</p>' +
-			'<div class="cbm-pform"><label>First name<input name="first" value="' + esc(parts[0] || '') + '"></label><label>Last name<input name="last" value="' + esc(parts[1] || '') + '"></label>' +
-			'<label class="w">Title <small>(fills in {title}, such as Mayor, Council Member or Senator)</small><input name="title" value="' + esc(r.title || '') + '"></label></div>' +
-			'<div class="row"><button type="button" class="cbm-btn2" data-x>Cancel</button><button type="button" class="cbm-send" data-s>Save</button></div></div>';
-		app.appendChild(d); d.querySelector('input').focus();
+	function personDlg(r, k, after) { // name, title and the other fields that can go into an email. k = to | cc | bcc
+		var cw = CW, parts = (r.first || r.last) ? [r.first, r.last] : (r.name || '').split(/\s+(.+)/), got = null;
+		var sv = CW && $('.cbm-save', CW.el), toCivi = r.known || !sv || sv.value === 'civi';
+		var f = function (n, label, v, cls, ph) { return '<label' + (cls ? ' class="' + cls + '"' : '') + '>' + label + '<input name="' + n + '" value="' + esc(v || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>'; };
+		var d = dialog('Who is this?', '<h2>Who is ' + esc(r.email) + '?</h2><p>Saved in ' + (OWN() ? 'Contacts' : toCivi ? 'CiviCRM' : 'Chabad Mail only (not CiviCRM)') + ', so this address shows the name next time and the fields in your emails fill in correctly.</p>' +
+			'<div class="cbm-pform">' + f('first', 'First name', parts[0]) + f('last', 'Last name', parts[1]) +
+			f('title', 'Title <small>(fills in {title}, such as Mayor, Council Member or Senator)</small>', r.title, 'w') +
+			f('greeting', 'Their own greeting <small>(fills in {greeting}, without the comma)</small>', '', 'w', 'Made from the title and name') + '</div>' +
+			'<details class="cbm-pmore"><summary>More about this person</summary><div class="cbm-pform">' + f('preferred', 'Preferred name', '', '', 'What people call them') + f('hebrew', 'Hebrew name') + f('spouse', 'Spouse’s name') + f('family', 'Family name', '', '', 'For example Cohen family') + '</div>' +
+			(OWN() ? '' : '<p class="small">These and the greeting are kept in Chabad Mail; your CiviCRM record is not changed.</p>') + '</details>' +
+			'<div class="row"><button type="button" class="cbm-btn2" data-x>Cancel</button><button type="button" class="cbm-send" data-s>Save</button></div>', 'cbm-pdlg');
+		var el = function (n) { return d.querySelector('[name=' + n + ']'); }, X = ['greeting', 'preferred', 'hebrew', 'spouse', 'family'];
+		el('first').focus();
+		api('persona?email=' + encodeURIComponent(r.email) + '&name=' + encodeURIComponent(r.name || '')).then(function (p) {
+			got = p; X.forEach(function (n) { if (!el(n).value) el(n).value = p[n] || ''; });
+			if (p.auto) el('greeting').placeholder = p.auto;
+			['first', 'last', 'title'].forEach(function (n) { if (!el(n).value && !r.known) el(n).value = p[n] || ''; });
+			if (p.preferred || p.hebrew || p.spouse || p.family) $('.cbm-pmore', d).open = true;
+		}).catch(function () {});
 		d.addEventListener('click', function (e) {
-			if (e.target === d || e.target.closest('[data-x]')) { d.remove(); return; }
 			if (!e.target.closest('[data-s]')) return;
-			var v = function (n) { return d.querySelector('[name=' + n + ']').value.trim(); };
-			api('person', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: r.email, first: v('first'), last: v('last'), title: v('title'), save: toCivi ? 'civi' : 'mail' }) }).then(function (x) {
-				r.name = x.name; r.first = x.first; r.last = x.last; r.title = x.title; r.known = true; r.unknown = false;
-				d.remove(); drawAddr(k); saveDraft(); toast((OWN() ? 'Saved in Contacts: ' : x.cid ? 'Saved in CiviCRM: ' : 'Saved in Chabad Mail: ') + (x.title ? x.title + ' ' : '') + x.name);
+			var v = function (n) { return el(n).value.trim(); }, body = { email: r.email, first: v('first'), last: v('last'), title: v('title'), save: toCivi ? 'civi' : 'mail' };
+			X.forEach(function (n) { if (got || v(n)) body[n] = v(n); }); // not loaded yet: only what was typed here
+			post('person', body).then(function (x) {
+				r.name = x.name || r.name; r.first = x.first; r.last = x.last; r.title = x.title; r.known = true; r.unknown = false;
+				d.close(); if (OWN()) bookDirty(r.email); if (cw && k) withCW(cw, function () { drawAddr(k); saveDraft(); });
+				toast((OWN() ? 'Saved in Contacts: ' : x.cid ? 'Saved in CiviCRM: ' : 'Saved in Chabad Mail: ') + (x.name ? (x.title ? x.title + ' ' : '') + x.name : r.email));
+				if (after) after(x);
+				fire('person', r);
 			}).catch(function (er) { toast(er.message); });
 		});
-		d.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.remove(); if (e.key === 'Enter') d.querySelector('[data-s]').click(); });
+		d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); d.querySelector('[data-s]').click(); } });
+	}
+	/* the fields that fill in for each person, with what they say for the first person on this email */
+	var FILLS = [['Name', [['{greeting}', 'Greeting', 'greeting'], ['{first_name}', 'First name', 'first_name'], ['{preferred_name}', 'Preferred name', 'preferred_name'], ['{title} {last_name}', 'Title and last name', ''], ['{last_name}', 'Last name', 'last_name'], ['{full_name}', 'Full name', 'full_name'], ['{title}', 'Title', 'title']]],
+		['Family', [['{spouse_name}', 'Spouse’s name', 'spouse_name'], ['{family_name}', 'Family name', 'family_name'], ['{hebrew_name}', 'Hebrew name', 'hebrew_name']]],
+		['Details', [['{organization}', 'Organization', 'organization'], ['{birthday}', 'Upcoming birthday', 'birthday'], ['{donation_date}', 'Previous donation date', 'donation_date'], ['{donation_amount}', 'Previous donation amount', 'donation_amount']]],
+		['Links', [['{unsubscribe}', 'Unsubscribe link', '']]]];
+	function nameMenu(b) {
+		var old = $('.cbm-fill-pop', CW.el); if (old) { old.remove(); return; }
+		var cw = CW, inSubj = document.activeElement === CW.subj, all = allAddr(), sep = $('.cbm-sep', CW.el), shared = all.length > 1 && !(!sep.hidden && $('input', sep).checked), who = all.filter(function (r) { return !r.bad; })[0];
+		if (!inSubj && document.activeElement !== CW.ed) CW.ed.focus();
+		var pop = document.createElement('div'); pop.className = 'cbm-fill-pop cbm-name-pop';
+		var draw = function (p) {
+			var v = p ? p.vals : null, nm = p ? (p.preferred || p.first || p.name || p.email) : '';
+			var ex = function (o) {
+				if (o[0] === '{unsubscribe}') return 'a link that takes them off this list';
+				if (!v) return who ? '…' : { greeting: 'Dear Mayor Ryan', first_name: 'Sean', preferred_name: 'Sean', last_name: 'Ryan', full_name: 'Sean Ryan', title: 'Mayor', spouse_name: 'Dana', family_name: 'Ryan family', hebrew_name: 'Shimon ben David', organization: 'City Hall', birthday: 'March 5', donation_date: 'June 12, 2026', donation_amount: '$180' }[o[2]] || 'Mayor Ryan';
+				var x = o[2] ? v[o[2]] : [v.title, v.last_name].filter(Boolean).join(' ');
+				return x ? x : 'not known for ' + nm;
+			};
+			pop.innerHTML = (shared ? '<p class="warn">' + (isGmailFrom(cw.sel.value) ? 'This is one shared email, so personal fields are not filled in.' : 'Everyone is listed together on this email. Personal fields are meant for emails sent separately.') + (sep.hidden ? '' : ' <button type="button" class="cbm-lnk" data-sepon>Send separately</button>') + '</p>' : '') +
+				FILLS.map(function (g) { return '<p class="t">' + g[0] + '</p>' + g[1].map(function (o) { var x = ex(o); return '<button type="button" data-fill="' + o[0] + '" title="' + esc(o[0]) + '"' + (/^not known/.test(x) ? ' class="none"' : '') + '><b>' + o[1] + '</b><small>' + esc(x) + '</small></button>'; }).join(''); }).join('') +
+				'<p>' + (who && v ? 'Shown for ' + esc(nm) + '. ' : '') + 'To choose the words when something is not known, write {spouse_name|your family}. Preview shows every person’s copy.</p>';
+		};
+		draw(null); b.parentNode.appendChild(pop);
+		if (who) api('persona?email=' + encodeURIComponent(who.email) + '&name=' + encodeURIComponent(who.name || '')).then(function (p) { if (pop.isConnected) draw(p); }).catch(function () {});
+		pop.addEventListener('mousedown', function (e) { e.preventDefault(); });
+		pop.addEventListener('click', function (e) {
+			if (e.target.closest('[data-sepon]')) { var c = $('input', sep); if (!c.checked) c.click(); pop.remove(); return; }
+			var x = e.target.closest('[data-fill]'); if (!x || CW !== cw) return;
+			if (inSubj && x.dataset.fill !== '{unsubscribe}') { var i = cw.subj; i.focus(); i.setRangeText(x.dataset.fill, i.selectionStart, i.selectionEnd, 'end'); i.dispatchEvent(new Event('input', { bubbles: true })); }
+			else { cw.ed.focus(); document.execCommand('insertText', false, x.dataset.fill); }
+			pop.remove(); saveDraft();
+		});
+		setTimeout(function () { document.addEventListener('mousedown', function close(e) { if (!pop.contains(e.target) && !b.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', close); } }); }, 0);
 	}
 	function flush(k) { var f = CW.f[k], v = f.input.value.trim(); if (v) { addAddr(k, parseAddr(v)); f.input.value = ''; } }
 	function drawAddr(k) {
 		var f = CW.f[k];
-		setTimeout(viaHint, 0); setTimeout(saveUpdate, 0);
+		soon(viaHint); soon(saveUpdate);
 		f.box.querySelectorAll('.cbm-pill').forEach(function (p) { p.remove(); });
 		f.list.forEach(function (r, i) {
 			var p = document.createElement('span');
 			p.className = 'cbm-pill' + (r.bad ? ' bad' : '') + (r.on_hold ? ' hold' : '') + (r.unknown && !r.name ? ' unk' : '');
 			var tn = r.title && (r.name || '').toLowerCase().indexOf(r.title.toLowerCase() + ' ') !== 0 ? r.title + ' ' : '';   // no "Rabbi Rabbi …"
-			p.title = (r.name ? tn + r.name + ' — ' : '') + r.email + (r.bad ? ' — not a valid email address' : '') + (r.on_hold ? ' — on hold in ' + CRMN() + ' (it bounced before)' : '') + (r.unknown && !r.name ? ' — not in ' + CRMN() + ' yet: click to add a name' : ' — click to change the name') + (r.eng ? ' · opened ' + r.eng.opened + ' of ' + r.eng.got + ' emails (email score ' + r.eng.score + ')' : '');
+			p.title = (r.name ? tn + r.name + ' — ' : '') + r.email + (r.bad ? ' — not a valid email address' : '') + (r.on_hold ? ' — on hold in ' + CRMN() + ' (it bounced before)' : '') + (r.unknown && !r.name ? ' — not in ' + CRMN() + ' yet: click to add a name' : ' — click to change the name') + (r.eng ? ' · opens in ' + r.eng.opened + ' of ' + r.eng.got + ' emails (email activity score ' + r.eng.score + ')' : '');
 			p.innerHTML = (r.eng ? '<i class="cbm-engdot lv-' + esc(r.eng.level) + '"></i>' : '') + (r.name ? '<span class="pn">' + esc(tn + r.name) + '</span><span class="pe">' + esc(r.email) + '</span>' : '<span class="pe solo">' + esc(r.email) + '</span>' + (r.unknown ? '<i class="q">add name</i>' : '')) +
 				'<button type="button" aria-label="Remove ' + esc(r.email) + '">×</button>';
 			p.querySelector('button').onclick = function (e) { e.stopPropagation(); f.list.splice(i, 1); drawAddr(k); saveDraft(); f.input.focus(); };
 			if (!r.bad) p.addEventListener('click', function () { personDlg(r, k); });
 			f.box.insertBefore(p, f.input);
 		});
+		fire('recipients', CW); // the people on this email changed
 	}
 
 	var acT, acSeq = 0;
@@ -629,7 +750,7 @@
 			var cw = CW;
 			api('group?name=' + encodeURIComponent(r.group)).then(function (list) {
 				if (CW !== cw) return;
-				(list || []).forEach(function (p) { addAddr(k, p, true); });
+				(list || []).forEach(function (p) { addAddr(k, p, 'many'); });
 				drawAddr(k); saveDraft();
 				var t = $('.cbm-tag', cw.el); if (t && !t.value.trim()) t.value = r.group;
 				toast('Added ' + (list || []).length + ' from “' + r.group + '”.');
@@ -665,6 +786,7 @@
 				api('contacts?q=' + encodeURIComponent(v.trim())).then(function (list) { if (CW && seq === acSeq && document.activeElement === inp) acShow(k, list || []); }).catch(function () {});
 			}, 180);
 		});
+		inp.addEventListener('focus', function () { fire('addrFocus', k, f, acShow); }); // recent people while it is empty
 		inp.addEventListener('keydown', function (e) {
 			var v = inp.value.trim();
 			if (CW.ac && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); acMove(e.key === 'ArrowDown' ? 1 : -1); return; }
@@ -676,7 +798,7 @@
 			}
 			if (e.key === 'Backspace' && !inp.value && f.list.length) { f.list.pop(); drawAddr(k); saveDraft(); }
 		});
-		inp.addEventListener('blur', function () { setTimeout(function () { if (!CW) return; if (document.activeElement !== inp) { flush(k); if (CW.ac && CW.ac.k === k) acHide(); } }, 180); });
+		inp.addEventListener('blur', function () { soon(function () { if (document.activeElement !== inp) { flush(k); if (CW.ac && CW.ac.k === k) acHide(); } }, 180); });
 		f.box.addEventListener('click', function (e) { if (e.target === f.box) inp.focus(); });
 	}
 
@@ -687,8 +809,9 @@
 			var b = e.target.closest('[data-cw]'); if (!b) return;
 			var a = b.dataset.cw;
 			if (a === 'toggle' && e.target.closest('button')) return;
-			if (a === 'toggle' || a === 'min') { el.classList.toggle('min'); el.classList.remove('max'); }
-			if (a === 'max') { el.classList.toggle('max'); el.classList.remove('min'); }
+			if (a === 'toggle' || a === 'min') { if (el.classList.contains('min')) { cwShow(CW); return; } el.classList.add('min'); el.classList.remove('max'); cwPlace(); return; }
+			if (a === 'max') { if (el.classList.contains('min')) cwShow(CW); else el.classList.toggle('max'); return; }
+			if (a === 'more') { moreMenu(b); return; }
 			if (a === 'close') { askClose(); return; }
 			if (a === 'save') { if (CW.conflict) { toast('This draft was changed somewhere else. Close it and open it again from Drafts.'); return; } if (!hasContent() && !CW.draftId) { toast('Nothing to save yet.'); return; } draftSave(CW, function () { toast('Saved in Drafts.'); }); return; }
 			if (a === 'attach') CW.file.click();
@@ -704,7 +827,7 @@
 		$('.cbm-tools', el).addEventListener('click', function (e) {
 			var b = e.target.closest('[data-cmd]'); if (!b) return;
 			var c = b.dataset.cmd;
-			if (document.activeElement !== CW.ed) CW.ed.focus();
+			if (c !== 'name' && document.activeElement !== CW.ed) CW.ed.focus();
 			if (c === 'link') {
 				var sel = getSelection(), txt = sel ? String(sel) : '';
 				var url = prompt('Link address', /^https?:\/\//i.test(txt) ? txt : 'https://');
@@ -713,20 +836,14 @@
 				if (txt) document.execCommand('createLink', false, url);
 				else document.execCommand('insertHTML', false, '<a href="' + esc(url) + '">' + esc(url) + '</a>&nbsp;');
 			} else if (c === 'name') {
-				var old = $('.cbm-fill-pop', CW.el); if (old) { old.remove(); return; }
-				var pop = document.createElement('div'); pop.className = 'cbm-fill-pop';
-				pop.innerHTML = [['{first_name}', 'First name', 'Sean'], ['{title} {last_name}', 'Title and last name', 'Mayor Ryan'], ['{full_name}', 'Full name', 'Sean Ryan'], ['{last_name}', 'Last name', 'Ryan'], ['{title}', 'Title', 'Mayor'], ['{unsubscribe}', 'Unsubscribe link', 'Unsubscribe']].map(function (o) { return '<button type="button" data-fill="' + o[0] + '"><b>' + o[1] + '</b><small>' + esc(o[0]) + ' · for example ' + o[2] + '</small></button>'; }).join('') + '<p>Filled in for each person when sent. Use “Send separately” so everyone gets their own name.</p>';
-				b.parentNode.appendChild(pop);
-				pop.addEventListener('mousedown', function (e) { e.preventDefault(); });
-				pop.addEventListener('click', function (e) { var x = e.target.closest('[data-fill]'); if (!x) return; CW.ed.focus(); document.execCommand('insertText', false, x.dataset.fill); pop.remove(); saveDraft(); });
-				setTimeout(function () { document.addEventListener('mousedown', function close(e) { if (!pop.contains(e.target) && !b.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', close); } }); }, 0);
+				nameMenu(b); return;
 			} else if (c === 'tpl') { tplMenu(b); return;
 			} else {
 				document.execCommand(c, false, null);
 			}
 			saveDraft();
 		});
-		CW.file.addEventListener('change', function () { addFiles(CW.file.files); CW.file.value = ''; });
+		(function (cw) { cw.file.addEventListener('change', function () { withCW(cw, function () { addFiles(cw.file.files); }); cw.file.value = ''; }); })(CW);
 		// while a compose window is open, files dragged from the computer and dropped anywhere on the page are attached to it (the window
 		// shows "Drop files to attach").
 		if (!window.cbmDropOn) {
@@ -767,8 +884,9 @@
 		rd.then(function (b) {
 			f._ok = b.byteLength === f.size;
 			if (f._ok && /^image\//.test(f.type || '')) { try { f._thumb = URL.createObjectURL(f); } catch (e) {} }
-			if (CW && CW.files.indexOf(f) > -1) drawFiles();
-		}).catch(function () { f._ok = false; if (CW && CW.files.indexOf(f) > -1) drawFiles(); });
+			redraw();
+		}).catch(function () { f._ok = false; redraw(); });
+		function redraw() { CWS.forEach(function (c) { if (c.files.indexOf(f) > -1) drawFiles(c); }); }
 	}
 	function fileState(f) {
 		if (f.srv || f._ok === true) return '<em class="ok">✓ Attached</em>';
@@ -776,134 +894,176 @@
 		if (f._ok === null) return '<em>Checking…</em>';
 		return '';
 	}
-	function drawFiles() {
-		CW.atts.innerHTML = CW.files.map(function (f, i) { return '<span class="' + (f._ok === false ? 'bad' : '') + '">' + (f._thumb ? '<img src="' + esc(f._thumb) + '" alt="">' : '') + esc(f.name) + ' <small>(' + size(f.size) + ')</small> ' + fileState(f) + '<button type="button" data-i="' + i + '" aria-label="Remove attachment">×</button></span>'; }).join('');
-		CW.atts.querySelectorAll('button').forEach(function (b) { b.onclick = function () { CW.files.splice(+b.dataset.i, 1); drawFiles(); saveDraft(); }; });
+	function drawFiles(cw) {
+		cw = cw || CW; if (!cw) return;
+		cw.atts.innerHTML = cw.files.map(function (f, i) { return '<span class="' + (f._ok === false ? 'bad' : '') + '">' + (f._thumb ? '<img src="' + esc(f._thumb) + '" alt="">' : '') + esc(f.name) + ' <small>(' + size(f.size) + ')</small> ' + fileState(f) + '<button type="button" data-i="' + i + '" aria-label="Remove attachment">×</button></span>'; }).join('');
+		cw.atts.querySelectorAll('button').forEach(function (b) { b.onclick = function () { cw.files.splice(+b.dataset.i, 1); drawFiles(cw); withCW(cw, saveDraft); }; });
 	}
 
+	function newId() { var a = new Uint8Array(16), s = ''; (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < 16; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
+	/** Everything the server needs to send, schedule or check the open message. */
+	function payload(cw) {
+		var sep = $('.cbm-sep', cw.el), o = { from: cw.sel.value, subject: cw.subj.value.trim(), html: cw.ed.innerHTML, save: $('.cbm-save', cw.el).value, tag: $('.cbm-tag', cw.el).value.trim(), opts: JSON.stringify(cw.opts) };
+		KINDS.forEach(function (k) { o[k] = JSON.stringify(cw.f[k].list.map(function (r) { return { email: r.email, name: r.name }; })); });
+		if (!sep.hidden && sep.querySelector('input').checked) o.separate = '1';
+		if (cw.reply) o.reply = JSON.stringify(cw.reply);
+		if (cw.draftId) { o.draft_id = String(cw.draftId); o.keep_atts = JSON.stringify(cw.files.filter(function (f) { return f.srv; }).map(function (f) { return f.id; })); }
+		return o;
+	}
 	function send(when) {
 		if (!CW || CW.busy) return;
 		if (when && typeof when !== 'string') when = '';
 		clearTimeout(draftT);
-		if (draftBusy) { setTimeout(function () { send(when); }, 300); return; }
+		var cw = CW;
+		if (cw.saving) { soon(function () { send(when); }, 300); return; }
 		KINDS.forEach(flush);
 		acHide();
 		var all = allAddr();
-		if (!all.length) { alert('Please add at least one recipient.'); CW.f.to.input.focus(); return; }
-		var sepOn = !$('.cbm-sep', CW.el).hidden && $('.cbm-sep input', CW.el).checked;
-		if (all.length > (sepOn ? 300 : 50)) { alert(sepOn ? 'Up to 300 people per message. For larger lists, use a CiviMail mailing.' : 'Up to 50 people in one shared email. Tick “Send separately” for up to 300, or use a CiviMail mailing.'); return; }
+		if (!all.length) { alert('Please add at least one recipient.'); cw.f.to.input.focus(); return; }
+		var sepOn = !$('.cbm-sep', cw.el).hidden && $('.cbm-sep input', cw.el).checked;
+		if (all.length > (sepOn ? 300 : 50)) { alert((sepOn ? 'Up to 300 people per message.' : 'Up to 50 people in one shared email. Tick “Send separately” for up to 300.') + (OWN() ? '' : ' For larger lists, use a CiviMail mailing.')); return; }
 		var bad = all.filter(function (r) { return r.bad; });
 		if (bad.length) { alert('The address “' + bad[0].email + '” is not valid. Fix it or remove it.'); return; }
-		var badF = CW.files.filter(function (f) { return !f.srv && f._ok === false; });
+		var badF = cw.files.filter(function (f) { return !f.srv && f._ok === false; });
 		if (badF.length) { alert('“' + badF[0].name + '” could not be read, so it can’t be sent. Remove it and attach it again (save it to Downloads or Desktop first).'); return; }
-		if (CW.files.some(function (f) { return !f.srv && f._ok === null; })) { toast('Checking the attachment…'); setTimeout(function () { send(when); }, 500); return; }
-		var subj = CW.subj.value.trim();
-		if (!subj && !confirm('Send this message without a subject?')) return;
+		if (cw.files.some(function (f) { return !f.srv && f._ok === null; })) { toast('Checking the attachment…'); soon(function () { send(when); }, 500); return; }
+		if (cw.opts.mailtype === 'list' && all.length > 1 && !sepOn) { $('.cbm-sep input', cw.el).checked = true; viaHint(); toast('Send separately was turned on: on a mailing list everybody needs their own unsubscribe link. Press Send again.'); return; }
+		if (fire('beforeSend', cw, when).indexOf(false) > -1) return; // an add-on wants something fixed first
+		if (!cw.subj.value.trim() && !confirm('Send this message without a subject?')) return;
 		var bigN = +SET().confirm || 0; if (bigN && all.length > bigN && !confirm((when ? 'Schedule this email for ' : 'Send this email to ') + all.length + ' people?')) return;
-		var fd = new FormData();
-		fd.append('from', CW.sel.value);
-		KINDS.forEach(function (k) { fd.append(k, JSON.stringify(CW.f[k].list.map(function (r) { return { email: r.email, name: r.name }; }))); });
-		fd.append('subject', subj);
-		var sep = $('.cbm-sep', CW.el); if (!sep.hidden && sep.querySelector('input').checked) fd.append('separate', '1');
-		fd.append('html', CW.ed.innerHTML);
-		CW.files.forEach(function (f) { if (!f.srv) fd.append('files[]', f, f.name); });
-		if (CW.draftId) { fd.append('draft_id', CW.draftId); fd.append('keep_atts', JSON.stringify(CW.files.filter(function (f) { return f.srv; }).map(function (f) { return f.id; }))); }
-		if (CW.reply) fd.append('reply', JSON.stringify(CW.reply));
-		fd.append('save', $('.cbm-save', CW.el).value);
-		var tagV = $('.cbm-tag', CW.el).value.trim(); if (tagV) { fd.append('tag', tagV); if ((S.boot.tags || []).indexOf(tagV) < 0) (S.boot.tags = S.boot.tags || []).push(tagV); }
-		if (when) fd.append('send_at', when);
-		CW.busy = true; CW.send.disabled = true; CW.send.textContent = when ? 'Scheduling…' : 'Sending…';
-		var cw = CW;
 		var undoS = SET().undo === undefined ? 6 : +SET().undo;
-		if (!when && !cw.undone && undoS > 0) { // Undo send (like Gmail) — waits Settings → Undo send seconds before it really goes
-			cw.el.style.display = 'none';
-			var undoT = setTimeout(function () { cw.undone = true; toast('Sending…'); goSend(); }, undoS * 1000);
-			toast('Sending in ' + undoS + ' seconds…', 'Undo', function () { clearTimeout(undoT); cw.el.style.display = ''; cw.busy = false; cw.send.disabled = false; cw.send.textContent = 'Send'; toast('Not sent. You can keep editing.'); });
+		cw.busy = true; cw.send.disabled = true; cw.send.textContent = when ? 'Scheduling…' : 'Sending…';
+		var back = function (msg) { cw.busy = false; cw.el.style.display = ''; cw.send.disabled = false; cw.send.textContent = 'Send'; if (CWS.indexOf(cw) > -1) cwShow(cw); toast(msg); };
+		var body = payload(cw), tagV = body.tag;
+		if (tagV && (S.boot.tags || []).indexOf(tagV) < 0) (S.boot.tags = S.boot.tags || []).push(tagV);
+		if (when) body.send_at = when; else { body.async = 1; body.undo = undoS; }
+		var old = cw.oldRid; cw.oldRid = null;
+		// a try before this one lost its answer and the message was changed since: make sure that one did not go out after all
+		(old ? api('send/find?req_id=' + old).then(function (d) {
+			if (d.none) return true;
+			sendWatch(d);
+			return confirm('An earlier copy of this email already reached the server and is ' + (d.scheduled ? 'scheduled' : d.state === 'done' ? 'sent' : 'being sent') + '. Send this changed version too?');
+		}, function (e) { cw.oldRid = old; throw e; }) : Promise.resolve(true)).then(function (go) {
+			if (!go) { back('Not sent again. Your changed version is still here.'); return; }
+			cw.rid = cw.rid || newId(); body.req_id = cw.rid;
+			cw.el.style.display = 'none'; cwPlace();
+			toast(when ? 'Scheduling…' : 'Sending…');
+			var files = cw.files.filter(function (f) { return !f.srv; });
+			// new attachments go up first in small pieces (a single big upload can stall without ever failing)
+			return (files.length ? uploadPieces(files, function (pct) { toast('Uploading ' + (files.length > 1 ? files.length + ' attachments' : 'the attachment') + '… ' + pct + '%'); }) : Promise.resolve([])).then(function (ups) {
+				if (ups.length) body.uploaded = ups;
+				return sendTry(body, 1);
+			}).then(function (d) {
+				if (!d.again || CWS.indexOf(cw) > -1) { store(DRAFT, null); if (cw.draftId) { S.draftCount = Math.max(0, (S.draftCount || 0) - 1); renderBoxes(); } }
+				cw.discarded = true; cwDrop(cw);
+				if (d.scheduled) {
+					S.schedCount = (S.schedCount || 0) + 1; renderBoxes();
+					toast('Scheduled for ' + fromNow(d.send_at) + ' (' + fmtZ(d.send_at) + ').', 'View scheduled', function () { S.box = 'scheduled'; location.hash = ''; loadList(); });
+					if (S.box === 'scheduled' && !S.view) loadList(true);
+					return;
+				}
+				sendWatch(d);
+			});
+		}).catch(function (e) {
+			cbmClientLog('send failed', e.message, null);
+			back((e.lost ? 'Not confirmed: the server did not answer. Press Send to try again. If it already went out, it will not go out twice.' : 'Not sent: ' + e.message));
+		});
+	}
+	// The same request id every time, so a repeat of a request that did arrive is recognized by the server and nothing is sent twice.
+	function sendTry(body, n) {
+		return post('send', body).catch(function (e) {
+			if (!/\b(50[0234]|52\d)\b|Failed to fetch|NetworkError|Load failed|network connection was lost|No internet|already being sent/i.test(e.message)) throw e;
+			if (n >= 5) { e.lost = true; throw e; }
+			toast('Still trying to reach the server…');
+			return new Promise(function (ok) { setTimeout(ok, n * 3000); }).then(function () { return api('send/find?req_id=' + body.req_id).catch(function () { return { none: 1 }; }); }).then(function (d) { return d.none ? sendTry(body, n + 1) : d; });
+		});
+	}
+	/* Emails on their way: Undo, then a small progress line for longer sends. Asking for progress also keeps the server working on it. */
+	var OUTB = {};
+	function sendWatch(d) {
+		if (!d || !d.id) return;
+		var w = OUTB[d.id]; if (w) { w.d = d; sendDraw(); return; }
+		w = OUTB[d.id] = { d: d };
+		if (d.undo > 0) {
+			toast('Sending in ' + d.undo + ' seconds…', 'Undo', function () {
+				clearTimeout(w.t); delete OUTB[d.id]; sendDraw();
+				post('send/undo', { id: d.id }).then(function (x) { S.draftCount = x.drafts; renderBoxes(); toast('Not sent. You can keep editing.'); openDraft(x.draft); }).catch(function (e) { toast(e.message); OUTB[d.id] = w; sendTick(d.id); });
+			}, d.undo * 1000);
+			w.t = setTimeout(function () { w.said = true; toast('Sending…'); sendTick(d.id); }, d.undo * 1000 + 400);
+		} else sendNext(d.id);
+		sendDraw();
+	}
+	function sendTick(id) { var w = OUTB[id]; if (!w) return; post('send/run', { id: id }).then(function (d) { if (OUTB[id] !== w) return; w.d = d; w.err = 0; sendNext(id); }, function () { w.err = (w.err || 0) + 1; w.t = setTimeout(function () { sendTick(id); }, Math.min(30, 3 * w.err) * 1000); }); }
+	function sendNext(id) {
+		var w = OUTB[id], d = w && w.d; if (!w) return;
+		sendDraw();
+		if (d.state === 'queued' || d.state === 'sending') { w.t = setTimeout(function () { sendTick(id); }, d.wait ? Math.min(d.wait + 1, 20) * 1000 : d.left > 5 ? 2500 : 1200); return; }
+		if (d.state === 'paused') return;
+		delete OUTB[id]; sendDraw();
+		if (d.state === 'done') sendDone(d);
+	}
+	function sendDone(d) {
+		var unsure = (d.why || []).filter(function (x) { return x.unsure; }), n = d.failed.length, sk = d.skipped.length, held = Object.keys(d.held || {}).length;
+		if (n && !d.sent && !unsure.length) { // nobody got it: back to writing
+			post('send/undo', { id: d.id }).then(function (x) { S.draftCount = x.drafts; renderBoxes(); openDraft(x.draft); toast('Not sent: ' + (d.why[0].error || 'the mail server did not accept it.') + ' It is saved in Drafts.'); if (!S.view) loadList(true); }, function () { toast('Not sent: ' + d.why[0].error); });
 			return;
 		}
-		toast(when ? 'Scheduling…' : 'Sending…');
-		goSend();
-		function goSend() {
-		var onSent = function (d) {
-			store(DRAFT, null);
-			if (cw.draftId) { S.draftCount = Math.max(0, (S.draftCount || 0) - 1); renderBoxes(); }
-			cw.discarded = true;
-			if (CW === cw) closeCW(true);
-			if (d.scheduled) {
-				S.schedCount = (S.schedCount || 0) + 1; renderBoxes();
-				toast('Scheduled for ' + fromNow(d.send_at) + ' (' + fmt(d.send_at, 1) + ').', 'View scheduled', function () { S.box = 'scheduled'; location.hash = ''; loadList(); });
-				if (S.box === 'scheduled' && !S.view) loadList(true);
-				return;
-			}
-			var msg = d.failed.length ? 'Sent to ' + d.sent + '. Could not send to ' + d.failed.join(', ') + '.' : 'Message sent' + (d.sent > 1 ? ' to ' + d.sent + ' people.' : '.');
-			if (d.skipped && d.skipped.length) msg += ' Skipped ' + d.skipped.length + ' who unsubscribed: ' + d.skipped.join(', ') + '.';
-			toast(msg, 'View message', function () { location.hash = 'm' + d.id; });
-			if (S.view === 't' && S.thread) openThread(S.thread.acct, S.thread.id, true);
-			else if (!S.view && !isG(S.box)) { S.box = 'sent'; S.page = 1; S.q = ''; var q = $('#cbm-q'); if (q) q.value = ''; loadList(true); }
-			else if (!S.view) loadList(true);
-		};
-		var onFail = function (e) {
-			// from one Mac, Safari's upload of the normal (multipart) send failed before reaching the server while small JSON requests went
-			// through. Tell the server what the browser said, make sure it really did not arrive, then try once more as JSON (attachments base64;
-			// sendjson.php turns them back into files).
-			var netErr = /Failed to fetch|NetworkError|Load failed|network connection was lost/i.test(e.message);
-			if (netErr) cbmClientLog('send failed', e.message, fd);
-			if (netErr && !cw.triedJson) {
-				cw.triedJson = true;
-				toast('Sending… (trying another way)');
-				var t1 = Date.now() - 180000;
-				api('messages?box=sent&page=1&q=' + encodeURIComponent(subj)).then(function (d) {
-					var hit = ((d && d.items) || []).filter(function (m) { return (m.subject || '') === subj && dt(m.date) >= t1; })[0];
-					if (hit) { onSent({ id: hit.id, sent: hit.n || 1, failed: [] }); return; }
-					return fdJson(fd).then(function (body) {
-						return api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (d) { cbmClientLog('json send worked', '', null); onSent(d); });
-					});
-				}).catch(onFail);
-				return;
-			}
-			if (/\b(52[24]|504)\b|Failed to fetch|NetworkError|Load failed/i.test(e.message)) {
-				// the page lost the answer, so ASK the server whether it went out — for a long list the server keeps sending after the page stops
-				// waiting, but a failed upload (Safari: "Load failed", e.g. an attachment it could not read) never reached it. The email is kept until
-				// we know.
-				var t0 = Date.now() - 180000, tries = 0, hasFiles = cw.files.some(function (f) { return !f.srv; });
-				toast('Still sending… checking with the server.');
-				var notSent = function () {
-					cw.busy = false; cw.undone = false; cw.el.style.display = ''; cw.send.disabled = false; cw.send.textContent = 'Send';
-					toast('Not sent: it never reached the server (' + e.message + ').' + (hasFiles ? ' Remove the attachment, attach it again (from Downloads or Desktop), then press Send.' : ' Check your connection, then press Send again.'));
-				};
-				var check = function () {
-					setTimeout(function () {
-						api('messages?box=sent&page=1&q=' + encodeURIComponent(subj)).then(function (d) {
-							var hit = ((d && d.items) || []).filter(function (m) { return (m.subject || '') === subj && dt(m.date) >= t0; })[0];
-							if (hit) {
-								store(DRAFT, null); cw.discarded = true; if (CW === cw) closeCW(true);
-								toast('Sent' + (hit.n > 1 ? ' to ' + hit.n + ' people.' : '.'), 'View message', function () { location.hash = 'm' + hit.id; });
-								if (!S.view) loadList(true);
-								return;
-							}
-							if (++tries < 7) { toast('Still sending… checking with the server.'); check(); } else notSent();
-						}).catch(function () { if (++tries < 7) check(); else notSent(); });
-					}, tries ? 20000 : 6000);
-				};
-				check();
-				return;
-			}
-			cw.busy = false; cw.undone = false; cw.el.style.display = ''; cw.send.disabled = false; cw.send.textContent = 'Send';
-			toast('Not sent: ' + e.message);
-		};
-		// new attachments go up first in small pieces, then the email is sent as JSON (a single big upload stalled from one Mac without ever
-		// failing). Without new attachments: the normal one-request send.
-		var newFiles = cw.files.filter(function (f) { return !f.srv; });
-		if (!newFiles.length) { api('send', { method: 'POST', body: fd }).then(onSent).catch(onFail); return; }
-		cw.triedJson = true;
-		uploadPieces(newFiles, function (pct) { toast('Uploading ' + (newFiles.length > 1 ? newFiles.length + ' attachments' : 'the attachment') + '… ' + pct + '%'); }).then(function (ups) {
-			toast('Sending…');
-			var out = {};
-			fd.forEach(function (v, k) { if (typeof v === 'string') out[k] = v; });
-			out.uploaded = ups;
-			return api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(out) });
-		}).then(onSent).catch(function (e) { cbmClientLog('piece send failed', e.message, fd); onFail(e); });
-		}
+		var msg = n ? 'Sent to ' + d.sent + ' of ' + d.total + '. ' + (unsure.length ? unsure.length + ' not confirmed' + (n > unsure.length ? ', ' + (n - unsure.length) + ' not sent' : '') : n + ' not sent') + '.' : 'Message sent' + (d.sent > 1 ? ' to ' + d.sent + ' people.' : '.');
+		if (sk) msg += ' Skipped ' + sk + ' who unsubscribed.';
+		if (held) msg += ' Skipped ' + held + ' whose address bounced before.';
+		toast(msg, n ? 'See who' : 'View message', function () { location.hash = 'm' + d.id; });
+		fire('sent', d);
+		if (S.view === 't' && S.thread) openThread(S.thread.acct, S.thread.id, true);
+		else if (!S.view && !isG(S.box) && !xbox(S.box) && S.box !== 'activity' && S.box !== 'reports') loadList(true);
+	}
+	function sendDraw() {
+		var L = Object.keys(OUTB).map(function (k) { return OUTB[k].d; }).filter(function (d) { return d.state === 'paused' || d.wait || (d.total > 3 && !d.undo); }), box = $('.cbm-outb');
+		if (!L.length) { if (box) box.remove(); return; }
+		if (!box) { box = document.createElement('div'); box.className = 'cbm-outb'; box.setAttribute('role', 'status'); app.appendChild(box);
+			box.addEventListener('click', function (e) {
+				var b = e.target.closest('[data-o]'); if (!b) return; var id = b.dataset.id, a = b.dataset.o, w = OUTB[id]; if (!w) return; clearTimeout(w.t);
+				if (a === 'see') { location.hash = 'm' + id; sendNext(id); return; }
+				if (a === 'stop' && !confirm('Stop this email? ' + w.d.sent + ' already got it. The other ' + w.d.left + ' will not.')) return;
+				(a === 'stop' ? post('send/retry', { id: id, cancel: 1 }) : post('send/pause', { id: id, on: a === 'pause' ? 1 : '' })).then(function (d) { w.d = d; sendNext(+id); }).catch(function (er) { toast(er.message); sendTick(+id); });
+			}); }
+		box.innerHTML = L.map(function (d) {
+			var b = function (a, t) { return '<button type="button" data-o="' + a + '" data-id="' + d.id + '">' + t + '</button>'; }, did = d.total - d.left;
+			return '<div><b>' + esc(d.subject || '(no subject)') + '</b><span>' + (d.state === 'paused' ? esc(d.note || 'Paused.') + ' ' + d.sent + ' of ' + d.total + ' sent.' : d.wait ? esc(d.note || 'Waiting to try again.') : 'Sending ' + did + ' of ' + d.total + '…' + (d.failed.length ? ' ' + d.failed.length + ' not sent.' : '')) + '</span><i style="width:' + Math.round(100 * did / Math.max(1, d.total)) + '%"></i><p>' +
+				(d.state === 'paused' ? b('go', 'Continue') + b('stop', 'Stop') : b('pause', 'Pause')) + b('see', 'See who') + '</p></div>';
+		}).join('');
+	}
+	// a tracked email that did not reach everybody: Try again, only for those people
+	on('message', function (m, el) {
+		if (!el || !m || !m.recipients) return;
+		var bad = m.recipients.filter(function (x) { return x.status === 'failed' && (x.kind || 'to') !== 'all'; }); if (!bad.length) return;
+		api('send/status?id=' + m.id).then(function (d) {
+			if (!d.can_retry || d.state !== 'done' || !d.failed.length || !el.isConnected) return;
+			var uns = d.why.filter(function (x) { return x.unsure; }).length, sure = d.why.length - uns, box = document.createElement('div'); box.className = 'cbm-retry';
+			box.innerHTML = '<span>' + (sure ? '<b>' + sure + (sure === 1 ? ' person' : ' people') + ' did not get this email.</b> ' : '') + (uns ? '<b>' + uns + ' not confirmed.</b> The connection stopped while sending, so check before sending again.' : '') + '</span>' +
+				(sure ? '<button type="button" class="cbm-btn2 sm" data-r="0">Try again' + (uns ? ' (' + sure + ')' : '') + '</button>' : '') + (uns ? '<button type="button" class="cbm-btn2 sm" data-r="1">Send unconfirmed again</button>' : '');
+			box.addEventListener('click', function (e) {
+				var b = e.target.closest('[data-r]'); if (!b) return;
+				if (b.dataset.r === '1' && !confirm('These people may already have this email. Send it to them again?')) return;
+				post('send/retry', { id: m.id, unsure: b.dataset.r === '1' ? 1 : '' }).then(function (x) { box.remove(); toast('Sending again…'); sendWatch(x); }).catch(function (er) { toast(er.message); });
+			});
+			var v = $('.cbm-view', el) || el, h = $('h1', v); if (h) h.insertAdjacentElement('afterend', box); else v.insertBefore(box, v.firstChild);
+		}).catch(function () {});
+	});
+	on('ready', function () { ((S.boot || {}).sending || []).forEach(sendWatch); }); // still going out from before
+	/** Choices for this one email. Add-ons add rows with the hook "composeMore" (they return HTML). */
+	function moreMenu(btn) {
+		var old = $('.cbm-more-pop', CW.el); if (old) { old.remove(); return; }
+		var cw = CW, o = cw.opts, p = document.createElement('div'); p.className = 'cbm-later-pop cbm-more-pop';
+		var c = function (k, t, s) { return '<label class="c"><input type="checkbox" data-opt="' + k + '"' + (o[k] === undefined || +o[k] ? ' checked' : '') + '><span>' + t + '<small>' + s + '</small></span></label>'; };
+		var m = function (v, t, s) { return '<label class="c"><input type="radio" name="cbm-mt" data-mt="' + v + '"' + ((o.mailtype || '') === v ? ' checked' : '') + '><span>' + t + '<small>' + s + '</small></span></label>'; };
+		p.innerHTML = '<p class="t">This email only</p>' + c('track_open', 'Track opens', 'Off: no tracking picture in the email.') + c('track_click', 'Track link clicks', 'Off: links go straight to the website.') +
+			'<p class="t">Kind of email</p>' + m('', 'Automatic', 'A mailing when it has an unsubscribe link.') + m('personal', 'Personal', 'You are writing to people you know.') + m('list', 'Mailing list', 'Adds an unsubscribe link and skips people who unsubscribed.') + fireHtml('composeMore', cw);
+		cw.el.appendChild(p);
+		p.addEventListener('change', function (e) {
+			var x = e.target; if (x.dataset.opt) o[x.dataset.opt] = x.checked ? 1 : 0; else if (x.dataset.mt !== undefined) { o.mailtype = x.dataset.mt; if (o.mailtype === 'list' && allAddr().length > 1) $('.cbm-sep input', cw.el).checked = true; } else return;
+			viaHint(); saveDraft();
+		});
+		setTimeout(function () { document.addEventListener('mousedown', function close(e) { if (!p.contains(e.target) && !btn.contains(e.target)) { p.remove(); document.removeEventListener('mousedown', close); } }); }, 0);
 	}
 	// upload files in 256 KB pieces; each piece gets 45 s and up to 4 tries
 	function uploadPieces(files, prog) {
@@ -930,20 +1090,6 @@
 		};
 		prog(0);
 		return files.reduce(function (p, f) { return p.then(function () { return one(f); }); }, Promise.resolve()).then(function () { return ups; });
-	}
-	// the same send as JSON — every field as text, files as base64 (files_b64)
-	function fdJson(fd) {
-		var out = {}, files = [], jobs = [];
-		fd.forEach(function (v, k) {
-			if (typeof v === 'string') { out[k] = v; return; }
-			jobs.push(new Promise(function (ok, no) {
-				var r = new FileReader();
-				r.onload = function () { files.push({ name: v.name || 'file', type: v.type || '', data: String(r.result).replace(/^data:[^,]*,/, '') }); ok(); };
-				r.onerror = function () { no(new Error('Could not read the attachment “' + (v.name || 'file') + '”. Remove it and attach it again.')); };
-				r.readAsDataURL(v);
-			}));
-		});
-		return Promise.all(jobs).then(function () { if (files.length) out.files_b64 = files; return JSON.stringify(out); });
 	}
 	// what the browser said when a send failed, with the sizes involved (no message text) → cb-mail-files/client-errors.log
 	function cbmClientLog(what, err, fd) {
@@ -1004,6 +1150,7 @@
 		fd.append('html', CW.ed.innerHTML);
 		CW.files.forEach(function (f) { if (!f.srv) fd.append('files[]', f, f.name); });
 		if (CW.draftId) { fd.append('draft_id', CW.draftId); fd.append('keep_atts', JSON.stringify(CW.files.filter(function (f) { return f.srv; }).map(function (f) { return f.id; }))); }
+		fd.append('opts', JSON.stringify(CW.opts));
 		btn.disabled = true; btn.textContent = 'Sending test…';
 		api('test', { method: 'POST', body: fd }).then(function (d) {
 			toast('Test sent to ' + d.to + (d.as ? ', filled in as ' + d.as : '') + '. Nobody else got it.');
@@ -1012,15 +1159,24 @@
 	}
 
 	/* ---------- Send later ---------- */
-	function isShabbat(d) { var w = d.getDay(); return w === 6 || (w === 5 && d.getHours() >= 15); }   // reminders: never brought back on Shabbat
-	function noSend(d) { var o = SET(), w = d.getDay(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); return !!+o.shab_on && ((w === 5 && t >= o.shab_from) || (w === 6 && t < o.shab_to)); } // Settings, same rule as the server
+	// Shabbat and Yom Tov come from the server (jcal.php): stretches [start, end, name] in seconds. The server checks again when it matters.
+	function heldAt(kind, d) { var t = +new Date(d) / 1000, l = ((S.boot && S.boot.hold) || {})[kind] || []; for (var i = 0; i < l.length; i++) if (t >= l[i][0] && t < l[i][1]) return l[i]; return null; }
+	function isShabbat(d) { return !!heldAt('followup', d); } // reminders are never brought back then
+	function noSend(d) { return !!heldAt('send', d); }
+	function tzName(d, zone) { try { return new Intl.DateTimeFormat('en-US', { timeZone: zone || undefined, timeZoneName: 'long' }).formatToParts(new Date(d || Date.now())).filter(function (x) { return x.type === 'timeZoneName'; })[0].value; } catch (e) { return ''; } }
+	/** A send time in words with its time zone: "Mon, Jan 4, 8:00 AM Eastern Standard Time". */
+	function fmtZ(d) { d = d instanceof Date ? d : dt(d); return d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ' + tzName(d); }
+	function tzNote() { // which clock the times are on; and the app's own time zone when it is another one
+		var h = (S.boot && S.boot.hold) || {}, here = tzName(), there = h.tz ? tzName(0, h.tz) : '';
+		return 'Times are in ' + (here || 'your device’s time zone') + (there && there !== here ? '. Chabad Mail itself is set to ' + there : '') + '.';
+	}
 	function at(daysAhead, hour, min) { var d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(hour, min || 0, 0, 0); return d; }
 	function laterMenu(btn) {
 		var old = $('.cbm-later-pop', CW.el); if (old) { old.remove(); return; }
 		var opts = [], seen = {};
 		var add = function (label, d) { if (!d || d <= new Date(Date.now() + 120000) || noSend(d) || seen[+d]) return; seen[+d] = 1; opts.push([label, d]); };
 		var tm = function (v, dflt) { var p = String(v || dflt).split(':'); return [+p[0], +p[1] || 0]; }, AM = tm(SET().later_am, '08:00'), PM = tm(SET().later_pm, '13:00'); // Settings → Send later times
-		if (S.boot.best != null) { var bh = +S.boot.best, bd = at(0, bh), k = 0; while ((bd <= new Date(Date.now() + 120000) || noSend(bd)) && k < 4) bd = at(++k, bh); add('Best time (' + hourLabel(bh) + ')', bd); } // when people usually open (Reports)
+		if (S.boot.best != null) { var bh = +S.boot.best, bd = at(0, bh), k = 0; while ((bd <= new Date(Date.now() + 120000) || noSend(bd)) && k < 4) bd = at(++k, bh); add('Suggested send time (' + hourLabel(bh) + ')', bd); } // when people usually open (Reports)
 		add('This morning', at(0, AM[0], AM[1]));
 		add('This afternoon', at(0, PM[0], PM[1]));
 		var t = at(1, AM[0], AM[1]), sunday = false;
@@ -1032,7 +1188,7 @@
 		var pad = function (n) { return String(n).padStart(2, '0'); };
 		var mn = new Date(Date.now() + 5 * 60000); var minStr = mn.getFullYear() + '-' + pad(mn.getMonth() + 1) + '-' + pad(mn.getDate()) + 'T' + pad(mn.getHours()) + ':' + pad(mn.getMinutes());
 		pop.innerHTML = '<p class="t">Schedule send</p>' + opts.map(function (o, i) { return '<button type="button" data-i="' + i + '"><span>' + o[0] + '</span><small>' + esc(o[1].toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</small></button>'; }).join('') +
-			'<div class="pick"><label>Pick date &amp; time<input type="datetime-local" min="' + minStr + '" step="300"></label><button type="button" class="cbm-send sm" data-pick>Schedule</button></div>' + (+SET().shab_on ? '<p class="note">Nothing is scheduled on Shabbat. The hours are in Settings.</p>' : '');
+			'<div class="pick"><label>Pick date &amp; time<input type="datetime-local" min="' + minStr + '" step="300"></label><button type="button" class="cbm-send sm" data-pick>Schedule</button></div><p class="note" data-hold hidden></p><p class="note">' + esc(tzNote()) + (((S.boot.hold || {}).send || []).length ? ' Nothing is sent on Shabbat' + (+SET().jcal_send ? ' or Yom Tov' : '') + ' (see Settings).' : '') + '</p>';
 		CW.el.appendChild(pop);
 		pop.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-i]');
@@ -1041,10 +1197,20 @@
 				var v = pop.querySelector('input').value; if (!v) { pop.querySelector('input').focus(); return; }
 				var d = new Date(v);
 				if (isNaN(d) || d <= new Date(Date.now() + 120000)) { toast('Pick a time at least a few minutes from now.'); return; }
-				if (noSend(d)) { toast('That time is on Shabbat. Please pick another time.'); return; }
-				pop.remove(); send(d.toISOString());
+				var b2 = e.target.closest('[data-pick]'); b2.disabled = true;
+				api('holds/check?kind=send&at=' + Math.round(d / 1000)).then(function (r) { // the server decides
+					b2.disabled = false; if (!pop.isConnected) return;
+					if (r.until) { heldNote(r); return; }
+					pop.remove(); send(d.toISOString());
+				}).catch(function (er) { b2.disabled = false; toast(er.message); });
 			}
+			var u = e.target.closest('[data-until]'); if (u) { pop.remove(); send(u.dataset.until); }
 		});
+		var heldNote = function (r) {
+			var n = $('[data-hold]', pop), until = new Date(Math.ceil(+new Date(r.until) / 300000) * 300000 + 300000);
+			n.hidden = false; n.innerHTML = '<b>That time is on ' + esc(r.name) + '.</b> The first time after it: <button type="button" class="cbm-btn2 sm" data-until="' + until.toISOString() + '">' + esc(fmtZ(until)) + '</button>';
+		};
+		$('input', pop).addEventListener('change', function () { var h = this.value && heldAt('send', new Date(this.value)); if (h) heldNote({ name: h[2], until: h[1] * 1000 }); else $('[data-hold]', pop).hidden = true; });
 		setTimeout(function () { document.addEventListener('mousedown', function close(e) { if (!pop.contains(e.target) && !btn.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', close); } }); }, 0);
 	}
 	function loadSched(quiet) {
@@ -1055,13 +1221,13 @@
 			if (S.box !== 'scheduled' || S.view) return;
 			S.schedCount = d.count; renderBoxes();
 			var rows = d.items.map(function (m) {
-				var st = m.status === 'failed' ? '<span class="cbm-chip bad" title="' + esc(m.error || '') + '">' + ic('error') + 'Not sent</span>' : m.status === 'sending' ? '<span class="cbm-chip">Sending…</span>' : '<span class="cbm-chip clk">' + ic('clock') + esc(fmt(m.send_at, 1)) + '</span>';
+				var st = m.status === 'failed' ? '<span class="cbm-chip bad" title="' + esc(m.error || '') + '">' + ic('error') + 'Not sent</span>' : m.status === 'partly' ? '<span class="cbm-chip bad" title="' + esc(m.error || '') + '">' + ic('error') + 'Not sent to everybody</span>' : m.status === 'sending' ? '<span class="cbm-chip">Sending…</span>' : '<span class="cbm-chip clk">' + ic('clock') + esc(fmt(m.send_at, 1)) + '</span>';
 				return '<div class="cbm-row cbm-srow" data-sid="' + m.id + '" tabindex="0" title="Click to preview"><div class="cbm-who">To: ' + esc(m.people.join(', ')) + '</div>' +
 					'<div class="cbm-line"><span class="s">' + esc(m.subject || '(no subject)') + '</span><span class="p"> – ' + esc(m.snippet) + '</span></div>' +
 					'<div class="cbm-chips">' + st + (m.separate ? '<span class="cbm-chip" title="Each person gets their own email">separately</span>' : '') + (m.attach ? '<span class="cbm-chip" title="Has attachments">' + ic('attach') + '</span>' : '') + '</div>' +
-					'<div class="cbm-sacts">' + (m.status !== 'sending' ? '<button type="button" class="cbm-btn2 sm" data-sact="edit" title="Take it off the schedule and open it to make changes">Edit</button><button type="button" class="cbm-btn2 sm" data-sact="now">Send now</button><button type="button" class="cbm-btn2 sm" data-sact="cancel">Cancel</button>' : '') + '</div></div>';
+					'<div class="cbm-sacts">' + (m.status === 'partly' ? '<button type="button" class="cbm-btn2 sm" data-sact="now" title="Only the people who did not get it">Try the rest again</button><button type="button" class="cbm-btn2 sm" data-sact="cancel">Remove</button>' : m.status !== 'sending' ? '<button type="button" class="cbm-btn2 sm" data-sact="edit" title="Take it off the schedule and open it to make changes">Edit</button><button type="button" class="cbm-btn2 sm" data-sact="now">' + (m.status === 'failed' ? 'Try again' : 'Send now') + '</button><button type="button" class="cbm-btn2 sm" data-sact="cancel">Cancel</button>' : '') + '</div></div>';
 			}).join('');
-			main.innerHTML = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button><span>Scheduled emails go out within a few minutes of their time.</span><span class="sp"></span></div>' +
+			main.innerHTML = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button><span>Scheduled emails go out within a few minutes of their time. ' + esc(tzNote()) + '</span><span class="sp"></span></div>' +
 				'<div class="cbm-scroll">' + (rows || '<div class="cbm-empty">' + ic('clock') + 'Nothing scheduled. In a new message, use the clock next to Send.</div>') + '</div>';
 		}).catch(function (e) { if (!quiet) main.querySelector('.cbm-scroll').innerHTML = '<div class="cbm-empty">' + esc(e.message) + '</div>'; });
 	}
@@ -1084,13 +1250,13 @@
 	}
 	function openDraft(id) {
 		api('drafts/' + id).then(function (d) {
-			compose({ draftId: d.id, ver: d.ver, from: d.from, to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, html: d.html, reply: d.reply, separate: d.separate, save: d.save, tag: d.tag, files: d.atts });
-			setSaved(CW, 'Draft');
+			compose({ draftId: d.id, ver: d.ver, from: d.from, to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, html: d.html, reply: d.reply, separate: d.separate, save: d.save, tag: d.tag, opts: d.opts, files: d.atts });
+			if (CW && CW.draftId === d.id && !CW.dirty) setSaved(CW, 'Draft');
 		}).catch(function (e) { toast(e.message); loadList(true); });
 	}
 	/* ---------- snooze ---------- */
 	function nextAt(days, hour) { var d = new Date(); d.setDate(d.getDate() + days); d.setHours(hour, 0, 0, 0); return d; }
-	function snoozeMenu(acct, id, meta, done) {
+	function snoozeMenu(acct, id, meta, done, pick) { // pick = only choose a time (many conversations at once)
 		var now = new Date(), opts = [], add = function (l, d) { if (d > new Date(Date.now() + 5 * 60000)) opts.push([l, d]); };
 		add('Later today', new Date(Math.min(Date.now() + 3 * 3600000, nextAt(0, 21).getTime())));
 		if (now.getHours() < 17) add('This evening', nextAt(0, 18));
@@ -1104,8 +1270,10 @@
 			'</div><label class="cbm-spick">Pick date &amp; time<input type="datetime-local" min="' + mn.getFullYear() + '-' + pad(mn.getMonth() + 1) + '-' + pad(mn.getDate()) + 'T' + pad(mn.getHours()) + ':' + pad(mn.getMinutes()) + '" step="300"></label>' +
 			'<div class="row"><button type="button" class="cbm-btn2" data-x>Cancel</button><button type="button" class="cbm-send" data-pick>Snooze</button></div><p class="small">It leaves your inbox and comes back as unread at that time' + (S.push ? ', with a notification' : '') + '.</p></div>';
 		app.appendChild(d);
+		d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); d.remove(); } }); $('button', d).focus({ preventScroll: true });
 		var go = function (when) {
-			d.remove(); toast('Snoozing…');
+			d.remove(); if (pick) { pick(when); return; }
+			toast('Snoozing…');
 			api('g/snooze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acct: acct, id: id, until: when.toISOString(), subject: meta.subject || '', from: meta.from || '', snippet: meta.snippet || '' }) }).then(function (r) {
 				S.gcache = {}; S.snoozeCount = r.count;
 				toast('Snoozed until ' + when.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + '.', 'Undo', function () { api('g/unsnooze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: r.sid }) }).then(function () { S.gcache = {}; loadList(true); toast('Back in your inbox.'); }); });
@@ -1150,11 +1318,13 @@
 		}).catch(function (e) { if (!quiet) main.querySelector('.cbm-scroll').innerHTML = '<div class="cbm-empty">' + esc(e.message) + '</div>'; });
 	}
 	function gItem(key) { var it = null; Object.keys(S.gcache).forEach(function (k) { (S.gcache[k].items || []).forEach(function (t) { if (t.acct + '/' + t.id === key) it = t; }); }); return it; }
-	/* swipe on an inbox row (phones): right = read/unread, left = snooze */
+	/* swipe on an inbox row (phones); Settings says what right and left do. Default: right = read/unread, left = snooze */
+	var SWIPES = { read: ['unread', 'Unread'], snooze: ['snooze', 'Snooze'], archive: ['archive', 'Archive'], trash: ['trash', 'Delete'], star: ['star', 'Star'] };
+	function swipeAct(d) { return (d > 0 ? SET().swipe_r || 'read' : SET().swipe_l || 'snooze'); }
 	function rowSwipe() {
 		var main = $('#cbm-main'), row = null, bg = null, x0 = 0, y0 = 0, dx = 0, on = false, dead = false;
 		main.addEventListener('touchstart', function (e) {
-			row = e.target.closest('.cbm-row.g'); dead = !row || !!e.target.closest('button, a, select') || S.box === 'snoozed';
+			row = e.target.closest('.cbm-row.g'); dead = !row || !!e.target.closest('button, a, select') || S.box === 'snoozed' || main.classList.contains('seling');
 			if (dead || e.touches.length !== 1) { row = null; return; }
 			x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false;
 		}, { passive: true });
@@ -1164,9 +1334,11 @@
 			if (!on) { if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { row = null; return; } if (Math.abs(mx) < 12) return; on = true;
 				bg = document.createElement('div'); bg.className = 'cbm-swbg'; var sc = row.parentNode; bg.style.top = row.offsetTop + 'px'; bg.style.height = row.offsetHeight + 'px'; sc.insertBefore(bg, row); row.classList.add('sw'); }
 			e.preventDefault(); dx = mx;
-			var un = row.classList.contains('unread');
-			bg.className = 'cbm-swbg ' + (dx > 0 ? 'r' : 'l') + (Math.abs(dx) > 90 ? ' go' : '');
-			bg.innerHTML = dx > 0 ? ic(un ? 'drafts' : 'unread') + '<span>' + (un ? 'Read' : 'Unread') + '</span>' : '<span>Snooze</span>' + ic('snooze');
+			var un = row.classList.contains('unread'), ac = swipeAct(dx), sw = SWIPES[ac], word;
+			if (!sw) { dx = 0; bg.innerHTML = ''; bg.className = 'cbm-swbg none'; row.style.transform = ''; return; }
+			word = '<span>' + (ac === 'read' && un ? 'Read' : ac === 'star' && $('.cbm-star.on', row) ? 'Remove star' : sw[1]) + '</span>'; sw = ic(ac === 'read' && un ? 'drafts' : sw[0]);
+			bg.className = 'cbm-swbg ' + (dx > 0 ? 'r' : 'l') + ' a-' + ac + (Math.abs(dx) > 90 ? ' go' : '');
+			bg.innerHTML = dx > 0 ? sw + word : word + sw;
 			row.style.transform = 'translateX(' + dx + 'px)';
 		}, { passive: false });
 		var end = function () {
@@ -1176,13 +1348,14 @@
 			r.style.transition = 'transform .18s ease'; r.style.transform = '';
 			setTimeout(function () { r.style.transition = ''; r.classList.remove('sw'); if (b) b.remove(); }, 200);
 			if (Math.abs(d) < 90) return;
-			var key = r.dataset.t, p = key.split('/'), acct = p[0], id = p.slice(1).join('/'), it = gItem(key) || {};
-			if (d > 0) {
+			var key = r.dataset.t, p = key.split('/'), acct = p[0], id = p.slice(1).join('/'), it = gItem(key) || {}, ac = swipeAct(d);
+			if (ac === 'read') {
 				var un = r.classList.contains('unread');
 				r.classList.toggle('unread', !un); if (it) it.unread = !un;
 				if (S.box === 'inbox') { S.gunread = Math.max(0, (S.gunread || 0) + (un ? -1 : 1)); renderBoxes(); setDocTitle(); }
 				gModify(acct, id, un ? 'read' : 'unread').catch(function (er) { r.classList.toggle('unread', un); toast(er.message); });
-			} else snoozeMenu(acct, id, { subject: it.subject, from: it.from || it.who, snippet: it.snippet }, null);
+			} else if (ac === 'snooze') snoozeMenu(acct, id, { subject: it.subject, from: it.from || it.who, snippet: it.snippet }, null);
+			else if (ac !== 'none') fire('gact', ac === 'star' && it.starred ? 'unstar' : ac, [key]);
 		};
 		main.addEventListener('touchend', end); main.addEventListener('touchcancel', end);
 	}
@@ -1211,26 +1384,31 @@
 			row('Save new people', 'Where to save people who aren’t in ' + CRMN() + ' yet', '<select data-s="save">' + (OWN() ? opt('civi', 'Add to Contacts', st.save === 'mail' ? 'civi' : st.save) : opt('civi', 'Add to CiviCRM', st.save) + opt('mail', 'Chabad Mail only', st.save)) + opt('none', 'Don’t save', st.save) + '</select>') +
 			row('Undo send', 'How many seconds you have to take back an email after Send', '<select data-s="undo">' + [[0, 'Off'], [5, '5 seconds'], [6, '6 seconds'], [10, '10 seconds'], [20, '20 seconds'], [30, '30 seconds']].map(function (o) { return opt(o[0], o[1], st.undo); }).join('') + '</select>') +
 			row('Send later times', 'The morning and afternoon times offered when you schedule an email', '<span class="cbm-times"><input type="time" data-s="later_am" step="300" value="' + esc(st.later_am || '08:00') + '" aria-label="Morning time"><input type="time" data-s="later_pm" step="300" value="' + esc(st.later_pm || '13:00') + '" aria-label="Afternoon time"></span>') +
-			row('Check big sends', 'Ask before sending to more people than this', '<select data-s="confirm">' + [[0, 'Never ask'], [10, 'More than 10'], [20, 'More than 20'], [50, 'More than 50'], [100, 'More than 100']].map(function (o) { return opt(o[0], o[1], st.confirm); }).join('') + '</select>') +
-			row('Unknown names', 'Used for {first_name} when there’s no name, as in “Hi friend,”', '<input type="text" data-s="fallback" maxlength="30" value="' + esc(st.fallback || 'friend') + '">') +
+			row('Confirm large sends', 'Ask before sending to more people than this', '<select data-s="confirm">' + [[0, 'Never ask'], [10, 'More than 10'], [20, 'More than 20'], [50, 'More than 50'], [100, 'More than 100']].map(function (o) { return opt(o[0], o[1], st.confirm); }).join('') + '</select>') +
+			row('Default greeting', 'Used for {first_name} when there’s no name, as in “Hi friend,”', '<input type="text" data-s="fallback" maxlength="30" value="' + esc(st.fallback || 'friend') + '">') +
 			row('Signature on replies', 'Add your signature to replies and forwards too', chk('sig_reply', +st.sig_reply)) +
 			row('Main reply button', 'The button shown first in a conversation. The R key does the same.', '<select data-s="reply">' + opt('reply', 'Reply', st.reply) + opt('all', 'Reply all', st.reply) + '</select>') +
-			row('No scheduled emails on Shabbat', 'When this is on, Send later can’t be set for these hours. Friday should start before your earliest candle lighting.', chk('shab_on', +st.shab_on)) +
+			row('No scheduled emails on Shabbat', 'When this is on, Send later can’t be set for these hours. Friday should start before your earliest candle lighting. ' + esc(S.boot.hold && S.boot.hold.tz ? 'The hours are in ' + tzName(0, S.boot.hold.tz) + '.' : ''), chk('shab_on', +st.shab_on)) +
 			row('Friday from … Saturday until', '', '<span class="cbm-times"><input type="time" data-s="shab_from" step="900" value="' + esc(st.shab_from || '16:00') + '" aria-label="Friday from"><input type="time" data-s="shab_to" step="900" value="' + esc(st.shab_to || '21:00') + '" aria-label="Saturday until"></span>') +
+			row('Automatic Shabbat and Yom Tov times', '<span data-jcalsum>' + esc(st.jcal_place || (st.jcal_lat !== '' && st.jcal_lat != null) ? 'On for ' + (st.jcal_place || 'your place') : 'Off. Works out the times from the Jewish calendar and the sunset where you are.') + '</span>', '<button type="button" class="cbm-btn2 sm" data-jcal>Set up…</button>') +
+			fireHtml('settings', 'sending', { row: row, chk: chk, opt: opt, st: st }) +
 			'<div class="cbm-setsec">Reading</div>' +
 			row('Open Chabad Mail on', 'The folder you see when you open the app. Refreshing keeps you where you were.', '<select data-s="start">' + opt('smart', 'Inbox, or Tracked when nothing is new', st.start) + (hasG() ? opt('inbox', 'Inbox', st.start) : '') + opt('sent', 'Tracked', st.start) + opt('opened', 'Opened emails', st.start) + opt('reports', 'Reports', st.start) + opt('activity', 'Activity', st.start) + '</select>') +
 			(hasG() ? row('Inbox shows', 'The Unread / All switch at the top of the Inbox', '<select data-s="unread">' + opt(1, 'Unread first', +st.unread) + opt(0, 'All mail', +st.unread) + '</select>') : '') +
-			row('Look', 'Light, dark, or the same as your phone or computer', '<select data-s="theme">' + opt('auto', 'Match my device', st.theme) + opt('light', 'Light', st.theme) + opt('dark', 'Dark', st.theme) + '</select>') +
+			row('Appearance', 'Light, dark, or the same as your phone or computer', '<select data-s="theme">' + opt('auto', 'Match my device', st.theme) + opt('light', 'Light', st.theme) + opt('dark', 'Dark', st.theme) + '</select>') +
 			row('Text size', '', '<select data-s="size">' + opt(90, 'Smaller', +st.size) + opt(100, 'Normal', +st.size) + opt(112, 'Larger', +st.size) + opt(125, 'Largest', +st.size) + '</select>') +
+			fireHtml('settings', 'reading', { row: row, chk: chk, opt: opt, st: st }) +
 			'<div class="cbm-setsec">Notifications</div>' +
 			// this device's kinds, right here
 			'<div class="cbm-pnrows"><p class="small">Checking this device…</p></div>' +
-			row('Quiet on Shabbat', 'No buzzing from Friday 3 PM to Saturday night. What came in arrives together afterwards.', chk('quiet_shabbat', +st.quiet_shabbat)) +
+			row('Quiet on Shabbat', 'No buzzing from Friday 3 PM to Saturday night. What came in arrives together afterwards. For Yom Tov, see “Automatic Shabbat and Yom Tov times” above.', chk('quiet_shabbat', +st.quiet_shabbat)) +
 			row('Quiet hours', 'Every day between these times, for example overnight', chk('quiet_on', +st.quiet_on)) +
 			row('Quiet from … to', '', '<span class="cbm-times"><input type="time" data-s="quiet_from" step="900" value="' + esc(st.quiet_from || '22:00') + '" aria-label="Quiet from"><input type="time" data-s="quiet_to" step="900" value="' + esc(st.quiet_to || '07:00') + '" aria-label="Quiet until"></span>') +
+			fireHtml('settings', 'notifications', { row: row, chk: chk, opt: opt, st: st }) +
 			'<div class="cbm-setsec">More</div><div class="cbm-setlinks"><button type="button" class="cbm-btn2 sm" data-go="sig">' + ic('sig') + 'Signature</button><button type="button" class="cbm-btn2 sm" data-go="notif">' + ic('bell') + 'Notifications</button><button type="button" class="cbm-btn2 sm" data-go="accts">' + ic('acct') + 'Accounts</button></div>' +
-			'<p class="small cbm-setmsg">Changes save by themselves.</p><div class="row"><button type="button" class="cbm-send" data-x>Done</button></div></div>';
+			'<p class="small cbm-setmsg">Changes save by themselves.</p><div class="row"><button type="button" class="cbm-send" data-x>Done</button></div>' + (S.boot.ver ? '<p class="small cbm-ver">Chabad Mail<br>Version ' + esc(S.boot.ver) + '</p>' : '') + '</div>';
 		app.appendChild(d);
+		fire('settingsOpen', d);
 		var msg = $('.cbm-setmsg', d), tmr;
 		var save = function (k, v) {
 			var b = {}; b[k] = v; msg.textContent = 'Saving…';
@@ -1248,7 +1426,8 @@
 				var p = info.prefs || {};
 				box.innerHTML = row('Opens', 'The first time each person opens an email you sent', tg('opens', p.opens !== false)) +
 					row('Clicks', 'When someone clicks a link in your email', tg('clicks', p.clicks !== false)) +
-					row('New mail', 'New email in your inboxes, snoozed emails coming back and “no reply yet” reminders', tg('mail', p.mail === true));
+					row('New mail', 'New email in your inboxes, snoozed emails coming back and “no reply yet” reminders', tg('mail', p.mail === true)) +
+					row('Hide names and details', 'For the lock screen: notifications only say “New activity on an email you sent”', tg('hide', !!p.hide));
 			}).catch(function () { box.innerHTML = ''; });
 			box.addEventListener('change', function (e) {
 				if (!e.target.dataset.pk || !pid) return;
@@ -1298,40 +1477,17 @@
 		if (t.subject && (!CW.subj.value.trim() || CW.subj.value.trim() === t.subject || confirm('Replace the subject with “' + t.subject + '”?'))) { CW.subj.value = t.subject; setTitle(); }
 		if (CW.ed.innerHTML === CW.start || !CW.ed.textContent.trim()) { var q = $('.cbm-quote', CW.ed); CW.ed.innerHTML = t.html + sigHtml() + (q ? '<div><br></div>' + q.outerHTML : ''); }
 		else { CW.ed.focus(); document.execCommand('insertHTML', false, t.html); }
+		// the first [blank] to fill in is selected, ready to type over
+		var w = document.createTreeWalker(CW.ed, NodeFilter.SHOW_TEXT), n, m;
+		while ((n = w.nextNode())) if ((m = n.nodeValue.match(/\[[a-z][a-z ’'-]{1,40}\]/))) { CW.ed.focus(); try { var rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (e) {} break; }
 		saveDraft(); toast('Template “' + t.name + '” added.');
 	}
-	function tplMenu(b) {
-		var old = $('.cbm-fill-pop', CW.el); if (old) { old.remove(); return; }
-		var pop = document.createElement('div'); pop.className = 'cbm-fill-pop cbm-tpl-pop';
-		var draw = function (items) {
-			S.tpls = items;
-			pop.innerHTML = '<p class="t">Templates</p>' + (items.length ? items.map(function (t) { return '<div class="cbm-tplrow"><button type="button" data-tpl="' + esc(t.id) + '"><b>' + esc(t.name) + '</b><small>' + esc(t.subject || '(no subject)') + '</small></button><button type="button" class="x" data-tdel="' + esc(t.id) + '" title="Delete this template" aria-label="Delete template ' + esc(t.name) + '">×</button></div>'; }).join('') : '<p>No templates yet. Write an email you send often, then save it here.</p>') +
-				'<button type="button" class="cbm-tplsave" data-tsave><b>+ Save this email as a template</b><small>The subject and text (not the people or attachments)</small></button>';
-		};
-		if (S.tpls) draw(S.tpls); else pop.innerHTML = '<p>Loading…</p>';
-		api('templates').then(function (d) { if (pop.isConnected) draw(d.items); else S.tpls = d.items; }).catch(function (e) { pop.innerHTML = '<p>' + esc(e.message) + '</p>'; });
-		b.parentNode.appendChild(pop);
-		pop.addEventListener('mousedown', function (e) { e.preventDefault(); });
-		pop.addEventListener('click', function (e) {
-			var x;
-			if ((x = e.target.closest('[data-tdel]'))) {
-				var t0 = tplById(x.dataset.tdel);
-				if (t0 && confirm('Delete the template “' + t0.name + '”?')) api('templates/' + t0.id + '/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (d) { draw(d.items); }).catch(function (er) { toast(er.message); });
-				return;
-			}
-			if ((x = e.target.closest('[data-tpl]'))) { var t = tplById(x.dataset.tpl); pop.remove(); if (t) useTpl(t); return; }
-			if (e.target.closest('[data-tsave]')) {
-				var name = prompt('Name for this template', CW.subj.value.trim()); if (!name || !name.trim()) return;
-				api('templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), subject: CW.subj.value, html: CW.ed.innerHTML }) })
-					.then(function (d) { S.tpls = d.items; pop.remove(); toast('Saved as the template “' + name.trim() + '”.'); }).catch(function (er) { toast(er.message); });
-			}
-		});
-		setTimeout(function () { document.addEventListener('mousedown', function close(e) { if (!pop.contains(e.target) && !b.contains(e.target)) { pop.remove(); document.removeEventListener('mousedown', close); } }); }, 0);
-	}
+	function tplMenu() { fire('templates'); } // mod-templates.js
 
 	/* person panel: what CiviCRM and Chabad Mail know about the person you are reading */
 	function fmtDay(s) { return s ? new Date(s + 'T12:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : ''; }
 	function money(n) { return '$' + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+	var SCORE = 'Email activity score: opens, clicks and how recently. It only counts email activity. It is not a measure of someone’s connection with Chabad.';
 	function ppFacts(p) {
 		var c = p.civi, L = [];
 		if (c) {
@@ -1350,29 +1506,30 @@
 		} else if (OWN()) L.push(['Contacts', 'Not in Contacts yet <button type="button" class="cbm-btn2 sm" data-bedit="' + esc(p.email) + '" data-bname="' + esc(p.name || '') + '">Add</button>']);
 		else L.push(['CiviCRM', p.list ? 'On the Chabad Mail list “' + esc(p.list.label || '') + '” (kept out of CiviCRM)' : 'Not in CiviCRM yet']);
 		var m = p.mail;
-		L.push(['Chabad Mail', m && m.n ? m.n + ' tracked email' + (m.n > 1 ? 's' : '') + ' · opened ' + m.opened + (m.clicked ? ' · clicked ' + m.clicked : '') + (m.last_open ? '<small>Last opened ' + esc(fmt(m.last_open, 1)) + '</small>' : '') +
-			m.recent.map(function (r) { return '<button type="button" class="cbm-pplink" data-open="' + r.id + '">' + esc(r.subject || '(no subject)') + ' <small>' + esc(fmt(r.date)) + (r.clicked ? ' · clicked' : r.opened ? ' · opened' : ' · not opened') + '</small></button>'; }).join('') : 'No tracked emails yet']);
+		L.push(['Chabad Mail', m && m.n ? m.n + ' tracked email' + (m.n > 1 ? 's' : '') + ' · ' + m.opened + ' with a detected open' + (m.clicked ? ' · clicked ' + m.clicked : '') + (m.last_open ? '<small>Last detected open ' + esc(fmt(m.last_open, 1)) + '</small>' : '') +
+			m.recent.map(function (r) { return '<button type="button" class="cbm-pplink" data-open="' + r.id + '">' + esc(r.subject || '(no subject)') + ' <small>' + esc(fmt(r.date)) + ' · ' + (r.st ? { failed: 'not sent', unsure: 'not confirmed', bounced: 'bounced', rejected: 'rejected', spam: 'marked as spam', sending: 'sending…', replied: 'replied', clicked: 'clicked', opened: 'likely open', proxy: 'likely open', prefetch: 'possible open', maybe: 'possible open', off: 'tracking off', shared: 'one shared email' }[r.st] || 'no detected open' : r.clicked ? 'clicked' : r.opened ? 'opened' : 'no detected open') + '</small></button>'; }).join('') : 'No tracked emails yet']);
 		if (p.unsub && p.unsub.length) L.push(['Unsubscribed', 'from ' + esc(p.unsub.join(', ')) + ' emails']);
 		return L;
 	}
 	function ppHtml(p) {
 		var c = p.civi, L = ppFacts(p), nm = (c && c.name) || p.name || p.email;
-		var h = '<summary><span class="cbm-av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span class="w"><b>' + esc(nm) + '</b><small>' + esc(c && c.title ? c.title : p.list ? (p.list.org || p.list.label || 'Chabad Mail list') : p.email) + '</small></span>' + ic('right') + '</summary><div class="cbm-ppb">';
+		var h = '<summary><span class="cbm-av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span class="w"><b>' + esc(nm) + '</b><small>' + esc(c && c.title ? c.title : p.list ? (p.list.org || p.list.label || 'Chabad Mail list') : p.email) + '</small></span>' + ic('right') + '</summary><div class="cbm-ppb"><div class="cbm-side" data-side="' + esc(p.email) + '"></div>'; // filled by mod-sidebar.js
 		h += '<dl>' + L.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>';
 		h += '<button type="button" class="cbm-btn2 sm" data-pe="' + esc(p.email) + '">' + ic('person') + 'See everything</button> '; // full popup
 		if (c) h += c.own ? '<button type="button" class="cbm-btn2 sm" data-bedit="' + esc(p.email) + '">' + ic('edit') + 'Edit contact</button>' : '<a class="cbm-btn2 sm" href="' + esc(c.url) + '" target="_blank" rel="noopener">Open in CiviCRM</a>';
 		return h + '</div>';
 	}
+	function personInfo(email) { // kept 5 minutes
+		S.pcache = S.pcache || {}; var c = S.pcache[email];
+		return c && Date.now() - c.at < 300000 ? Promise.resolve(c.d) : api('person-info?email=' + encodeURIComponent(email)).then(function (d) { S.pcache[email] = { at: Date.now(), d: d }; return d; });
+	}
 	function personPanel(email) {
-		var view = $('#cbm-main .cbm-view'); if (!view || !email) return;
-		var el = document.createElement('details'); el.className = 'cbm-pp'; el.open = window.innerWidth >= 1180;
+		var view = $('.cbm-view'); if (!view || !email) return;
+		var el = document.createElement('details'); el.className = 'cbm-pp'; el.open = window.innerWidth >= 1180 && !$('#cbm-read');
 		el.innerHTML = '<summary><span class="w"><b>' + esc(email) + '</b><small>Loading…</small></span></summary>';
 		var h1 = $('h1', view); view.insertBefore(el, h1 ? h1.nextSibling : view.firstChild);
 		view.classList.add('has-pp');
-		S.pcache = S.pcache || {};
-		var c = S.pcache[email];
-		var p = c && Date.now() - c.at < 300000 ? Promise.resolve(c.d) : api('person-info?email=' + encodeURIComponent(email)).then(function (d) { S.pcache[email] = { at: Date.now(), d: d }; return d; });
-		p.then(function (d) { var o = el.open; el.innerHTML = ppHtml(d); el.open = o; }).catch(function () { el.remove(); view.classList.remove('has-pp'); });
+		personInfo(email).then(function (d) { var o = el.open; el.innerHTML = ppHtml(d); el.open = o; fire('panel', email, el, d); }).catch(function () { el.remove(); view.classList.remove('has-pp'); });
 	}
 
 	function loadPeople(quiet) {
@@ -1385,18 +1542,19 @@
 			S.pitems = items;
 			var rows = items.map(function (x, i) {
 				var line = top ? 'Opened ' + x.opened + ' of ' + x.got + ' emails' + (x.clicked ? ' · clicked links in ' + x.clicked : '') + (x.last ? ' · last opened ' + agoTxt(x.last) : '')
-					: 'Used to open ' + x.b_op + ' of ' + x.b_got + ' · missed the last ' + x.r_got + (x.last ? ' · last opened ' + agoTxt(x.last) : '');
+					: 'Used to open ' + x.b_op + ' of ' + x.b_got + ' · no detected open in the last ' + x.r_got + (x.last ? ' · last opened ' + agoTxt(x.last) : '');
 				return '<div class="cbm-row cbm-prow" data-pe="' + esc(x.email) + '" tabindex="0" title="See everything about ' + esc(x.name || x.email) + '"><div class="cbm-who">' + (top ? '<span class="pr-n">' + (i + 1) + '</span>' : '') + '<span class="pr-w">' + esc(x.name || x.email) + (x.name ? '<small>' + esc(x.email) + '</small>' : '') + '</span></div>' +
-					'<div class="cbm-line"><span class="p">' + esc(line) + '</span></div><div class="cbm-chips">' + (x.unsub ? '<span class="cbm-chip warn">Unsubscribed</span>' : '') + '<span class="cbm-chip pp-sc lv-' + esc(x.level) + '" title="Email score: opens, clicks and how recently">' + x.score + '</span></div>' +
-					'<div class="cbm-date"><button type="button" class="cbm-btn2 sm" data-pwrite="' + i + '">Write</button><button type="button" class="cbm-icon pr-hide" data-phide="' + i + '" title="Hide from People (for example yourself or family)" aria-label="Hide">' + ic('close') + '</button></div></div>';
+					'<div class="cbm-line"><span class="p">' + esc(line) + '</span></div><div class="cbm-chips">' + (x.unsub ? '<span class="cbm-chip warn">Unsubscribed</span>' : '') + '<span class="cbm-chip pp-sc lv-' + esc(x.level) + '" title="' + esc(SCORE) + '">' + x.score + '</span></div>' +
+					'<div class="cbm-date"><button type="button" class="cbm-btn2 sm" data-pwrite="' + i + '">Email</button><button type="button" class="cbm-icon pr-hide" data-phide="' + i + '" title="Hide from Engagement (for example yourself or family)" aria-label="Hide">' + ic('close') + '</button></div></div>';
 			}).join('');
 			var n = items.filter(function (x) { return !x.unsub; }).length;
 			main.innerHTML = '<div class="cbm-bar cbm-pbar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button>' +
-				'<div class="cbm-seg" role="group" aria-label="Show"><button type="button" data-pview="top"' + (top ? ' class="on" aria-pressed="true"' : '') + '>Most engaged</button><button type="button" data-pview="cooling"' + (top ? '' : ' class="on" aria-pressed="true"') + '>Cooling off</button></div><span class="sp"></span>' +
+				'<div class="cbm-seg" role="group" aria-label="Show"><button type="button" data-pview="top"' + (top ? ' class="on" aria-pressed="true"' : '') + '>Most active</button><button type="button" data-pview="cooling"' + (top ? '' : ' class="on" aria-pressed="true"') + '>Less active</button></div><span class="sp"></span>' +
+				'<button type="button" class="cbm-btn2 sm" data-choose title="Find people by group, email, reply or date">' + ic('people') + 'Choose people</button>' +
 				(n ? '<button type="button" class="cbm-btn2 sm" data-pwall title="One new email to all of them (Send separately keeps it personal)">' + ic('edit') + 'Email all ' + n + '</button>' : '') + '</div>' +
-				'<p class="cbm-pintro">' + (top ? 'Your ' + (d.total > 50 ? 'top 50 of ' + d.total : d.total) + ' most engaged readers, from Chabad Mail' + (OWN() ? '' : ' and CiviCRM mass emails') + '. The score counts opens, clicks and how recently they read (everyone’s average open rate is ' + ppPct(d.avg) + '). Good people to ask to volunteer, host or help.'
-					: 'People who used to open at least half of your emails but missed the last few. A short personal note often brings them back.') + '</p>' +
-				'<div class="cbm-scroll">' + (rows || '<div class="cbm-empty">' + ic('person') + (q ? 'Nobody matched your search.' : top ? 'Nobody has opened two or more of your emails yet.' : 'Nobody is cooling off right now.') + '</div>') + '</div>';
+				'<p class="cbm-pintro">' + (top ? (d.total ? 'The ' + (d.total > 50 ? '50 most active of ' + d.total : d.total) + ' people' : 'The people') + ' most active by email, from Chabad Mail' + (OWN() ? '' : ' and CiviCRM mass emails') + '. The score counts opens, clicks and how recently they read (everyone’s average open rate is ' + ppPct(d.avg) + '). The score is only about emails, not about anyone’s connection with Chabad.'
+					: 'People who used to open at least half of your emails but have no detected open in the last few. Emails can also be read without a detected open. A short personal note is a good way to find out.') + '</p>' +
+				'<div class="cbm-scroll">' + (rows || '<div class="cbm-empty">' + ic('person') + (q ? 'Nobody matched your search.' : top ? 'Nobody has opened two or more of your emails yet.' : 'Nobody here right now.') + '</div>') + '</div>';
 		};
 		if (S.lcache[key]) { draw(S.lcache[key]); quiet = true; }
 		else if (!quiet) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
@@ -1423,8 +1581,8 @@
 				return '<div class="cbm-row cbm-prow cbm-krow" data-bi="' + i + '" tabindex="0" title="Open ' + esc(x.name || x.email) + '"><div class="cbm-who"><span class="cbm-av">' + esc((x.name || x.email).charAt(0).toUpperCase()) + '</span><span class="pr-w">' + esc((hon ? hon + ' ' : '') + (x.name || x.email)) + (x.name ? '<small>' + esc(x.email) + '</small>' : '') + '</span></div>' +
 					'<div class="cbm-line"><span class="p">' + esc(sub || x.phone || '') + '</span></div><div class="cbm-chips">' +
 					(x.status === 'hold' ? '<span class="cbm-chip bad" title="Email to this address bounced">Bounced</span>' : x.status === 'optout' ? '<span class="cbm-chip warn" title="Asked not to get email">No email</span>' : '') +
-					(x.eng ? '<span class="cbm-chip pp-sc lv-' + esc(x.eng.level) + '" title="Email score: opened ' + x.eng.opened + ' of ' + x.eng.got + '">' + x.eng.score + '</span>' : '') + '</div>' +
-					'<div class="cbm-date">' + (x.status === 'optout' ? '' : '<button type="button" class="cbm-btn2 sm" data-bwrite="' + i + '">Write</button>') + '</div></div>';
+					(x.eng ? '<span class="cbm-chip pp-sc lv-' + esc(x.eng.level) + '" title="Email activity score: opens in ' + x.eng.opened + ' of ' + x.eng.got + '">' + x.eng.score + '</span>' : '') + '</div>' +
+					'<div class="cbm-date">' + (x.status === 'optout' ? '' : '<button type="button" class="cbm-btn2 sm" data-bwrite="' + i + '">Email</button>') + '</div></div>';
 			}).join('');
 			var gsel = '<select class="cbm-bgroup" aria-label="Group" title="Show one group"><option value="">Everyone' + (d.all ? ' (' + d.all + ')' : '') + '</option>' + S.bgroups.map(function (g) { return '<option value="' + esc(g.label) + '"' + (g.label === S.bgroup ? ' selected' : '') + '>' + esc(g.label) + ' (' + g.n + ')</option>'; }).join('') + '</select>';
 			main.innerHTML = '<div class="cbm-bar cbm-bbar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button>' + gsel +
@@ -1461,6 +1619,8 @@
 				'<div class="cbm-pform cbm-bform">' + f('first', 'First name') + f('last', 'Last name') + f('title', 'Title', '', '', 'Rabbi, Dr., Mayor…') + f('email', 'Email', '', 'email') +
 				f('org', 'Organization') + f('phone', 'Phone', '', 'tel') + f('street', 'Street', 'w') + f('city', 'City') + '<div class="cbm-b2">' + f('state', 'State') + f('zip', 'Zip') + '</div>' +
 				f('birth', 'Birthday', '', 'date') + f('hebrew', 'Hebrew name') +
+				f('preferred', 'Preferred name', '', '', 'What people call them') + f('spouse', 'Spouse’s name') + f('family', 'Household name', '', '', 'For example Cohen family') + f('greeting', 'Their own greeting', '', '', 'For example Dear Professor Cohen') +
+				f('gift_date', 'Last donation', '', 'date') + f('gift_amount', 'Last donation amount', '', '', '$') +
 				'<label class="w">Groups <small>(comma between groups; type the group’s name in To to email them all)</small><input name="groups" list="cbm-bgl" value="' + esc((c.groups || []).join(', ')) + '"><datalist id="cbm-bgl">' + (S.bgroups || []).map(function (g) { return '<option value="' + esc(g.label) + '">'; }).join('') + '</datalist></label>' +
 				'<label class="w">Notes<textarea name="note" rows="3">' + esc(c.note || '') + '</textarea></label>' +
 				'<label class="w">Email<select name="status"><option value="">Can get email</option><option value="hold"' + (c.status === 'hold' ? ' selected' : '') + '>On hold: email to this address bounced</option><option value="optout"' + (c.status === 'optout' ? ' selected' : '') + '>Asked not to get email</option></select></label></div>' +
@@ -1498,7 +1658,7 @@
 	function importDlg() {
 		var d = document.createElement('div'); d.className = 'cbm-dlg cbm-idlg';
 		d.innerHTML = '<div role="dialog" aria-label="Import contacts"><h2>' + ic('down') + 'Import contacts</h2><p>People already in Contacts are kept as they are; only their empty fields are filled in. Nobody gets an email.</p><div class="cbm-isrc">Looking at this website…</div>' +
-			'<h3 class="pp-h">From a spreadsheet</h3><p class="small">Save it as CSV (Excel: File → Save As → CSV; Google Sheets: File → Download → CSV). The first row names the columns: <b>Email</b> is needed; First name, Last name, Title, Organization, Phone, Street, City, State, Zip, Birthday, Hebrew name, Notes and Groups are read if they are there.</p>' +
+			'<h3 class="pp-h">From a spreadsheet</h3><p class="small">Save it as CSV (Excel: File → Save As → CSV; Google Sheets: File → Download → CSV). The first row names the columns: <b>Email</b> is needed; First name, Last name, Title, Organization, Phone, Street, City, State, Zip, Birthday, Hebrew name, Preferred name, Spouse, Household name, Greeting, Last donation date, Last donation amount, Notes and Groups are read if they are there.</p>' +
 			'<p><label class="cbm-btn2 sm cbm-file">' + ic('attach') + '<span>Choose a CSV file</span><input type="file" accept=".csv,text/csv,text/plain" hidden></label></p>' +
 			'<label class="cbm-igroup">Put everyone I import in the group <input name="group" list="cbm-bgl2" placeholder="optional, e.g. Shabbat guests"><datalist id="cbm-bgl2">' + (S.bgroups || []).map(function (g) { return '<option value="' + esc(g.label) + '">'; }).join('') + '</datalist></label>' +
 			'<div class="row"><button type="button" class="cbm-btn2" data-x>Close</button></div></div>';
@@ -1579,15 +1739,15 @@
 	if (HOVER) app.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('[data-pe]'); clearTimeout(ppHov); if (t) ppHov = setTimeout(function () { ppGet(t.dataset.pe).catch(function () {}); }, 350); });
 	document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var t = plHit(e); if (!t) return; e.preventDefault(); e.stopPropagation(); personPop(t.dataset.pe); }, true);
 	function ppPct(x) { return x == null ? '–' : Math.round(x * 100) + '%'; }
-	function agoTxt(iso) { var d = Math.floor((Date.now() - dt(iso)) / 864e5); return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 45 ? d + ' days ago' : d < 365 ? Math.round(d / 30.4) + ' months ago' : (Math.round(d / 36.5) / 10) + ' years ago'; }
+	function agoTxt(iso) { var a = new Date(), b = new Date(dt(iso)); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); var d = Math.max(0, Math.round((a - b) / 864e5)); return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 45 ? d + ' days ago' : d < 365 ? Math.round(d / 30.4) + ' months ago' : (Math.round(d / 36.5) / 10) + ' years ago'; }
 	function ppSt(st) {
-		var S2 = { clicked: ['clk', 'link', 'Clicked'], opened: ['ok', 'eye', 'Opened'], maybe: ['warn', 'eye', 'Maybe opened'], not: ['', 'clock', 'Not opened'], failed: ['bad', 'error', 'Not sent'], bounced: ['bad', 'error', 'Bounced'], rejected: ['bad', 'error', 'Rejected'], spam: ['bad', 'error', 'Marked as spam'] }[st] || ['', 'clock', st];
+		var S2 = { replied: ['ok', 'reply', 'Replied'], proxy: ['ok', 'eye', 'Likely open'], prefetch: ['gray', 'eye', 'Opening time unknown'], off: ['gray', 'eye', 'Open tracking off'], shared: ['gray', 'mail', 'Shared email'], sending: ['', 'send', 'Sending…'], unsure: ['warn', 'error', 'Not confirmed'], clicked: ['clk', 'link', 'Clicked'], opened: ['ok', 'eye', 'Likely open'], maybe: ['warn', 'eye', 'Possible open'], not: ['', 'clock', 'No detected open'], failed: ['bad', 'error', 'Not sent'], bounced: ['bad', 'error', 'Bounced'], rejected: ['bad', 'error', 'Rejected'], spam: ['bad', 'error', 'Marked as spam'] }[st] || ['', 'clock', st];
 		return '<span class="cbm-chip ' + S2[0] + '">' + ic(S2[1]) + S2[2] + '</span>';
 	}
 	function ppItems(p) {
 		var L = [], m = p.mail || {}, c = p.civi || {}, q = function (s) { return '<span class="s">“' + esc(s || '(no subject)') + '”</span>'; };
 		(m.emails || []).forEach(function (x) { L.push({ k: 'mail', at: x.date, ic: 'send', cls: 's', t: 'You sent ' + q(x.subject) + (x.n > 1 ? ' <small>to ' + x.n + ' people</small>' : '') + ' ' + ppSt(x.st), go: 'm' + x.id, mid: x.mid }); });
-		(m.events || []).forEach(function (x) { L.push({ k: 'act', at: x.at, ic: x.type === 'click' ? 'link' : 'eye', cls: x.type === 'click' ? 'c' : 'o', t: (x.type === 'click' ? 'Clicked ' + (host(x.url) ? '<span class="u">' + esc(host(x.url)) + '</span>' : 'a link') + ' in ' : 'Opened ') + q(x.subject) + (x.maybe ? ' <span class="cbm-chip warn">maybe</span>' : ''), go: 'm' + x.id, mid: x.mid, grp: x.type + x.id }); });
+		(m.events || []).forEach(function (x) { L.push({ k: 'act', at: x.at, ic: x.type === 'click' ? 'link' : 'eye', cls: x.type === 'click' ? 'c' : 'o', t: (x.type === 'click' ? 'Clicked ' + (host(x.url) ? '<span class="u">' + esc(host(x.url)) + '</span>' : 'a link') + ' in ' : x.maybe ? 'Pictures loaded in ' : 'Likely opened ') + q(x.subject) + (x.maybe || x.final === 0 ? ' <span class="cbm-chip ' + clsText(x)[0] + '" title="' + esc(clsText(x)[2]) + '">' + clsText(x)[1] + '</span>' : ''), go: 'm' + x.id, mid: x.mid, grp: x.type + x.id }); });
 		(p.civimail || []).forEach(function (x) { L.push({ k: 'mail', at: x.date, ic: 'mail', cls: 's', t: 'CiviCRM mass email ' + q(x.subject) + ' ' + ppSt(x.st) + (x.opens > 1 ? ' <small>' + x.opens + ' opens</small>' : ''), href: x.url }); });
 		((p.gmail || {}).items || []).forEach(function (x) { L.push({ k: 'conv', at: x.date, ic: 'inbox', cls: 'g', t: 'Conversation ' + q(x.subject) + ' <small>' + esc(x.from || '') + (x.count > 1 ? ' · ' + x.count + ' messages' : '') + '</small>', go: 't/' + x.acct + '/' + x.id }); });
 		(c.acts_all || []).forEach(function (x) { L.push({ k: 'civi', at: x.at, ic: 'pulse', cls: 'd', t: esc(x.type) + (x.subject ? ': ' + esc(x.subject) : '') + (x.status && ['Completed', 'Scheduled'].indexOf(x.status) < 0 ? ' <small>' + esc(x.status) + '</small>' : ''), href: c.url }); });
@@ -1613,32 +1773,32 @@
 		return '<div class="pp-filt">' + F.filter(function (x) { return x[0] === 'all' || cnt[x[0]]; }).map(function (x) { return '<button type="button" data-ptf="' + x[0] + '"' + (f === x[0] ? ' class="on"' : '') + '>' + x[1] + ' <small>' + (x[0] === 'all' ? L.length : cnt[x[0]]) + '</small></button>'; }).join('') + '</div>' +
 			(h || '<div class="cbm-empty">Nothing here yet.</div>') + (!all && list.length > 150 ? '<div class="cbm-older"><button type="button" class="cbm-btn2 sm" data-pall>Show all ' + list.length + '</button></div>' : '');
 	}
+	var ESCORE = 'Counts detected opens, clicks and replies only. It says nothing about someone’s interest or connection with Chabad.';
 	function ppOverview(p) {
 		var e = p.eng || {}, c = p.civi, g = p.gmail || {}, why = [];
-		if (e.got) why.push('Opened ' + e.opened + ' of ' + e.got + ' emails (' + ppPct(e.rate) + '; your average is ' + ppPct(e.avg) + ')');
+		if (e.got) why.push('Opens detected in ' + e.opened + ' of ' + e.got + ' emails (' + ppPct(e.rate) + ')');
 		if (e.clicked) why.push('clicked links in ' + e.clicked);
 		if (e.wrote) why.push('wrote to you ' + e.wrote + (e.wrote > 1 ? ' times' : ' time'));
-		if (e.events || e.rsvps) why.push((e.events + e.rsvps) + ' event' + (e.events + e.rsvps > 1 ? 's' : '') + ' or RSVP' + (e.events + e.rsvps > 1 ? 's' : ''));
-		if (e.last) why.push('last active ' + agoTxt(e.last));
-		var strip = (e.strip || []).map(function (s) { return '<i class="d-' + s + '" title="' + { c: 'Opened and clicked', o: 'Opened', m: 'Maybe opened', n: 'Not opened', b: 'Bounced or not sent' }[s] + '"></i>'; }).join('');
+		if (e.last) why.push('last activity ' + agoTxt(e.last));
+		var strip = (e.strip || []).map(function (s) { return '<i class="d-' + s + '" title="' + { c: 'Clicked or replied', o: 'Likely open', m: 'Possible open', n: 'No detected open', b: 'Bounced or not sent' }[s] + '"></i>'; }).join('');
 		var tile = function (v, l, s) { return '<div class="pp-tile"><b>' + v + '</b><span>' + l + '</span>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; };
 		var sp = e.split || {}, cv = sp.cv || [0, 0], cm = sp.cm || [0, 0];
-		var h = '<div class="pp-eng lv-' + esc(e.level || 'new') + '"><div class="sc"><b>' + (e.level === 'new' ? '–' : (e.score || 0)) + '</b><small>of 100</small></div><div class="tx"><b class="lb">' + esc(e.label || '') + '</b><p>' + (why.length ? esc(why.join(', ')).replace(/^./, function (ch) { return ch.toUpperCase(); }) + '.' : 'No emails, replies or events yet.') + '</p>' +
+		var h = '<div class="pp-eng lv-' + esc(e.level || 'new') + '"><div class="sc"><b>' + (e.level === 'new' ? '–' : (e.score || 0)) + '</b><small>of 100</small></div><div class="tx"><small class="es" title="' + ESCORE + '">Email activity score</small><b class="lb">' + esc(e.label || '') + '</b><p>' + (why.length ? esc(why.join(', ')).replace(/^./, function (ch) { return ch.toUpperCase(); }) + '.' : 'No emails or replies yet.') + '</p>' +
 			'<div class="bar"><i style="width:' + (e.level === 'new' ? 0 : Math.max(3, e.score || 0)) + '%"></i></div></div></div>';
-		if (strip) h += '<div class="pp-strip"><span>Last ' + (e.strip || []).length + ' emails, oldest first</span><div>' + strip + '</div><small><i class="d-c"></i>clicked <i class="d-o"></i>opened <i class="d-m"></i>maybe <i class="d-n"></i>not opened <i class="d-b"></i>bounced</small></div>';
+		if (strip) h += '<div class="pp-strip"><span>Last ' + (e.strip || []).length + ' emails, oldest first</span><div>' + strip + '</div><small><i class="d-c"></i>clicked or replied <i class="d-o"></i>likely open <i class="d-m"></i>possible open <i class="d-n"></i>no detected open <i class="d-b"></i>bounced</small></div>';
 		h += '<div class="pp-tiles">' +
-			tile(e.got ? ppPct(e.rate) : '–', 'Open rate', e.got ? e.opened + ' of ' + e.got + ' emails' : 'No emails yet') +
+			tile(e.got ? ppPct(e.rate) : '–', 'Detected opens', e.got ? e.opened + ' of ' + e.got + ' emails' : 'No emails yet') +
 			tile(e.clicked || 0, 'Clicked a link', e.got ? 'in ' + ppPct(e.clicked / e.got) + ' of emails' : '') +
 			tile(g.from_them || 0, 'Wrote to you', g.last_from ? 'Last ' + agoTxt(g.last_from) : '') +
 			tile(g.to_them || 0, 'You wrote', 'from Gmail') +
 			(c ? tile((e.events || 0) + (e.rsvps || 0), 'Events & RSVPs', '') + tile(c.gifts && c.gifts.n ? money(c.gifts.total) : '–', 'Giving', c.gifts && c.gifts.n ? c.gifts.n + ' gift' + (c.gifts.n > 1 ? 's' : '') : 'No gifts') : '') + '</div>';
-		if (cv[0]) h += '<p class="pp-note">Chabad Mail: opened ' + cm[1] + ' of ' + cm[0] + '. CiviCRM mass emails: opened ' + cv[1] + ' of ' + cv[0] + '. CiviCRM also counts opens made automatically by some mail apps, so its number can look higher.</p>';
+		if (cv[0]) h += '<p class="pp-note">Detected opens: Chabad Mail ' + cm[1] + ' of ' + cm[0] + ', CiviCRM mass emails ' + cv[1] + ' of ' + cv[0] + '. CiviCRM also counts opens made automatically by some mail apps, so its number can look higher.</p>';
 		var fam = ((c || {}).rels || []).filter(function (r) { return r.fam; });
-		if (fam.length) h += '<h3 class="pp-h">Family</h3><div class="pp-rels">' + fam.map(function (r) { return '<span class="pp-rel">' + pl('<b>' + esc(r.name) + '</b>', r.email) + '<small>' + esc(r.rel) + (r.eng ? ' · opened ' + r.eng.opened + ' of ' + r.eng.got : r.email ? ' · no emails yet' : ' · no email address') + '</small>' + (r.eng ? '<span class="cbm-chip pp-sc lv-' + esc(r.eng.level) + '" title="Email score">' + r.eng.score + '</span>' : '') + '</span>'; }).join('') + '</div>' +
+		if (fam.length) h += '<h3 class="pp-h">Family</h3><div class="pp-rels">' + fam.map(function (r) { return '<span class="pp-rel">' + pl('<b>' + esc(r.name) + '</b>', r.email) + '<small>' + esc(r.rel) + (r.eng ? ' · opens in ' + r.eng.opened + ' of ' + r.eng.got : r.email ? ' · no emails yet' : ' · no email address') + '</small>' + (r.eng ? '<span class="cbm-chip pp-sc lv-' + esc(r.eng.level) + '" title="Email activity score. ' + ESCORE + '">' + r.eng.score + '</span>' : '') + '</span>'; }).join('') + '</div>' +
 			(fam.some(function (r) { return r.email; }) ? '<p><button type="button" class="cbm-btn2 sm" data-pfam>' + ic('edit') + 'Email the family (' + (1 + fam.filter(function (r) { return r.email; }).length) + ')</button></p>' : '');
 		var first = (c && c.name ? c.name : p.name || '').split(' ')[0] || 'them';
 		h += '<h3 class="pp-h">Notes</h3><div class="pp-notes">' + (p.notes || []).map(function (n) { return '<div class="pp-n1"><div>' + esc(n.note).replace(/\n/g, '<br>') + '</div><small>' + esc([n.by, n.at ? fmt(n.at) : '', n.where === 'civi' ? 'in CiviCRM' : 'in Chabad Mail'].filter(Boolean).join(' · ')) + '</small></div>'; }).join('') +
-			'<textarea id="pp-note-in" rows="2" placeholder="Add a private note about ' + esc(first) + '"></textarea><div class="pp-nrow"><button type="button" class="cbm-btn2 sm" data-pnote>Save note</button><small>' + (c ? 'Saved on their CiviCRM record.' : 'Saved in Chabad Mail (they aren’t in CiviCRM).') + ' Only your team sees notes.</small></div></div>';
+			'<textarea id="pp-note-in" rows="2" placeholder="Add a private note about ' + esc(first) + '"></textarea><div class="pp-nrow"><button type="button" class="cbm-btn2 sm" data-pnote>Save note</button><small>' + (c && !c.own ? 'Saved on their CiviCRM record.' : 'Saved in Chabad Mail.') + ' Only your team sees notes.</small></div></div>';
 		var F = ppFacts(p).filter(function (x) { return ['Chabad Mail', 'Recent', 'Events', 'Giving'].indexOf(x[0]) < 0; }); // those are in the tiles and the timeline
 		if (F.length) h += '<h3 class="pp-h">About</h3><dl class="pp-dl">' + F.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>';
 		return h;
@@ -1680,12 +1840,15 @@
 		document.addEventListener('keydown', onKey, true);
 		var draw = function () {
 			var c = P.civi, nm = (c && c.name) || P.name || P.email, sub = [c && c.title, c && c.employer].filter(Boolean).join(' · ');
+			var X = []; fire('personTabs', P, X); // add-ons: { k, label, draw(el, P) }
 			var n = ppItems(P).length, ne = ((P.mail || {}).emails || []).length + ((P.gmail || {}).items || []).length + (P.civimail || []).length;
 			d.firstChild.innerHTML = '<div class="pp-top"><span class="cbm-av">' + esc(nm.charAt(0).toUpperCase()) + '</span><div class="w"><h2>' + esc(nm) + '</h2><small>' + esc(P.email) + (sub ? ' · ' + esc(sub) : '') + '</small></div>' +
-				'<button type="button" class="cbm-btn2 sm" data-pmail>' + ic('edit') + '<span>Write</span></button>' + (c ? (c.own ? '<button type="button" class="cbm-btn2 sm pp-civi" data-bedit="' + esc(P.email) + '">' + ic('edit') + '<span>Edit</span></button>' : '<a class="cbm-btn2 sm pp-civi" href="' + esc(c.url) + '" target="_blank" rel="noopener">CiviCRM</a>') : '') +
+				'<button type="button" class="cbm-btn2 sm" data-pmail>' + ic('edit') + '<span>Email</span></button>' + (c ? (c.own ? '<button type="button" class="cbm-btn2 sm pp-civi" data-bedit="' + esc(P.email) + '">' + ic('edit') + '<span>Edit</span></button>' : '<a class="cbm-btn2 sm pp-civi" href="' + esc(c.url) + '" target="_blank" rel="noopener">CiviCRM</a>') : '') +
 				'<button type="button" class="cbm-icon" data-x aria-label="Close" title="Close">' + ic('close') + '</button></div>' +
-				'<div class="pp-tabs">' + [['over', 'Overview'], ['time', 'Timeline', n], ['mail', 'Emails', ne], ['civi', OWN() ? 'Details' : 'CiviCRM']].map(function (t) { return '<button type="button" data-ptab="' + t[0] + '"' + (st.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + (t[2] ? ' <small>' + t[2] + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+				'<div class="pp-tabs">' + [['over', 'Overview'], ['time', 'Timeline', n], ['mail', 'Emails', ne], ['civi', OWN() ? 'Details' : 'CiviCRM']].concat(X.map(function (x) { return [x.k, x.label]; })).map(function (t) { return '<button type="button" data-ptab="' + t[0] + '"' + (st.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + (t[2] ? ' <small>' + t[2] + '</small>' : '') + '</button>'; }).join('') + '</div>' +
 				'<div class="pp-body">' + ppBody(P, st.tab, st) + (P.error ? '<p class="pp-note">' + esc(P.error) + '</p>' : '') + '</div>';
+			X.forEach(function (x) { if (x.k === st.tab) { var el = $('.pp-body', d); el.innerHTML = ''; x.draw(el, P); } });
+			fire('person', P, d, st.tab); // the popup was drawn: add-ons may add to it
 		};
 		d.addEventListener('click', function (e) {
 			var t;
@@ -1722,28 +1885,13 @@
 		}).catch(function (e) { toast(e.message); });
 	}
 
-	/* follow-up reminders */
+	/* follow-up reminders: the dialogs and the Follow-ups folder are in mod-followups.js */
 	function fuKey(acct, id) { return String(acct).toLowerCase() + '/' + id; }
-	function loadFus() { return api('followups').then(function (d) { S.fus = {}; d.items.forEach(function (x) { S.fus[fuKey(x.acct, x.id)] = x; }); markRemind(); }).catch(function () {}); }
-	function markRemind() { app.querySelectorAll('[data-fu]').forEach(function (b) { var on = !!(S.fus || {})[b.dataset.fu]; b.classList.toggle('on', on); var s = b.querySelector('span'); if (s) s.textContent = on ? 'Reminder set' : 'Remind me if no reply'; }); }
-	function remindMenu(acct, id, subject, to) {
-		var cur = (S.fus || {})[fuKey(acct, id)];
-		var when = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-		var opts = [[1, 'Tomorrow'], [2, 'In 2 days'], [3, 'In 3 days'], [7, 'In a week']];
-		var d = document.createElement('div'); d.className = 'cbm-dlg cbm-sheet';
-		d.innerHTML = '<div role="dialog" aria-label="Remind me if no reply"><h2>' + ic('alarm') + 'Remind me if no reply</h2>' + (cur ? '<p>A reminder is set for <b>' + esc(when(cur.due)) + '</b>.</p>' : '') +
-			'<div class="cbm-sopts">' + opts.map(function (o) { var t = new Date(Date.now() + o[0] * 864e5); if (isShabbat(t)) { t.setDate(t.getDate() + (t.getDay() === 5 ? 2 : 1)); t.setHours(9, 0, 0, 0); } return '<button type="button" data-days="' + o[0] + '"><span>' + o[1] + '</span><small>' + esc(when(t)) + '</small></button>'; }).join('') + '</div>' +
-			'<div class="row">' + (cur ? '<button type="button" class="cbm-btn2" data-fucancel>Cancel the reminder</button>' : '') + '<button type="button" class="cbm-btn2" data-x>Close</button></div>' +
-			'<p class="small">If nobody answers by then, the conversation comes back to the top of your Inbox as unread' + (S.push ? ', with a notification' : '') + '. If they reply first, the reminder goes away by itself. Never on Shabbat.</p></div>';
-		app.appendChild(d);
-		var post = function (path, body) { return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); };
-		d.addEventListener('click', function (e) {
-			var b = e.target.closest('[data-days]');
-			if (b) { d.remove(); post('followup', { acct: acct, id: id, days: +b.dataset.days, subject: subject || '', to: to || '' }).then(function (r) { S.fus = S.fus || {}; S.fus[fuKey(acct, id)] = { acct: acct, id: id, due: r.due }; markRemind(); toast('If there’s no reply, I’ll remind you ' + when(r.due) + '.'); }).catch(function (er) { toast(er.message); }); return; }
-			if (e.target.closest('[data-fucancel]')) { d.remove(); post('followup/cancel', { acct: acct, id: id }).then(function () { delete S.fus[fuKey(acct, id)]; markRemind(); toast('Reminder cancelled.'); }).catch(function (er) { toast(er.message); }); return; }
-			if (e.target === d || e.target.closest('[data-x]')) d.remove();
-		});
-		d.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.remove(); });
+	function loadFus() { return api('followups').then(function (d) { S.fus = {}; S.fuDue = d.due; S.fuReplies = d.replies; d.items.forEach(function (x) { if (x.id) S.fus[fuKey(x.acct, x.id)] = x; if (x.batch) S.fus['b/' + x.batch] = x; }); markRemind(); renderBoxes(); }).catch(function () {}); }
+	function markRemind() { app.querySelectorAll('[data-fu]').forEach(function (b) { var x = (S.fus || {})[b.dataset.fu], on = !!x; b.classList.toggle('on', on); var s = b.querySelector('span'); if (s) s.textContent = on ? (x.state === 'due' ? 'Follow-up due' : 'Reminder set') : 'Remind me'; b.title = on ? 'Reminder for ' + fmtZ(x.due) : 'Remind me to follow up'; }); }
+	function remindMenu(acct, id, subject, to) { // from the conversation toolbar and the tracked email
+		var who = S.view === 't' && S.thread ? (S.thread.messages.slice().reverse().filter(function (m) { return !m.sent; })[0] || {}) : null, em = who ? emailOf(who.reply_to || who.from) : S.msg && S.msg.recipients.length === 1 ? S.msg.recipients[0].email.toLowerCase() : '';
+		if (window.CBMX.remind) window.CBMX.remind({ acct: acct, id: id, batch: who ? 0 : (S.msg || {}).id, subject: subject || '', email: mineList().indexOf(em) < 0 ? em : '', name: to || '' });
 	}
 
 	/* best time to send (Reports + Send later) */
@@ -1752,7 +1900,7 @@
 		if (!b.n) return '<div class="cbm-empty">Not enough opens yet.</div>';
 		var mx = Math.max.apply(null, b.hours) || 1, dm = Math.max.apply(null, b.days) || 1, DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 		var bars = b.hours.map(function (v, h) { return '<span class="hb' + (h === b.best_hour ? ' best' : '') + '" tabindex="0" data-tip="' + hourLabel(h) + ' to ' + hourLabel((h + 1) % 24) + ': ' + v + ' first open' + (v === 1 ? '' : 's') + '"><i style="height:' + (v ? Math.max(3, Math.round(v * 100 / mx)) : 0) + '%"></i></span>'; }).join('');
-		return '<p class="cbm-whtip">' + (b.best_hour != null ? 'Best time to send: around <b>' + hourLabel(b.best_hour) + '</b> (it’s in the Send later menu).' : 'After about 15 opens this will suggest a best time to send.') + ' Based on ' + b.n + ' first opens in the last 6 months.</p>' +
+		return '<p class="cbm-whtip">' + (b.best_hour != null ? 'Suggested send time: around <b>' + hourLabel(b.best_hour) + '</b> (it’s in the Send later menu).' : 'After about 15 opens this will suggest a send time.') + ' Based on ' + b.n + ' first opens in the last 6 months.</p>' +
 			'<div class="cbm-whh" role="img" aria-label="First opens by hour of the day">' + bars + '</div><div class="cbm-whax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div><p class="cbm-whcap" aria-live="polite">Tap or point at a bar to see the number.</p>' +
 			'<div class="cbm-whd">' + b.days.map(function (v, i) { return '<div><span>' + DN[i] + '</span><span class="b"><i style="width:' + (v ? Math.max(2, Math.round(v * 100 / dm)) : 0) + '%"></i></span><em>' + v + '</em></div>'; }).join('') + '</div>';
 	}
@@ -1779,7 +1927,7 @@
 				var who = x.kind === 'yahrzeit' ? (x.family.length ? 'Family: ' + x.family.map(function (f) { return f.name; }).join(', ') : 'No family linked in CiviCRM') : (x.email || 'No email address');
 				var can = x.kind === 'yahrzeit' ? x.family.some(function (f) { return f.email; }) : !!x.email;
 				return '<div class="cbm-row cbm-twrow"><div class="cbm-who">' + pl(esc(x.name), x.kind === 'yahrzeit' ? '' : x.email) + '</div><div class="cbm-line"><span class="s">' + K[x.kind] + (x.note ? ' · ' + esc(x.note) : '') + '</span><span class="p"> – ' + esc(who) + '</span></div>' +
-					'<div class="cbm-chips">' + (can ? '<button type="button" class="cbm-btn2 sm" data-tw="' + i + '">' + ic('edit') + 'Write</button>' : '') + '</div><div class="cbm-date">' + esc(dayName(x.date)) + '</div></div>';
+					'<div class="cbm-chips">' + (can ? '<button type="button" class="cbm-btn2 sm" data-tw="' + i + '">' + ic('edit') + 'Email</button>' : '') + '</div><div class="cbm-date">' + esc(dayName(x.date)) + '</div></div>';
 			}).join('');
 			var st = d.stats || {};
 			main.innerHTML = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button><span>' + (OWN() ? 'Birthdays in the next 7 days (from Contacts)' : 'Birthdays and yahrzeits in the next 7 days (from CiviCRM)') + '</span><span class="sp"></span></div><div class="cbm-scroll">' +
@@ -1883,8 +2031,9 @@
 				'<label><input type="checkbox" data-k="mail"' + (p.mail === true ? ' checked' : '') + '><span><b>New mail</b><small>New email in your connected inboxes (checked every 5 minutes) and snoozed emails coming back</small></span></label>' +
 				'<label><input type="checkbox" data-k="opens"' + (p.opens !== false ? ' checked' : '') + '><span><b>Opens</b><small>The first time each person opens an email you sent</small></span></label>' +
 				'<label><input type="checkbox" data-k="clicks"' + (p.clicks !== false ? ' checked' : '') + '><span><b>Clicks</b><small>When someone clicks a link in your email</small></span></label>' +
+				'<label><input type="checkbox" data-k="hide"' + (p.hide ? ' checked' : '') + '><span><b>Hide names and details</b><small>For the lock screen: only “New activity on an email you sent”</small></span></label>' +
 				'<button type="button" class="cbm-btn2 sm" data-test>Send a test notification</button></div>' +
-				'<p class="small">Only opens and clicks by real people count, not security scanners. Names and subjects stay private: your phone gets them straight from your own website.</p>' +
+				'<p class="small">Only opens and clicks by real people count, not security scanners. Names and subjects stay private: your phone gets them straight from your own website. One email can have its own choices: use Notifications on that email, or the options menu while you write it.</p>' +
 				'<div class="row"><button type="button" class="cbm-send" data-x>Done</button></div>') + '</div>';
 		};
 		var prefs = function () { var o = {}; d.querySelectorAll('[data-k]').forEach(function (c) { o[c.dataset.k] = c.checked; }); return o; };
@@ -1911,26 +2060,28 @@
 		S.view = null; S.msg = null; S.thread = null; renderBoxes();
 		var main = $('#cbm-main'), days = S.rdays || 30;
 		if (!quiet) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
-		return api('reports?days=' + days).then(function (d) {
+		return api('reports?days=' + days + (S.rfq || '')).then(function (d) {
 			if (S.box !== 'reports' || S.view) return;
 			var T = d.totals;
 			var tile = function (big, label, sub) { return '<div class="cbm-tile"><b>' + big + '</b><span>' + esc(label) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
 			var range = [1, 7, 30, 90, 365].map(function (n) { return '<button type="button" class="cbm-rbtn' + (n === days ? ' on' : '') + '" data-rdays="' + n + '">' + (n === 1 ? '24 hours' : n === 365 ? '1 year' : n + ' days') + '</button>'; }).join('');
-			var h = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button><span class="cbm-rng">' + range + '</span><span class="sp"></span></div><div class="cbm-scroll"><div class="cbm-rep">' +
+			var pe = function (n, b) { return b ? n + ' of ' + b + (b === 1 ? ' copy' : ' copies') : 'No copies'; };
+			var h = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button><span class="cbm-rng">' + range + '</span><span class="sp"></span></div><div class="cbm-scroll"><div class="cbm-rep">' + fireHtml('reportsTop', d) +
 				'<div class="cbm-tiles">' +
-				tile(pct(T.opened, T.delivered) + '%', 'Open rate', T.opened + ' of ' + T.delivered + ' people') +
-				tile(pct(T.clicked, T.delivered) + '%', 'Click rate', T.clicked + ' of ' + T.delivered + ' people') +
-				tile(T.emails, T.emails === 1 ? 'Email sent' : 'Emails sent', T.people + ' recipients') +
-				tile(T.failed, 'Bounced or failed', T.people ? pct(T.failed, T.people) + '% of recipients' : '') +
-				tile(T.unsub, 'Unsubscribed', '') + '</div>' +
+				tile(T.open_base ? pct(T.opened, T.open_base) + '%' : '–', 'Detected opens', pe(T.opened, T.open_base)) +
+				tile(T.click_base ? pct(T.clicked, T.click_base) + '%' : '–', 'Clicked a link', pe(T.clicked, T.click_base)) +
+				tile(T.emails, T.emails === 1 ? 'Email' : 'Emails', T.submitted + (T.submitted === 1 ? ' copy' : ' copies') + ' sent to ' + T.people + (T.people === 1 ? ' person' : ' people')) +
+				tile(T.failed + T.bounced + T.rejected, 'Bounced or failed', T.n ? pct(T.failed + T.bounced + T.rejected, T.n) + '% of copies' : '') +
+				tile(T.unsub, 'Unsubscribed', '') + '</div><div data-rx="top"></div>' +
 				'<h2>Opens and clicks ' + (d.hourly ? 'per hour' : 'per day') + '</h2>' + lineChart(d.daily, Math.max(300, Math.min(720, main.clientWidth - 60))) +
-				'<h2>Each email <small>share of people who opened and who clicked</small></h2>' + barChart(d.emails) +
+				'<h2>Each email <small>share of copies with a detected open and with a click</small></h2>' + barChart(d.emails) + '<div data-rx="end"></div>' +
 				'<h2>When people open <small>first opens by hour of the day and by day of the week</small></h2><div class="cbm-when" id="cbm-when"><div class="cbm-empty">Loading…</div></div>' +
-				'<p class="cbm-repnote">Only opens and clicks by real people are counted (see “Likely person” on each email). Opens are approximate: some email apps load pictures automatically and some hide them until the reader allows it.' + (T.shared ? ' ' + T.shared + ' email' + (T.shared > 1 ? 's' : '') + ' sent to several people at once ' + (T.shared > 1 ? 'are' : 'is') + ' not in these numbers.' : '') + '</p>' +
+				'<p class="cbm-repnote">Automated requests and test emails are never counted. Opens are approximate: some mail apps load pictures by themselves and some hide them, so “no detected open” does not mean an email wasn’t read.' + (T.shared ? ' ' + T.shared + ' email' + (T.shared > 1 ? 's' : '') + ' sent to several people at once ' + (T.shared > 1 ? 'are' : 'is') + ' not in the numbers per copy.' : '') + '</p>' +
 				'</div></div>';
 			main.innerHTML = h;
 			wireCharts(main, d);
 			loadWhen(main);
+			fire('reports', d, main);
 		}).catch(function (e) { if (!quiet) main.querySelector('.cbm-scroll').innerHTML = '<div class="cbm-empty">' + esc(e.message) + '</div>'; });
 	}
 	function lineChart(rows, W) {
@@ -1954,11 +2105,11 @@
 	function dayLabel(d) { if (d.indexOf(' ') > 0) { var q = d.split(/[- ]/); return new Date(+q[0], +q[1] - 1, +q[2], +q[3]).toLocaleTimeString([], { hour: 'numeric' }); } var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString([], { month: 'short', day: 'numeric' }); }
 	function barChart(list) {
 		if (!list.length) return '<div class="cbm-empty">No emails in this period.</div>';
-		return '<div class="cbm-legend"><span><i class="o"></i>Opened</span><span><i class="c"></i>Clicked</span></div><div class="cbm-bars">' + list.map(function (m) {
-			var o = pct(m.opened, m.delivered), c = pct(m.clicked, m.delivered);
+		return '<div class="cbm-legend"><span><i class="o"></i>Detected opens</span><span><i class="c"></i>Clicked</span></div><div class="cbm-bars">' + list.map(function (m) {
+			var o = pct(m.opened, m.open_base), c = pct(m.clicked, m.reached);
 			return '<button type="button" class="cbm-brow" data-open="' + m.id + '" title="Open this email">' +
-				'<span class="nm"><b>' + esc(m.subject || '(no subject)') + '</b><small>' + esc(fmt(m.date)) + ' · ' + m.delivered + (m.delivered === 1 ? ' person' : ' people') + '</small></span>' +
-				'<span class="bs"><span class="b"><i class="o" style="width:' + Math.max(o ? 1 : 0, o) + '%"></i><em>' + o + '%</em></span>' +
+				'<span class="nm"><b>' + esc(m.subject || '(no subject)') + '</b><small>' + esc(fmt(m.date)) + ' · ' + m.reached + (m.reached === 1 ? ' person' : ' people') + (m.replied ? ' · ' + m.replied + ' replied' : '') + '</small></span>' +
+				'<span class="bs"><span class="b"><i class="o" style="width:' + Math.max(o ? 1 : 0, o) + '%"></i><em>' + (m.noopen ? 'off' : o + '%') + '</em></span>' +
 				'<span class="b"><i class="c" style="width:' + Math.max(c ? 1 : 0, c) + '%"></i><em>' + c + '%</em></span></span></button>';
 		}).join('') + '</div>';
 	}
@@ -1989,6 +2140,7 @@
 		return api('boot').then(function (bt) {
 			S.boot = bt; S.counts = bt.counts || {}; S.schedCount = bt.scheduled || 0; S.draftCount = bt.drafts || 0; S.gunread = +bt.gunread || 0; renderBoxes(); setDocTitle();
 			var v = S.view;
+			if (v && splitSet()) loadList(true);
 			if (v === 't' && S.thread) return openThread(S.thread.acct, S.thread.id, true);
 			if (/^s\d/.test(String(v))) return openSched(+String(v).slice(1));
 			if (v) return openMsg(v, true);
@@ -2009,7 +2161,7 @@
 				'<div class="cbm-scroll"><div class="cbm-view"><h1>' + esc(m.subject || '(no subject)') + '</h1>' +
 				'<div class="cbm-meta"><div class="cbm-av">' + esc((fm[1] || '?').trim().charAt(0).toUpperCase()) + '</div><div class="w"><div class="f">' + esc(fm[1]) + (fm[2] ? ' <small>&lt;' + esc(fm[2]) + '&gt;</small>' : '') + '</div>' +
 				'<div class="to">' + (m.separate ? 'to each person separately (' + n + '): ' : 'to ' + n + ': ') + names + '</div></div>' +
-				'<div class="d"><span class="cbm-chip clk">' + ic('clock') + esc(m.status === 'scheduled' ? fmt(m.send_at, 1) : m.status) + '</span></div></div>' +
+				'<div class="d"><span class="cbm-chip clk">' + ic('clock') + esc(m.status === 'scheduled' ? fmtZ(m.send_at) : m.status === 'partly' ? 'Not sent to everybody' : m.status === 'failed' ? 'Not sent' : m.status === 'sending' ? 'Sending…' : m.status) + '</span></div></div>' +
 				'<div class="cbm-sprev">Preview as <b>' + esc(m.as) + '</b>, the first person on the list. Everyone gets their own name. The unsubscribe link doesn’t work in this preview.</div>' +
 				'<iframe class="cbm-body-frame" title="Message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>' +
 				(m.attach.length ? '<div class="cbm-atts">' + m.attach.map(function (a) { return '<span class="cbm-att">' + ic('attach') + esc(a.name) + ' <small>' + size(a.size) + '</small></span>'; }).join('') + '</div>' : '') +
@@ -2050,7 +2202,8 @@
 		if (!CW) return;
 		sepUpdate();
 		var h = $('.cbm-cwf .hint', CW.el), g = isGmailFrom(CW.sel.value), n = allAddr().length;
-		h.innerHTML = ic('eye') + (g ? 'Gmail · tracked' : OUT() + ' · tracked');
+		var to = CW.opts.track_open === undefined || +CW.opts.track_open, tc = CW.opts.track_click === undefined || +CW.opts.track_click, li = CW.opts.mailtype === 'list';
+		h.innerHTML = ic('eye') + (g ? 'Gmail' : esc(OUT())) + (to && tc ? ' · tracked' : to ? ' · only opens tracked' : tc ? ' · only links tracked' : ' · not tracked') + (li ? ' · mailing list' : '');
 		var sepOn = n > 1 && $('.cbm-sep input', CW.el).checked;
 		h.title = sepOn ? 'Each person gets their own email; nobody sees the others. Opens and clicks are tracked for each person.' : g ? 'Sent from this account’s Gmail and saved in its Sent folder. ' + (n > 1 ? 'With several people it is one email, so opens and clicks are counted together.' : 'Opens and link clicks are tracked.') : 'Sent through ' + OUT() + '; everyone sees the To and Cc lines, and each person is tracked separately.';
 	}
@@ -2082,9 +2235,9 @@
 	function gRowHtml(t) {
 		var who = S.box === 'gsent' ? 'To: ' + nameOf(t.to) : t.from;
 		var accs = S.boot.gmail.length > 1 ? t.accts.map(function (a) { return '<span class="cbm-chip acct" title="' + esc(a) + '">' + esc(a) + '</span>'; }).join('') : '';
-		return '<div class="cbm-row g' + (t.unread ? ' unread' : '') + '" data-t="' + esc(t.acct + '/' + t.id) + '" tabindex="0"><div class="cbm-who">' + pl(esc(who), t.pe, true) + (t.count > 1 ? ' <small>' + t.count + '</small>' : '') + '</div>' +
+		return '<div class="cbm-row g' + (t.unread ? ' unread' : '') + '" data-t="' + esc(t.acct + '/' + t.id) + '" tabindex="0"><span class="cbm-ck" role="checkbox" aria-checked="false" aria-label="Select">' + ic('check') + '</span><div class="cbm-who">' + pl(esc(who), t.pe, true) + (t.count > 1 ? ' <small>' + t.count + '</small>' : '') + '</div>' +
 			'<div class="cbm-line"><span class="s">' + esc(t.subject || '(no subject)') + '</span><span class="p"> – ' + esc(t.snippet) + '</span></div>' +
-			'<div class="cbm-chips">' + accs + (t.attach ? '<span class="cbm-chip" title="Has attachments">' + ic('attach') + '</span>' : '') +
+			'<div class="cbm-chips">' + trackIcon(t) + fireHtml('gchips', t) + accs + (t.attach ? '<span class="cbm-chip" title="Has attachments">' + ic('attach') + '</span>' : '') +
 			'<button type="button" class="cbm-star' + (t.starred ? ' on' : '') + '" data-star="' + esc(t.acct + '/' + t.id) + '" title="' + (t.starred ? 'Starred' : 'Not starred') + '" aria-label="Star">' + ic(t.starred ? 'star' : 'starb') + '</button></div>' +
 			'<div class="cbm-date" title="' + esc(fmt(t.date, 1)) + '">' + fmt(t.date) + '</div></div>';
 	}
@@ -2100,34 +2253,37 @@
 	}
 	function gKey() { return [S.box, S.box === 'inbox' && S.gun && !S.q ? 1 : 0, S.acct, S.q, JSON.stringify(S.gpt[S.gpt.length - 1] || '')].join('|'); }
 	function loadG(quiet) {
-		S.view = null; S.msg = null; S.thread = null; renderBoxes();
+		if (!split()) { S.view = null; S.msg = null; S.thread = null; } renderBoxes();
 		var main = $('#cbm-main'), seq = ++gSeq, pt = S.gpt[S.gpt.length - 1], key = gKey(), un = S.box === 'inbox' && S.gun && !S.q;
 		if (S.gcache[key]) { gRender(S.gcache[key]); quiet = true; } // show the last list right away, then refresh it
 		else if (!quiet) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
-		return api('g/list?box=' + S.box + '&q=' + encodeURIComponent(S.q) + '&acct=' + encodeURIComponent(S.acct) + (un ? '&unread=1' : '') + (pt ? '&pt=' + encodeURIComponent(JSON.stringify(pt)) : '')).then(function (d) {
+		return api('g/list?box=' + encodeURIComponent(S.box) + '&q=' + encodeURIComponent(S.q) + '&acct=' + encodeURIComponent(S.acct) + (un ? '&unread=1' : '') + (pt ? '&pt=' + encodeURIComponent(JSON.stringify(pt)) : '')).then(function (d) {
 			S.gcache[key] = d;
-			if (S.view || seq !== gSeq) return;
+			if ((S.view && !split()) || seq !== gSeq) return;
 			gRender(d);
 		}).catch(function (e) { if (!quiet && seq === gSeq) main.querySelector('.cbm-scroll').innerHTML = '<div class="cbm-empty">' + esc(e.message) + '</div>'; });
 	}
 	function gRender(d) {
 		var main = $('#cbm-main'), un = S.box === 'inbox' && S.gun && !S.q;
 		var sc = main.querySelector('.cbm-scroll'), top = sc && main.querySelector('.cbm-bar [data-act="refresh"]') ? sc.scrollTop : 0;
-		S.gitems = d.items; S.gnext = d.next;
+		var ck = S.view === 't' && $('#cbm-read') ? curKey() : '', isCk = function (t) { return 't/' + t.acct + '/' + t.id === ck; }; // split view: what you are reading stays in the list, also when it is no longer unread
+		if (ck && S.gbox === S.box && !d.items.some(isCk)) { var keep = (S.gitems || []).filter(isCk)[0]; if (keep) { d.items.push(keep); d.items.sort(function (a, b) { return b.ts - a.ts; }); } }
+		S.gitems = d.items; S.gnext = d.next; S.gbox = S.box;
 		S.gunread = Object.keys(d.unread || {}).reduce(function (s, k) { return s + (+d.unread[k] || 0); }, 0);
 		S.nav = d.items.map(function (t) { return 't/' + t.acct + '/' + t.id; });
 		renderBoxes(); setDocTitle();
 		var sel = S.boot.gmail.length > 1 ? '<select class="cbm-acsel" aria-label="Account"><option value="">All accounts</option>' + S.boot.gmail.map(function (e) { return '<option value="' + esc(e) + '"' + (e === S.acct ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' : '';
 		var seg = S.box === 'inbox' && !S.q ? '<div class="cbm-seg" role="group" aria-label="Show"><button type="button" data-act="gun"' + (S.gun ? ' class="on" aria-pressed="true"' : '') + '>Unread</button><button type="button" data-act="gall"' + (S.gun ? '' : ' class="on" aria-pressed="true"') + '>All</button></div>' : '';
-		var empty = S.q ? 'Nothing matched your search.' : un ? 'No new mail. You’re all caught up.' : { inbox: 'Your inbox is empty.', starred: 'No starred conversations.', gsent: 'Nothing sent yet.' }[S.box];
+		var empty = S.q ? 'Nothing matched your search.' : un ? 'No new mail. You’re all caught up.' : { inbox: 'Your inbox is empty.', starred: 'No starred conversations.', gsent: 'Nothing sent yet.' }[S.box] || 'No conversations with this label.';
 		main.innerHTML = '<div class="cbm-bar"><button type="button" class="cbm-icon" data-act="refresh" title="Refresh">' + ic('refresh') + '</button>' + seg + sel +
-			(S.q ? '<span>Results for “' + esc(S.q) + '”</span>' : '') + '<span class="sp"></span>' +
+			(S.q ? '<span class="cbm-qres">Results for “' + esc(S.q) + '”</span>' : /^l:/.test(S.box) ? '<b class="cbm-qres">' + esc(S.box.slice(2)) + '</b>' : '') + '<span class="sp"></span>' +
 			'<button type="button" class="cbm-icon" data-act="gprev" title="Newer"' + (S.gpt.length ? '' : ' disabled') + '>' + ic('left') + '</button>' +
 			'<button type="button" class="cbm-icon" data-act="gnext" title="Older"' + (d.next ? '' : ' disabled') + '>' + ic('right') + '</button></div>' +
 			'<div class="cbm-scroll">' + (d.errors && d.errors.length ? '<div class="cbm-warn">' + d.errors.map(esc).join('<br>') + '</div>' : '') +
 			(d.items.length ? d.items.map(gRowHtml).join('') : '<div class="cbm-empty">' + ic('inbox') + esc(empty) + (un ? '<div class="cbm-empty-acts"><button type="button" class="cbm-btn2" data-act="gall">Show all mail</button><button type="button" class="cbm-btn2" data-box="opened">See who opened your emails</button></div>' : '') + '</div>') + '</div>';
 		if (!top && S.listTop) { top = S.listTop; S.listTop = 0; }
 		if (top) main.querySelector('.cbm-scroll').scrollTop = top;
+		fire('list', main);
 	}
 
 	function gCard(m, i, open) {
@@ -2150,6 +2306,7 @@
 		var el = $('.cbm-gm[data-i="' + i + '"]'), m = S.thread.messages[i];
 		el.outerHTML = gCard(m, i, open);
 		if (open) fillFrame($('.cbm-gm[data-i="' + i + '"] iframe'), m.html);
+		fire('gcard', i);
 	}
 	function tGet(acct, id, peek) {
 		var k = acct + '/' + id, c = S.tcache[k];
@@ -2174,7 +2331,7 @@
 	}
 	function openThread(acct, id, quiet) {
 		S.view = 't'; renderBoxes();
-		var main = $('#cbm-main'), k = acct + '/' + id, c = S.tcache[k], hit = c && Date.now() - c.at < 180000;
+		var main = rpane(), k = acct + '/' + id, c = S.tcache[k], hit = c && Date.now() - c.at < 180000;
 		if (quiet) { delete S.tcache[k]; hit = false; }
 		if (!quiet && !hit) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
 		return tGet(acct, id).then(function (th) {
@@ -2198,27 +2355,35 @@
 				'<button type="button" class="cbm-icon" data-g="snooze" title="Snooze">' + ic('snooze') + '</button>' +
 				'<button type="button" class="cbm-icon cbm-fu" data-act="tremind" data-fu="' + esc(fuKey(th.acct, th.id)) + '" title="Remind me if no reply">' + ic('alarm') + '</button>' +
 				'<button type="button" class="cbm-icon cbm-star' + (th.starred ? ' on' : '') + '" data-g="' + (th.starred ? 'unstar' : 'star') + '" title="' + (th.starred ? 'Remove star' : 'Star') + '">' + ic(th.starred ? 'star' : 'starb') + '</button>' +
-				'<span class="sp"></span><span class="cbm-chip acct" title="This conversation is in this account">' + esc(th.acct) + '</span>' + navHtml() + '</div>' +
+				fireHtml('threadTools', th) + '<span class="sp"></span><span class="cbm-chip acct" title="This conversation is in this account">' + esc(th.acct) + '</span>' + navHtml() + '</div>' +
 				'<div class="cbm-scroll"><div class="cbm-view"><h1>' + esc(ms[0].subject || '(no subject)') + '</h1>' +
 				ms.map(function (m, i) { return gCard(m, i, fi >= 0 ? i === fi : (i === last || m.unread)); }).join('') +
 				'<div class="cbm-actions">' + (SET().reply === 'all' && many ? rAll + rOne : rOne + rAll) +
-				'<button type="button" class="cbm-btn2" data-act="forward">' + ic('fwd') + 'Forward</button></div></div></div>';
+				'<button type="button" class="cbm-btn2" data-act="forward">' + ic('fwd') + 'Forward</button>' + fireHtml('threadActions', th) + '</div></div></div>';
 			ms.forEach(function (m, i) { var f = $('.cbm-gm[data-i="' + i + '"] iframe'); if (f) fillFrame(f, m.html); });
 			if (fi > 0) { var fc = $('.cbm-gm[data-i="' + fi + '"]'); if (fc) { fc.classList.add('cbm-focus'); setTimeout(function () { fc.scrollIntoView({ block: 'start' }); }, 40); } }
 			var mineL = mineList(), lastIn = ms.slice().reverse().filter(function (x) { return !x.sent; })[0];
 			var who = lastIn ? people(lastIn.reply_to || lastIn.from)[0] : people(ms[last].to).filter(function (p) { return mineL.indexOf(p.email.toLowerCase()) < 0; })[0];
 			if (who && who.email && mineL.indexOf(who.email.toLowerCase()) < 0) personPanel(who.email.toLowerCase());
 			markRemind();
+			fire('thread', th, $('.cbm-view', main));
 			if (ms.some(function (m) { return m.unread; })) {
 				if (wasPeek) gModify(th.acct, th.id, 'read').catch(function () {}); // it was fetched ahead without marking it read
+				else gDups(th.acct, th.id, 'read');
 				ms.forEach(function (m) { m.unread = false; });
 				Object.keys(S.gcache).forEach(function (ck) { S.gcache[ck].items.forEach(function (t) { if (t.acct === th.acct && t.id === th.id) t.unread = false; }); });
 				if (S.gunread) { S.gunread--; renderBoxes(); setDocTitle(); }
+				fire('gread', th.acct + '/' + th.id);
 			}
 			prefetch();
 		}).catch(function (e) { if (!quiet) main.querySelector('.cbm-scroll').innerHTML = '<div class="cbm-empty">' + esc(e.message) + '</div>'; });
 	}
+	/** The same email in another of our accounts is shown as one row, so it follows what happens to that row. */
+	function gDups(acct, id, action) { var it = gItem(acct + '/' + id); ((it && it.dups) || []).forEach(function (x) { post('g/modify', { acct: x.acct, id: x.id, action: action }).catch(function () {}); }); }
+	/** Take a conversation out of the kept lists right away: deleted = everywhere, archived = Inbox only. */
+	function gDrop(key, all) { Object.keys(S.gcache).forEach(function (k) { var c = S.gcache[k]; if (all || /^inbox\|[^|]*\|[^|]*\|\|/.test(k)) c.items = (c.items || []).filter(function (t) { return t.acct + '/' + t.id !== key; }); }); }
 	function gModify(acct, id, action) {
+		gDups(acct, id, action);
 		return api('g/modify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acct: acct, id: id, action: action }) });
 	}
 	function threadAction(a) {
@@ -2228,8 +2393,12 @@
 		gModify(th.acct, th.id, a).then(function () {
 			if (a === 'star' || a === 'unstar') { openThread(th.acct, th.id, true); return; }
 			var label = { archive: 'Conversation archived.', trash: 'Conversation moved to Trash.', unread: 'Marked as unread.', inbox: 'Moved to Inbox.', untrash: 'Moved out of Trash.' }[a];
-			location.hash = '';
-			toast(label, undo ? 'Undo' : '', function () { gModify(th.acct, th.id, undo).then(function () { loadList(true); }); });
+			var i = navPos(), nx = $('#cbm-read') && i > -1 && (a === 'trash' || a === 'archive') && (S.nav[i + 1] || S.nav[i - 1]), key = th.acct + '/' + th.id;
+			if (a === 'archive' || a === 'trash') gDrop(key, a === 'trash');
+			delete S.tcache[key];
+			location.hash = nx || ''; // split view goes on to the next one
+			if (nx) loadList(true);
+			toast(label, undo ? 'Undo' : '', function () { gModify(th.acct, th.id, undo).then(function () { return a === 'trash' && th.inbox ? gModify(th.acct, th.id, 'inbox') : 0; }).then(function () { S.gcache = {}; loadList(true); }); });
 		}).catch(function (e) { toast(e.message); });
 	}
 	function fromFor(acct) {
@@ -2331,7 +2500,7 @@
 		var i = navPos(), h = i < 0 ? null : S.nav[i + d];
 		if (!h) { if (i > -1) toast(d > 0 ? 'That was the last one in this list.' : 'That was the first one in this list.'); return false; }
 		var nf = S.box === 'activity' && S.navFocus && S.navFocus[h]; if (nf) { S.focusMsg = nf.msg; if (nf.at) S.focusAt = nf.at; }
-		var v = $('#cbm-main .cbm-view');
+		var v = $('.cbm-view');
 		if (v) { v.style.transition = ''; v.style.transform = 'translateX(' + (d > 0 ? -40 : 40) + 'px)'; v.style.opacity = '0'; }
 		var t = h.match(/^t\/([^\/]+)\/(.+)$/);
 		location.hash = t ? 't/' + encodeURIComponent(t[1]) + '/' + t[2] : h;
@@ -2346,6 +2515,7 @@
 	function swipeOn(root) {
 		if (!root || root.cbmSwipe) return;
 		root.cbmSwipe = 1;
+		if (root.nodeType === 9) root.addEventListener('keydown', function (e) { fire('key', e); }); // shortcuts go on working after a click in the message
 		var x0, y0, t0, live, dx, wide;
 		root.addEventListener('touchstart', function (e) {
 			if (!S.view || CW || e.touches.length !== 1 || $('.cbm-dlg')) { live = false; return; }
@@ -2365,14 +2535,14 @@
 		}, { passive: true });
 	}
 	function drag(dx) {
-		var v = $('#cbm-main .cbm-view'); if (!v) return;
+		var v = $('.cbm-view'); if (!v) return;
 		v.style.transition = dx ? 'none' : '';
 		v.style.transform = dx ? 'translateX(' + Math.round(dx * 0.45) + 'px)' : '';
 		v.style.opacity = dx ? String(Math.max(0.4, 1 - Math.abs(dx) / 500)) : '';
 	}
 
 	/* ---------- Activity: every open / click / delivery / unsubscribe / send, newest first ---------- */
-	var ATYPES = [['all', 'All'], ['open', 'Opens'], ['click', 'Clicks'], ['delivery', 'Delivery'], ['sent', 'Sent'], ['you', 'Your actions']];
+	var ATYPES = [['all', 'All'], ['open', 'Opens'], ['click', 'Clicks'], ['reply', 'Replies'], ['confirmed', 'Confirmed'], ['delivery', 'Delivery'], ['sent', 'Sent'], ['you', 'My activity']];
 	function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
 	function relTime(iso) {
 		var s = Math.round((Date.now() - dt(iso)) / 1000);
@@ -2390,8 +2560,11 @@
 	function actRow(x) {
 		var b = pl('<b>' + esc(x.who || 'Someone') + '</b>', x.email, true), subj = x.subject ? '<span class="s">“' + esc(x.subject) + '”</span>' : '', ic1, cls, txt;
 		var many = function (w) { return x.n > 1 ? w + ' <b>' + x.n + ' people</b>' : w + ' ' + b; };
-		if (x.type === 'open') { ic1 = 'eye'; cls = 'o'; txt = b + ' opened ' + subj + (x.client ? ' <small>' + esc(x.client) + '</small>' : ''); }
-		else if (x.type === 'click') { ic1 = 'link'; cls = 'c'; txt = b + ' clicked ' + (host(x.url) ? '<span class="u">' + esc(host(x.url)) + '</span>' : 'a link') + ' in ' + subj; }
+		var real = ['human', 'proxy', 'confirmed'].indexOf(clsOf(x)) > -1, aft = x.sec != null ? ' <small>' + esc(ago(x.sec)) + ' after sending</small>' : '';
+		if (x.type === 'open') { ic1 = 'eye'; cls = real ? 'o' : ''; txt = b + (real ? (x.first ? ' likely opened ' : ' likely opened again: ') : ': pictures loaded in ') + subj + (x.client ? ' <small>' + esc(x.client) + '</small>' : '') + (x.first ? ' <small>first detected open,</small>' + aft : ''); }
+		else if (x.type === 'click') { ic1 = 'link'; cls = 'c'; txt = b + ' clicked ' + (host(x.url) ? '<span class="u">' + esc(host(x.url)) + '</span>' : 'a link') + ' in ' + subj + aft; }
+		else if (x.type === 'reply') { ic1 = 'reply'; cls = 'o'; txt = b + ' replied to ' + subj + aft; }
+		else if (x.type === 'response') { ic1 = 'check'; cls = 'o'; txt = b + (x.changed ? ' changed the answer to' : ' answered') + ' “' + esc(x.label) + '” in ' + subj; }
 		else if (x.type === 'delivered') { ic1 = 'check'; cls = 'd'; txt = many('Delivered to') + ' — ' + subj; }
 		else if (x.type === 'bounce') { ic1 = 'error'; cls = 'x'; txt = many('Bounced:') + ' — ' + subj + (x.note ? ' <small>' + esc(x.note) + '</small>' : ''); }
 		else if (x.type === 'reject') { ic1 = 'error'; cls = 'x'; txt = many('Rejected:') + ' — ' + subj; }
@@ -2399,12 +2572,12 @@
 		else if (x.type === 'delayed') { ic1 = 'clock'; cls = 'w'; txt = many('Delivery delayed for') + ' — ' + subj; }
 		else if (x.type === 'unsubscribe') { ic1 = 'error'; cls = 'w'; txt = b + ' unsubscribed' + (subj ? ' from ' + subj : ''); }
 		else if (x.type === 'resubscribe') { ic1 = 'check'; cls = 'd'; txt = b + ' resubscribed'; }
-		else if (x.type === 'sent') { ic1 = 'send'; cls = 's'; txt = 'You sent ' + subj + ' to ' + (x.n > 1 ? '<b>' + x.n + ' people</b>' : b) + (x.failed ? ' <span class="cbm-chip bad">' + x.failed + ' not sent</span>' : ''); }
+		else if (x.type === 'sent') { ic1 = 'send'; cls = 's'; txt = 'You sent ' + subj + ' to ' + (x.n > 1 ? '<b>' + x.n + ' people</b>' : b) + (x.waiting ? ' <span class="cbm-chip">Sending…</span>' : '') + (x.failed > (x.unsure || 0) ? ' <span class="cbm-chip bad">' + (x.failed - (x.unsure || 0)) + ' not sent</span>' : '') + (x.unsure ? ' <span class="cbm-chip warn" title="' + UNSENT + '">' + x.unsure + ' not confirmed</span>' : '') + (x.noopen ? ' <span class="cbm-chip gray">Open tracking off</span>' : '') + (x.noclick ? ' <span class="cbm-chip gray">Link tracking off</span>' : ''); }
 		else if (x.type === 'action') { var A = actText(x); ic1 = A[0]; cls = x.ok ? A[1] : 'x'; txt = A[2]; }
-		else { ic1 = 'pulse'; cls = 'd'; txt = b + ' ' + esc(x.type); }
-		if (x.place) txt += ' <small class="pl">' + esc(x.place) + '</small>';
-		if (x.times > 1) txt += ' <small>' + x.times + '×</small>';
-		var maybe = x.verdict === 'unsure' ? ' <span class="cbm-chip warn" title="' + esc(x.reason || 'Could be the person or a security scanner') + '">maybe</span>' : x.verdict === 'auto' ? ' <span class="cbm-chip gray" title="' + esc(x.reason || '') + '">automated</span>' : '';
+		else { var xr = fire('actRow', x, b, subj)[0] || ['pulse', 'd', b + ' ' + esc(x.type)]; ic1 = xr[0]; cls = xr[1]; txt = xr[2]; } // add-ons: [icon, color class, html]
+		if (x.place) txt += ' <small class="pl" title="Approximate network location">' + esc(x.place) + '</small>';
+		if (x.times > 1) txt += ' <button type="button" class="cbm-chip cbm-axp" data-axp="' + esc(x.key) + '" aria-expanded="' + !!(S.axp || {})[x.key] + '" title="' + ((S.axp || {})[x.key] ? 'Hide' : 'Show') + ' each one">' + x.times + '×</button>';
+		var maybe = (x.type === 'open' || x.type === 'click') && (x.final === 0 || !real) ? ' <span class="cbm-chip ' + clsText(x)[0] + '" title="' + esc(x.reason || clsText(x)[2]) + '">' + clsText(x)[1] + '</span>' : '';
 		var isNew = x.new || (S.anew && S.anew[x.key]);
 		return '<div class="cbm-arow' + (isNew ? ' new' : '') + (x.verdict === 'auto' ? ' auto' : '') + '" data-batch="' + x.batch + '" data-msg="' + (x.msg || 0) + '"' + (x.th ? ' data-th="' + esc(x.th.join('|')) + '"' : x.thread && x.acct && x.kind !== 'g_trash' ? ' data-gt="' + esc(x.acct + '|' + x.thread) + '"' : '') + ' tabindex="0" title="' + esc(fmt(x.at, 1)) + (x.email ? ' · ' + esc(x.email) : '') + '">' +
 			'<span class="ai ' + cls + '">' + ic(ic1) + '</span><span class="at">' + (isNew ? '<i class="cbm-dot"></i>' : '') + txt + maybe + '</span><time>' + esc(relTime(x.at)) + '</time></div>';
@@ -2428,10 +2601,10 @@
 		else if (k === 'resend') r = ['send', 'd', you + ' made a resend draft of ' + s + (x.detail ? ' for <b>' + esc(x.detail) + '</b> who didn’t open it' : '')];
 		else if (k === 'nudge') r = ['send', 'd', you + ' made a nudge draft of ' + s + (x.detail ? ' for <b>' + esc(x.detail) + '</b> regulars who missed it' : '')];
 		else if (/^g_/.test(k)) {
-			var v = { g_archive: ['archive', 'archived'], g_inbox: ['inbox', 'moved to Inbox'], g_trash: ['trash', 'deleted'], g_untrash: ['inbox', 'restored'], g_unread: ['unread', 'marked unread'], g_star: ['star', 'starred'], g_unstar: ['star', 'unstarred'] }[k] || ['pulse', k.slice(2)];
-			r = [v[0], 'd', you + ' ' + v[1] + ' ' + (s || 'a conversation') + (w ? ' from ' + w : '') + ga];
+			var v = { g_archive: ['archive', 'archived'], g_inbox: ['inbox', 'moved to Inbox'], g_trash: ['trash', 'deleted'], g_untrash: ['inbox', 'restored'], g_unread: ['unread', 'marked unread'], g_star: ['star', 'starred'], g_unstar: ['star', 'unstarred'], g_label: ['tag', 'changed the labels of'] }[k] || ['pulse', k.slice(2)];
+			r = [v[0], 'd', you + ' ' + v[1] + ' ' + (s || (+x.detail > 1 ? esc(x.detail) + ' conversations' : 'a conversation')) + (w ? ' from ' + w : '') + ga];
 		}
-		else if (k === 'snooze') r = ['snooze', 'd', you + ' snoozed ' + s + (w ? ' from ' + w : '') + ' until' + when(x.detail)];
+		else if (k === 'snooze') r = ['snooze', 'd', you + ' snoozed ' + (s || 'some conversations') + (w ? ' from ' + w : '') + ' until' + when(x.detail)];
 		else if (k === 'unsnooze') r = ['snooze', 'd', you + ' unsnoozed ' + (s || 'a conversation')];
 		else if (k === 'followup') r = ['alarm', 'd', you + ' set a follow-up reminder for ' + s + (w ? ' to ' + w : '') + (/^\d+$/.test(x.detail) ? ' in ' + esc(x.detail) + ' days' : '')];
 		else if (k === 'followup_cancel') r = ['alarm', 'd', you + ' cancelled a follow-up reminder' + (s ? ' for ' + s : '')];
@@ -2443,8 +2616,8 @@
 		else if (k === 'person') r = ['person', 'd', you + ' saved the name ' + w + (x.detail ? ' for ' + esc(x.detail) : '')];
 		else if (k === 'note') r = ['edit', 'd', you + ' saved a note on ' + w];
 		else if (k === 'note_del') r = ['edit', 'd', you + ' removed the note on ' + w];
-		else if (k === 'people_hide') r = ['person', 'w', you + ' hid ' + w + ' from People'];
-		else if (k === 'people_unhide') r = ['person', 'd', you + ' brought back ' + w + ' in People'];
+		else if (k === 'people_hide') r = ['person', 'w', you + ' hid ' + w + ' from Engagement'];
+		else if (k === 'people_unhide') r = ['person', 'd', you + ' brought back ' + w + ' in Engagement'];
 		else if (k === 'unsub_remove') r = ['check', 'd', you + ' removed ' + w + ' from Unsubscribed (they can get emails again)'];
 		else if (k === 'acct_remove') r = ['acct', 'w', you + ' disconnected the account ' + w];
 		else r = ['pulse', 'd', you + ' ' + esc(k)];
@@ -2460,6 +2633,27 @@
 		S.focusMsg = +row.dataset.msg || 0;
 		if (+row.dataset.batch) location.hash = 'm' + row.dataset.batch;
 	}
+	/** The filter row of the Activity page. */
+	function afHtml() {
+		var f = S.af || {}, froms = (S.boot.from || []).map(emailOf).filter(function (x, i, a) { return a.indexOf(x) === i; });
+		return '<form class="cbm-afil"><label>Person <input type="search" name="who" value="' + esc(f.who || '') + '" placeholder="Name or address"></label>' +
+			(froms.length > 1 ? '<label>Sent from <select name="acct"><option value="">Any address</option>' + froms.map(function (x) { return '<option' + (f.acct === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' : '') +
+			'<label>From <input type="date" name="d1" value="' + esc(f.d1 || '') + '"></label><label>To <input type="date" name="d2" value="' + esc(f.d2 || '') + '"></label>' +
+			'<label class="ck" title="Also show opens and clicks made by security scanners and mail filters"><input type="checkbox" data-act="aauto"' + (S.aauto ? ' checked' : '') + '>Show automated</label>' +
+			'<label class="ck" title="One line for each open and click, instead of one line for repeats"><input type="checkbox" name="every"' + (S.aevery ? ' checked' : '') + '>Show every repeat</label>' +
+			(S.afq ? '<button type="button" class="cbm-btn2 sm" data-afclear>Clear</button>' : '') + '</form>';
+	}
+	function afSet() {
+		var f = S.af || {}, u = function (d, add) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2] + add).toISOString().slice(0, 19).replace('T', ' '); };
+		S.afq = (f.who ? '&who=' + encodeURIComponent(f.who) : '') + (f.acct ? '&acct=' + encodeURIComponent(f.acct) : '') + (f.d1 ? '&since=' + encodeURIComponent(u(f.d1, 0)) : '') + (f.d2 ? '&until=' + encodeURIComponent(u(f.d2, 1)) : '');
+		S.acts = null; S.anext = null; loadActivity();
+	}
+	app.addEventListener('change', function (e) {
+		var fm = e.target.closest('.cbm-afil'); if (!fm || e.target.dataset.act) return;
+		if (e.target.name === 'every') { S.aevery = e.target.checked; loadActivity(true); return; }
+		S.af = S.af || {}; S.af[e.target.name] = e.target.value.trim(); afSet();
+	});
+	app.addEventListener('submit', function (e) { if (e.target.classList.contains('cbm-afil')) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); } });
 	function loadActivity(quiet, more) {
 		S.view = null; S.msg = null; renderBoxes();
 		S.atype = S.atype || 'all'; S.anew = S.anew || {};
@@ -2467,14 +2661,17 @@
 		var draw = function () {
 			var list = S.acts || [], q = (S.q || '').toLowerCase(), last = '', h = '';
 			if (q) list = list.filter(function (x) { return (x.who + ' ' + (x.email || '') + ' ' + (x.subject || '') + ' ' + (x.url || '') + ' ' + (x.error || '') + ' ' + (x.kind || '')).toLowerCase().indexOf(q) > -1; });
-			// the same person opening/clicking the same email again within 30 minutes: one line with "2×"
-			var grp = {}, rows = [];
+			// repeats of the same person, email and kind on one day: one line with "3×" that opens to show each one
+			var grp = {}, rows = []; S.axp = S.axp || {};
 			list.forEach(function (x) {
-				var k = x.msg && (x.type === 'open' || x.type === 'click') ? x.msg + '|' + x.type + '|' + x.verdict : '', g = k && grp[k];
-				if (g && dt(g.at) - dt(x.at) < 1800000) { g.times = (g.times || 1) + 1; if (x.new || S.anew[x.key]) g.new = true; return; }
-				var y = Object.assign({}, x); if (k) grp[k] = y; rows.push(y);
+				var k = !S.aevery && x.msg && (x.type === 'open' || x.type === 'click') ? [x.msg, x.type, clsOf(x), x.type === 'click' ? x.url : '', x.final === 0 ? 0 : 1, dt(x.at).toDateString()].join('|') : '', g = k && grp[k];
+				if (g) { g.times++; g.sub.push(x); if (x.new || S.anew[x.key]) g.new = true; if (x.first) { g.first = true; g.sec = x.sec; } return; }
+				var y = Object.assign({}, x, { times: 1, sub: [x] }); if (k) grp[k] = y; rows.push(y);
 			});
-			rows.forEach(function (x) { var d = dayHead(x.at); if (d !== last) { h += '<div class="cbm-aday">' + esc(d) + '</div>'; last = d; } h += actRow(x); });
+			rows.forEach(function (x) {
+				var d = dayHead(x.at); if (d !== last) { h += '<div class="cbm-aday">' + esc(d) + '</div>'; last = d; } h += actRow(x);
+				if (x.times > 1 && S.axp[x.key]) h += '<div class="cbm-asub">' + x.sub.map(function (y) { return '<div><time>' + esc(dt(y.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })) + '</time><span>' + (y.first ? 'First detected open' : y.type === 'click' ? 'Click' : 'Open') + (y.client ? ' · ' + esc(y.client) : '') + (y.place ? ' · ' + esc(y.place) : '') + '</span></div>'; }).join('') + '</div>';
+			});
 			// ‹ › / j k / swipe walk through what is listed here, each email once
 			S.nav = []; S.navFocus = {};
 			rows.forEach(function (x) { var hk = x.th && x.th.length === 3 ? 't/' + x.th[0] + '/' + x.th[1] : +x.batch ? 'm' + x.batch : ''; if (!hk || S.navFocus[hk]) return; S.navFocus[hk] = { msg: x.msg || 0, at: x.th && x.th.length === 3 ? x.th[2] : null }; S.nav.push(hk); });
@@ -2483,13 +2680,13 @@
 				'<span class="cbm-seg">' + ATYPES.map(function (a) { return '<button type="button" class="' + (S.atype === a[0] ? 'on' : '') + '" data-atype="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</span>' +
 				'<span class="sp"></span>' + (q ? '<span>Matching “' + esc(S.q) + '”</span>' : '') +
 				(newN ? '<span class="cbm-anew">' + newN + ' new</span>' : '') +
-				'<label class="cbm-sep" title="Also show opens and clicks made by security scanners and mail filters"><input type="checkbox" data-act="aauto"' + (S.aauto ? ' checked' : '') + '>Show automated</label></div>' +
-				'<div class="cbm-scroll cbm-alist">' + (h || '<div class="cbm-empty">' + ic('pulse') + (q ? 'Nothing matched your search.' : 'No activity yet.') + '</div>') +
+				'<button type="button" class="cbm-btn2 sm" data-afopen aria-expanded="' + !!S.afshow + '">Filter' + (S.afq || S.aauto || S.aevery ? ' (on)' : '') + '</button></div>' + (S.afshow ? afHtml() : '') +
+				'<div class="cbm-scroll cbm-alist">' + (h || '<div class="cbm-empty">' + ic('pulse') + (q || S.afq ? 'Nothing matched your search.' : 'No activity yet.') + '</div>') +
 				(S.anext && !q ? '<div class="cbm-older"><button type="button" class="cbm-btn2 sm" data-act="amore">Show older activity</button></div>' : '') + '</div>';
 		};
 		if (!S.acts && !quiet) main.innerHTML = '<div class="cbm-bar"></div><div class="cbm-scroll"><div class="cbm-empty">Loading…</div></div>';
 		else if (S.acts && !more) draw();
-		var url = 'activity?type=' + S.atype + (S.aauto ? '&auto=1' : '') + (more && S.anext ? '&before=' + encodeURIComponent(S.anext) : '');
+		var url = 'activity?type=' + S.atype + (S.afq || '') + (S.aauto ? '&auto=1' : '') + (more && S.anext ? '&before=' + encodeURIComponent(S.anext) : '');
 		return api(url).then(function (d) {
 			if (S.box !== 'activity' || S.view || seq !== lSeq) return;
 			d.items.forEach(function (x) { if (x.new) S.anew[x.key] = 1; }); // stays highlighted while you are on this page
@@ -2508,23 +2705,40 @@
 	}
 
 	/* ---------- routing + events ---------- */
+	/* Split view (Settings, wide screens only): the list stays on the left and what you open shows in #cbm-read on the right.
+	   Then S.view and the list are both alive, so lists must not clear S.view themselves. */
+	function split() { return +SET().split === 1 && window.innerWidth >= 1100 && (isG(S.box) || BOXES.some(function (b) { return b[0] === S.box; })); }
+	function rpane() { return $('#cbm-read') || $('#cbm-main'); }
+	function paneEmpty() { var r = $('#cbm-read'); if (r) r.innerHTML = '<div class="cbm-empty">' + ic('mail') + 'Choose an email to read it here.</div>'; }
+	function splitSet() {
+		var on = split(), r = $('#cbm-read'), main = $('#cbm-main');
+		if (on === !!r) return on;
+		app.classList.toggle('split', on);
+		if (on) { r = document.createElement('section'); r.id = 'cbm-read'; r.className = 'cbm-main'; r.setAttribute('aria-label', 'Reading'); main.parentNode.insertBefore(r, main.nextSibling); paneEmpty(); } else r.remove();
+		main.innerHTML = '';
+		return on;
+	}
 	function route() {
 		var h = location.hash, m = h.match(/^#m(\d+)$/), t = h.match(/^#t\/([^\/]+)\/([0-9a-f]+)$/i);
 		if (h === '#accounts') { history.replaceState(null, '', location.pathname + location.search); loadList(); acctDlg(); return; }
-		if (m) openMsg(+m[1]); else if (t) openThread(decodeURIComponent(t[1]), t[2]); else loadList();
+		var sp = splitSet();
+		if (!m && !t) { if (sp) { S.view = S.msg = S.thread = null; paneEmpty(); } loadList(); return; }
+		if (m) openMsg(+m[1]); else openThread(decodeURIComponent(t[1]), t[2]);
+		if (sp && !$('#cbm-main > .cbm-bar')) loadList();
 	}
 	app.addEventListener('click', function (e) {
 		var t;
-		if ((t = e.target.closest('[data-box]'))) { drawer(false); if (t.dataset.box !== 'activity' || S.box !== 'activity') { S.acts = null; S.anew = {}; } S.box = t.dataset.box; S.page = 1; S.gpt = []; store('cbm-box', S.box); if (location.hash) location.hash = ''; else loadList(); return; }
+		if ((t = e.target.closest('[data-box]'))) { drawer(false); if (t.dataset.box !== 'activity' || S.box !== 'activity') { S.acts = null; S.anew = {}; S.af = {}; S.afq = ''; } S.box = t.dataset.box; S.page = 1; S.gpt = []; store('cbm-box', S.box); if (location.hash) location.hash = ''; else loadList(); return; }
 		if ((t = e.target.closest('[data-star]'))) {
 			var p = t.dataset.star.split('/'), on = t.classList.contains('on');
 			t.classList.toggle('on', !on); t.innerHTML = ic(on ? 'starb' : 'star');
+			var si = gItem(t.dataset.star); if (si) si.starred = !on;
 			gModify(p[0], p[1], on ? 'unstar' : 'star').catch(function (er) { toast(er.message); });
 			return;
 		}
 		if ((t = e.target.closest('[data-ddel]'))) {
 			var did = t.closest('[data-did]').dataset.did;
-			if (confirm('Discard this draft?')) api('drafts/' + did, { method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } }).then(function (d) { S.draftCount = d.count; if (CW && String(CW.draftId) === did) { CW.discarded = true; closeCW(true); } loadList(true); toast('Draft discarded.'); }).catch(function (er) { toast(er.message); });
+			if (confirm('Discard this draft?')) api('drafts/' + did, { method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } }).then(function (d) { S.draftCount = d.count; CWS.slice().forEach(function (c) { if (String(c.draftId) === did) { c.discarded = true; cwDrop(c); } }); loadList(true); toast('Draft discarded.'); }).catch(function (er) { toast(er.message); });
 			return;
 		}
 		if ((t = e.target.closest('.cbm-drow'))) { openDraft(+t.dataset.did); return; }
@@ -2533,10 +2747,13 @@
 		if (e.target.closest('[data-act="sback"]')) { loadSched(); return; }
 		if ((t = e.target.closest('[data-tw]'))) { twWrite(+t.dataset.tw); return; }
 		if (e.target.closest('.cbm-twrow')) return;
+		if ((t = e.target.closest('[data-axp]'))) { S.axp[t.dataset.axp] = !S.axp[t.dataset.axp]; loadActivity(true); return; }
+		if (e.target.closest('[data-afopen]')) { S.afshow = !S.afshow; loadActivity(true); return; }
+		if (e.target.closest('[data-afclear]')) { S.af = {}; afSet(); return; }
 		if ((t = e.target.closest('.cbm-arow'))) { var sc1 = $('#cbm-main .cbm-scroll'); S.listTop = sc1 ? sc1.scrollTop : 0; actGo(t); return; }
 		if ((t = e.target.closest('[data-pview]'))) { S.pview = t.dataset.pview; loadPeople(); return; }
 		if ((t = e.target.closest('[data-phide]'))) { var ph = (S.pitems || [])[+t.dataset.phide]; if (!ph) return; var hj = function (undo) { return api('people-hide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: ph.email, undo: undo ? 1 : 0 }) }); };
-			hj(false).then(function () { S.lcache['people|top'] = S.lcache['people|cooling'] = null; loadPeople(true); toast((ph.name || ph.email) + ' won’t show in People.', 'Undo', function () { hj(true).then(function () { S.lcache['people|top'] = S.lcache['people|cooling'] = null; loadPeople(true); }); }); }).catch(function (er) { toast(er.message); }); return; }
+			hj(false).then(function () { S.lcache['people|top'] = S.lcache['people|cooling'] = null; loadPeople(true); toast((ph.name || ph.email) + ' won’t show in Engagement.', 'Undo', function () { hj(true).then(function () { S.lcache['people|top'] = S.lcache['people|cooling'] = null; loadPeople(true); }); }); }).catch(function (er) { toast(er.message); }); return; }
 		if ((t = e.target.closest('[data-pwrite]'))) { var pi = (S.pitems || [])[+t.dataset.pwrite]; if (pi) compose({ to: [{ email: pi.email, name: pi.name || '' }] }); return; }
 		if (e.target.closest('[data-pwall]')) { compose({ to: (S.pitems || []).filter(function (x) { return !x.unsub; }).map(function (x) { return { email: x.email, name: x.name || '' }; }) }); return; }
 		if ((t = e.target.closest('[data-tbox]'))) { S.box = t.dataset.tbox; S.page = 1; store('cbm-box', S.box); loadList(); return; }
@@ -2570,7 +2787,7 @@
 		if ((t = e.target.closest('[data-act]'))) {
 			var a = t.dataset.act;
 			if (a === 'refresh') { if (S.box === 'reports') loadReports(); else if (S.box === 'activity') { S.acts = null; loadActivity(); } else loadList(); }
-			if (a === 'older' || a === 'daysall') { S.older = true; S.page = 1; store('cbm-older', '1'); loadList(); }
+			if ((a === 'older' && !t.closest('.cbm-bar')) || a === 'daysall') { S.older = true; S.page = 1; store('cbm-older', '1'); loadList(); }
 			if (a === 'days7') { S.older = false; S.page = 1; store('cbm-older', ''); loadList(); }
 			if (a === 'prev') { S.page--; loadList(); }
 			if (a === 'next') { S.page++; loadList(); }
@@ -2586,38 +2803,25 @@
 			if (a === 'gprev') { S.gpt.pop(); loadG(); }
 			if (a === 'gun' || a === 'gall') { S.gun = a === 'gun'; S.gpt = []; loadG(); }
 			if (a === 'newer') navGo(-1);
-			if (a === 'older') navGo(1);
+			if (a === 'older' && t.closest('.cbm-bar')) navGo(1);
 			if (a === 'gnext' && S.gnext) { S.gpt.push(S.gnext); loadG(); }
 		}
 	});
-	app.addEventListener('keydown', function (e) { var ar = e.target.closest && e.target.closest('.cbm-arow'); if (ar && e.key === 'Enter') actGo(ar); });
+	app.addEventListener('keydown', function (e) { var ar = e.target.closest && e.target.closest('.cbm-arow'); if (ar && e.key === 'Enter' && !e.target.closest('button, a')) actGo(ar); });
 	app.addEventListener('keydown', function (e) { var r = e.target.closest && e.target.closest('.cbm-row:not(.cbm-urow):not(.cbm-prow):not(.cbm-krow)'); if (r && e.key === 'Enter') location.hash = r.dataset.t ? 't/' + r.dataset.t : 'm' + r.dataset.id; });
 	app.addEventListener('change', function (e) { if (e.target.classList.contains('cbm-acsel')) { S.acct = e.target.value; S.gpt = []; loadG(); } });
 	app.addEventListener('change', function (e) { if (e.target.classList.contains('cbm-bgroup')) { S.bgroup = e.target.value; S.bpage = 1; loadContacts(); } }); // 2.4.0 Contacts: one group
 	app.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('.cbm-krow'); if (b && e.key === 'Enter' && e.target === b) bookClick({ target: b }); });
 	app.addEventListener('keydown', function (e) {
-		if (e.target.id === 'cbm-q' && e.key === 'Enter') { S.q = e.target.value.trim(); S.page = 1; S.gpt = []; if (location.hash) location.hash = ''; else loadList(); }
+		if (e.target.id === 'cbm-q' && e.key === 'Enter') { S.q = e.target.value.trim(); S.page = 1; S.gpt = []; if (S.q && !isG(S.box) && ['contacts', 'gfiles'].indexOf(S.box) < 0 && !BOXES.some(function (b) { return b[0] === S.box; })) S.box = hasG() ? 'inbox' : 'sent'; if (location.hash) location.hash = ''; else loadList(); }
 	});
 	app.addEventListener('search', function (e) { if (e.target.id === 'cbm-q' && !e.target.value && S.q) { S.q = ''; S.page = 1; S.gpt = []; loadList(); } }, true);
-	document.addEventListener('keydown', function (e) {
-		var tag = (e.target.tagName || '').toLowerCase();
-		if (e.ctrlKey || e.metaKey || e.altKey || tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable || $('.cbm-dlg')) return;
-		if (e.key === 'c') { e.preventDefault(); compose(); }
-		if (e.key === '/') { e.preventDefault(); var qi = $('#cbm-q'); if (qi) qi.focus(); }
-		if (S.view && !CW && (e.key === 'j' || e.key === 'k')) { e.preventDefault(); navGo(e.key === 'j' ? 1 : -1); }
-		if (S.view === 't' && S.thread && !CW) {
-			if (e.key === 'r') { e.preventDefault(); replyTo(SET().reply === 'all' ? 'replyall' : 'reply'); }
-			if (e.key === 'a') { e.preventDefault(); replyTo('replyall'); }
-			if (e.key === 'f') { e.preventDefault(); replyTo('forward'); }
-			if (e.key === 'e' && S.thread.inbox) threadAction('archive');
-			if (e.key === '#') threadAction('trash');
-		}
-	});
+	document.addEventListener('keydown', function (e) { fire('key', e); }); // shortcuts: mod-gx.js
 	window.addEventListener('hashchange', route);
 	/* installed app only. The first screen
 	   sits on a copy of itself marked {cbmGuard} (an email opened at start gets the list under it, then the copy under that). Back from
 	   the first screen lands on the copy: same address, so route() does nothing and leaveAsk() opens. Nothing is under the copy, so Back
-	   again (or "Close app") leaves. Back with the menu, a dialog or an empty New message open just closes that. */
+	   again leaves. Back with the menu, a dialog or an empty New message open just closes that. */
 	function leaveGuard() {
 		var base = location.pathname + location.search, h = location.hash;
 		history.replaceState({ cbmGuard: 1 }, '', base);
@@ -2638,13 +2842,18 @@
 		});
 	}
 	function leaveAsk() {
-		var draft = CW && hasContent();
+		if (!(CW && hasContent())) { // nothing to lose: a small line for 3 seconds
+			var n = document.createElement('div'); n.className = 'cbm-leave cbm-leave-line'; n.setAttribute('role', 'status');
+			n.textContent = 'Click back again to exit';
+			app.appendChild(n);
+			setTimeout(function () { if (n.isConnected) { n.remove(); history.forward(); } }, 3000);
+			return;
+		}
 		var d = document.createElement('div'); d.className = 'cbm-dlg cbm-leave';
 		d.innerHTML = '<div role="alertdialog" aria-modal="true" aria-labelledby="cbm-leave-h">' +
-			(draft ? '<h2 id="cbm-leave-h">This email isn’t sent yet</h2><p class="cbm-leave-p">If Chabad Mail closes now, what you’ve written is lost. Tap Save in the message first to keep it in Drafts.</p>'
-				: '<h2 id="cbm-leave-h">Heading out?</h2><p class="cbm-leave-p">Chabad Mail will close. Opens, clicks and replies keep coming in, and they’ll be waiting when you’re back.</p>') +
-			'<div class="row"><button type="button" class="cbm-btn2" data-leave="go">' + (draft ? 'Close anyway' : 'Close app') + '</button>' +
-			'<button type="button" class="cbm-send" data-leave="stay">' + (draft ? 'Keep writing' : 'Stay') + '</button></div></div>';
+			'<h2 id="cbm-leave-h">This email isn’t sent yet</h2><p class="cbm-leave-p">If Chabad Mail closes now, what you’ve written is lost. Tap Save in the message first to keep it in Drafts.</p>' +
+			'<div class="row"><button type="button" class="cbm-btn2" data-leave="go">Close anyway</button>' +
+			'<button type="button" class="cbm-send" data-leave="stay">Keep writing</button></div></div>';
 		function stay() { d.remove(); document.removeEventListener('keydown', esck); history.forward(); }
 		function esck(e) { if (e.key === 'Escape') stay(); }
 		document.addEventListener('keydown', esck);
@@ -2652,7 +2861,7 @@
 			var b = e.target.closest('[data-leave]');
 			if (e.target === d || (b && b.dataset.leave === 'stay')) { stay(); return; }
 			if (b) {
-				if (CW) { CW.dirty = false; CW.discarded = true; } // they chose to close: no "leave site?" question on top
+				CWS.forEach(function (c) { c.dirty = false; c.discarded = true; c.busy = false; }); // they chose to close: no "leave site?" question on top
 				try { window.close(); } catch (x) {}
 				setTimeout(function () { // the phone did not let the page close itself: one more Back does it
 					d.querySelector('.cbm-leave-p').textContent = 'Press your phone’s Back button once more and Chabad Mail closes.';
@@ -2666,14 +2875,24 @@
 	if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { // a notification was tapped while the app is open
 		if (e.data && e.data.cbm === 'go' && String(e.data.url).indexOf('box=activity') > -1) { S.box = 'activity'; S.acts = null; S.anew = {}; if (location.hash) location.hash = ''; else loadList(); }
 	});
-	window.addEventListener('beforeunload', function (e) { if (CW && (CW.busy || (CW.dirty && hasContent()))) { e.preventDefault(); e.returnValue = ''; } });
+	window.addEventListener('beforeunload', function (e) { if (CWS.some(function (c) { return c.busy || (c.dirty && hasC(c)); })) { e.preventDefault(); e.returnValue = ''; } });
 	setInterval(function () {
 		if (document.visibilityState !== 'visible') return;
+		if (S.view && $('#cbm-read') && !S.q && !(isG(S.box) && S.gpt.length)) loadList(true); // split view: the list goes on refreshing
 		if (S.view === 't' || /^s\d/.test(String(S.view))) return; // thread / scheduled preview: no auto refresh
 		if (S.view) openMsg(S.view, true); else if (!S.q && !(isG(S.box) && S.gpt.length)) loadList(true);
 	}, 60000);
 
-	(C.boot ? Promise.resolve(C.boot) : api('boot')).then(function (b) { // /mail sends the start-up data with the page
+	window.CBMX = {
+		S: S, P: P, C: C, app: app, on: on, fire: fire, api: api, post: post, ic: ic, esc: esc, $: $, store: store, toast: toast, dialog: dialog, fmt: fmt, dt: dt, ago: ago, agoTxt: agoTxt, relTime: relTime, fromNow: fromNow, size: size,
+		SET: SET, chip: chip, clsOf: clsOf, clsText: clsText, dop: dop, trackIcon: trackIcon, money: money, host: host, OWN: OWN, SA: SA, CRMN: CRMN, OUT: OUT, hasG: hasG, isG: isG, emailOf: emailOf, isGmailFrom: isGmailFrom, people: people, mineList: mineList, pl: pl, personPop: personPop, clean: clean, personDlg: personDlg, payload: payload, withCW: withCW, useTpl: useTpl, tplById: tplById,
+		compose: compose, addAddr: addAddr, drawAddr: drawAddr, allAddr: allAddr, showRow: showRow, saveDraft: saveDraft, drawFiles: drawFiles, sigFor: sigFor, replyTo: replyTo, gModify: gModify, threadAction: threadAction,
+		renderBoxes: renderBoxes, loadList: loadList, openThread: openThread, openMsg: openMsg, refreshAll: refreshAll, drawer: drawer, snoozeMenu: snoozeMenu, nextAt: nextAt, isShabbat: isShabbat, noSend: noSend, personInfo: personInfo, heldAt: heldAt, withCW: withCW, tzName: tzName, fmtZ: fmtZ, tzNote: tzNote, fuKey: fuKey, loadFus: loadFus, markRemind: markRemind,
+		split: split, splitSet: splitSet, rpane: rpane, route: route, navGo: navGo, gRender: gRender, gKey: gKey, gItem: gItem, gDrop: gDrop, nameOf: nameOf, setDocTitle: setDocTitle, settingsDlg: function () { settingsDlg(); },
+		box: function (o) { XBOX.push(o); }, get CW() { return CW; }, set CW(v) { CW = v; }
+	};
+	var ready = new Promise(function (ok) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok(); }); // the add-ons load right after this file
+	ready.then(function () { return C.boot || api('boot'); }).then(function (b) { // /mail sends the start-up data with the page
 		C.boot = null;
 		S.boot = b; S.counts = b.counts || {}; S.schedCount = b.scheduled || 0; S.draftCount = b.drafts || 0;
 		var old = store(DRAFT);
@@ -2701,6 +2920,7 @@
 		if (/[?&]compose=1/.test(location.search)) { var to0 = new URLSearchParams(location.search).get('to') || ''; compose(/^[^\s@"<>?&]+@[^\s@"<>?&]+$/.test(to0) ? { to: [{ email: to0, name: '' }] } : undefined); } // app shortcut: New message
 		if (/[?&](box|compose|app)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 		if (isApp()) leaveGuard();
+		fire('ready', b);
 		if (!b.from.length) toast(OWN() ? 'No From address yet: add one in ' + (SA() ? 'Setup' : 'WordPress → Settings → Chabad Mail') + ' → Contacts.' : 'No From addresses were found in CiviCRM, so mail cannot be sent yet.');
 	}).catch(function (e) { app.innerHTML = '<div class="cbm-loading">Mail could not load: ' + esc(e.message) + '</div>'; });
 })();

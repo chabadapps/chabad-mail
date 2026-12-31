@@ -1,0 +1,14 @@
+.jc-dlg > div { width: 560px; }
+.jc-min { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mut); flex: 0 0 auto; }
+.jc-min input { width: 84px !important; max-width: none !important; height: 36px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 0 8px; background: #fff; }
+.jc-geo summary { padding: 10px 0; font-size: 13px; color: var(--blue); cursor: pointer; }
+.jc-next { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--hov); font-size: 13px; }
+.jc-next small { color: var(--mut); }
+.jc-next div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.jc-next div span + span { text-align: right; }
+.jc-next p { margin: 0; }
+.cbm.dark .jc-min input { background: #1b1c1e; color: var(--ink); border-color: #5f6368; }
+.cbm-later-pop .note .cbm-btn2 { margin-top: 4px; height: auto; min-height: 30px; padding: 4px 12px; }
+.cbm-later-pop .note b { color: var(--ink); }
+@media (max-width: 782px) { .jc-dlg .cbm-setrow:has(.jc-min) { flex-wrap: nowrap; } .jc-min input { width: 72px !important; } }
+.cbm-setrow [data-jcal] { flex: 0 0 auto; white-space: nowrap; }

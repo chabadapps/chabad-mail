@@ -33,8 +33,16 @@ add_action( 'rest_api_init', function () {
 		register_rest_route( 'cbmail/v1', $r[0], array( 'methods' => $r[1], 'callback' => $r[2], 'permission_callback' => 'cbm_can' ) );
 } );
 
-function cbm_snooze_r_add( WP_REST_Request $req ) {
+/** Remember when to bring a conversation back (a new time replaces the old one). $x: subject, from, snippet. */
+function cbm_snooze_add( $e, $id, $ts, $x ) {
 	global $wpdb;
+	$cut = function ( $v ) { return mb_substr( sanitize_text_field( (string) $v ), 0, 250 ); };
+	$wpdb->update( cbm_snooze_table(), array( 'status' => 'replaced' ), array( 'acct' => $e, 'thread' => $id, 'status' => 'snoozed' ) );
+	$wpdb->insert( cbm_snooze_table(), array( 'acct' => $e, 'thread' => $id, 'until_at' => gmdate( 'Y-m-d H:i:s', $ts ),
+		'subject' => $cut( $x['subject'] ?? '' ), 'sender' => $cut( $x['from'] ?? '' ), 'snippet' => $cut( $x['snippet'] ?? '' ), 'status' => 'snoozed', 'created_at' => current_time( 'mysql', true ) ) );
+	return (int) $wpdb->insert_id;
+}
+function cbm_snooze_r_add( WP_REST_Request $req ) {
 	$e  = strtolower( (string) $req['acct'] );
 	$id = preg_replace( '/[^0-9a-f]/i', '', (string) $req['id'] );
 	$ts = strtotime( (string) $req['until'] );
@@ -42,12 +50,9 @@ function cbm_snooze_r_add( WP_REST_Request $req ) {
 	if ( ! $ts || $ts < time() + 60 ) return new WP_Error( 'cbm', 'Please pick a time in the future.', array( 'status' => 400 ) );
 	$r = cbm_g_call( $e, 'POST', 'threads/' . $id . '/modify', array(), array( 'removeLabelIds' => array( 'INBOX' ) ) );
 	if ( is_wp_error( $r ) ) return $r;
-	$wpdb->update( cbm_snooze_table(), array( 'status' => 'replaced' ), array( 'acct' => $e, 'thread' => $id, 'status' => 'snoozed' ) );
-	$wpdb->insert( cbm_snooze_table(), array( 'acct' => $e, 'thread' => $id, 'until_at' => gmdate( 'Y-m-d H:i:s', $ts ),
-		'subject' => mb_substr( sanitize_text_field( (string) $req['subject'] ), 0, 250 ), 'sender' => mb_substr( sanitize_text_field( (string) $req['from'] ), 0, 250 ),
-		'snippet' => mb_substr( sanitize_text_field( (string) $req['snippet'] ), 0, 250 ), 'status' => 'snoozed', 'created_at' => current_time( 'mysql', true ) ) );
+	$sid = cbm_snooze_add( $e, $id, $ts, array( 'subject' => $req['subject'], 'from' => $req['from'], 'snippet' => $req['snippet'] ) );
 	delete_transient( 'cbm_gunread' );
-	return array( 'ok' => true, 'sid' => (int) $wpdb->insert_id, 'until' => gmdate( 'c', $ts ), 'count' => cbm_snooze_count() );
+	return array( 'ok' => true, 'sid' => $sid, 'until' => gmdate( 'c', $ts ), 'count' => cbm_snooze_count() );
 }
 function cbm_snooze_r_del( WP_REST_Request $req ) {
 	global $wpdb;

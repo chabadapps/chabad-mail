@@ -18,16 +18,18 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( 'cbmail/v1', '/settings', array( 'methods' => 'POST', 'callback' => 'cbm_r_settings', 'permission_callback' => 'cbm_can' ) );
 } );
 
+/** Settings added by the add-ons (filter cbm_settings_defs): key => [ default, function ( $v ) → clean value ]. */
+function cbm_settings_defs() { return (array) apply_filters( 'cbm_settings_defs', array() ); }
 function cbm_settings_defaults() {
-	return array( 'from' => '', 'sep' => 1, 'save' => 'civi', 'undo' => 6, 'sig_reply' => 1, 'fallback' => 'friend', 'start' => 'smart', 'unread' => 1, 'confirm' => 20,
-		'later_am' => '08:00', 'later_pm' => '13:00', 'theme' => 'auto', 'size' => 100, 'reply' => 'reply' );
+	return apply_filters( 'cbm_settings_defaults', array_map( function ( $d ) { return $d[0]; }, cbm_settings_defs() ) + array( 'from' => '', 'sep' => 1, 'save' => 'civi', 'undo' => 6, 'sig_reply' => 1, 'fallback' => 'friend', 'start' => 'smart', 'unread' => 1, 'confirm' => 20,
+		'later_am' => '08:00', 'later_pm' => '13:00', 'theme' => 'auto', 'size' => 100, 'reply' => 'reply' ) );
 }
 function cbm_settings() {
 	$s = cbm_pref( 'cbm_settings' );
 	$s = array_merge( cbm_settings_defaults(), is_array( $s ) ? $s : array() );
 	if ( function_exists( 'cbm_quiet' ) ) foreach ( cbm_quiet() as $k => $v ) $s[ 'quiet_' . $k ] = $v; // notification quiet hours (whole app)
 	if ( function_exists( 'cbm_shab' ) ) foreach ( cbm_shab() as $k => $v ) $s[ 'shab_' . $k ] = $v; // no scheduled emails on Shabbat (whole app)
-	return $s;
+	return apply_filters( 'cbm_settings', $s );
 }
 function cbm_fallback_name() {
 	$f = trim( (string) cbm_settings()['fallback'] );
@@ -58,6 +60,8 @@ function cbm_r_settings( WP_REST_Request $req ) {
 	if ( isset( $in['theme'] ) ) $s['theme'] = in_array( $in['theme'], array( 'auto', 'light', 'dark' ), true ) ? $in['theme'] : 'auto';
 	if ( isset( $in['size'] ) ) $s['size'] = in_array( (int) $in['size'], array( 90, 100, 112, 125 ), true ) ? (int) $in['size'] : 100;
 	if ( isset( $in['reply'] ) ) $s['reply'] = 'all' === $in['reply'] ? 'all' : 'reply';
+	foreach ( cbm_settings_defs() as $k => $d ) if ( array_key_exists( $k, $in ) ) $s[ $k ] = call_user_func( $d[1], $in[ $k ] );
+	do_action( 'cbm_settings_save', $in ); // add-ons with settings for the whole app keep them in their own option
 	// notification quiet hours are for the whole app (the phones that get notifications), kept in option cbm_quiet (extras.php)
 	if ( isset( $in['quiet_on'] ) || isset( $in['quiet_from'] ) || isset( $in['quiet_to'] ) || isset( $in['quiet_shabbat'] ) ) {
 		$q = cbm_quiet();

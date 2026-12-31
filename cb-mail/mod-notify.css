@@ -1,0 +1,29 @@
+/* notification choices for one email, digest rows */
+.cbm-ntrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; text-align: left; }
+.cbm-ntrow:hover { background: var(--hov); }
+.cbm-ntrow span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cbm-ntrow svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--mut); }
+.cbm-ntrow small { color: var(--blue); font-size: 12px; }
+.cbm-ntdlg > div { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; }
+.cbm-ntdlg label.c { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; font-size: 14px; }
+.cbm-ntdlg label.c > input { margin: 3px 0 0; flex: 0 0 auto; }
+.cbm-ntdlg label.c > span { min-width: 0; overflow-wrap: anywhere; }
+.cbm-ntdlg label.c small { display: block; color: var(--mut); font-size: 12px; line-height: 1.35; }
+.cbm-ntdlg label.c input:disabled + span { color: var(--mut); }
+.cbm-ntdlg label.c:has(input[type=number]) { align-items: center; }
+.cbm-ntdlg label.c:has(input[type=number]) > input { margin: 0; }
+.cbm-ntdlg input:disabled { opacity: .5; }
+.cbm-ntb:not(:empty) { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+.cbm-ntdlg p.h { margin: 14px 0 4px; font-weight: 600; color: var(--ink); font-size: 13px; }
+.cbm-ntdlg label.n { display: block; padding: 5px 0; font-size: 14px; }
+.cbm-ntdlg input[type=number], .cbm-ntdlg select { height: 32px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; background: #fff; color: #1f1f1f; }
+.cbm-ntdlg input[type=number] { width: 76px; }
+.cbm-ntdlg details { margin: 2px 0 6px 24px; }
+.cbm-ntdlg summary { cursor: pointer; color: var(--blue); font-size: 13px; padding: 4px 0; }
+.cbm-ntl { max-height: 170px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; }
+.cbm-ntd { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 6px; }
+.cbm-dlg p.cbm-ntw { margin: 10px 0 0; color: var(--amber); }
+.cbm-digset .cbm-times select { width: auto; max-width: none; }
+.cbm-digset[hidden], .cbm-ntd[hidden] { display: none; }
+.cbm.dark .cbm-ntdlg input[type=number], .cbm.dark .cbm-ntdlg select { background: #1b1c1e; color: var(--ink); border-color: #5f6368; }
+@media (max-width: 782px) { .cbm-ntdlg input[type=number], .cbm-ntdlg select { font-size: 16px; height: 36px; } .cbm-ntdlg label.c { padding: 8px 0; } .cbm-ntdlg details { margin-left: 0; } }

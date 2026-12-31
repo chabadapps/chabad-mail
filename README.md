@@ -14,12 +14,20 @@ Chabad institutions. You don't need to be a programmer, but someone has to insta
 
 - **One inbox** for all your Gmail addresses, like rabbi@ and info@.
 - **Personal emails to many people.** "Send separately" gives up to 300 people their own copy with their own name.
-- **See who opened and clicked.** Automatic opens by security scanners are marked separately.
+- **Safe sending.** Undo a send, watch the progress of a big one, and try again only for the people it didn't reach. If the connection breaks, nobody gets it twice.
+- **Preview for each person** before you send, with a warning when a name is missing, and a check of the links, the wording and your sending address.
+- **See who opened, clicked and answered.** Automatic opens by security scanners and mail apps are marked separately, and it says so when it isn't sure.
+- **Answer buttons in the email**, like "Count me in" or "Can't make it". The answers show up next to each name.
+- **See what came of it (optional).** Donations, registrations and RSVPs that followed a click in your email. [How it works](docs/OUTCOMES.md).
 - **Contacts built in**, with birthdays, Hebrew names, groups and notes. Import a spreadsheet, or your WordPress users, GiveWP donors or WooCommerce customers. CiviCRM works too, but you don't need it.
-- **Click a name** to see your emails with that person and how engaged they are.
-- **Send later**, and a setting that keeps scheduled emails off Shabbat. Turn it on in Settings and choose the hours.
-- **Also:** drafts, templates, signatures, snooze, reminders, unsubscribe links and reports.
-- **Phone app** with notifications.
+- **Click a name** to see your emails with that person, notes, and what to follow up on.
+- **Choose people** with filters, like everyone in a group who hasn't been written to this month.
+- **Send later**, with an optional setting that keeps scheduled emails, notifications and reminders off Shabbat and Yom Tov, by the times in your city.
+- **Follow-up reminders**, like "if they haven't replied in three days".
+- **Sender health** shows bounces, complaints and problems with your domain, and what to do about them.
+- **Also:** labels, keyboard shortcuts, split view, drafts, templates, signatures, snooze, unsubscribe links and reports.
+- **Phone app** with notifications. Choose them for each email, or get one daily summary.
+- **Writing help (optional):** Claude can draft, shorten or translate an email with your own Claude key. You approve every word before it is used, and you set the monthly limit.
 - **ChatGPT (optional):** ask it to write and send an email.
 
 ## Claude adapts it to what you use
@@ -74,13 +82,13 @@ Then open Chabad Mail at that address. Every step is explained in [SETUP.md](SET
 
 - Contacts, tracking and settings are in your own website's database. Attachments are in a private folder on your server. Your inbox stays in Gmail.
 - Gmail access and mail passwords are stored encrypted.
-- Emails pass through the mail service you use, such as Gmail, like any email does. If you turn on ChatGPT, whatever you ask it to look up or send goes to ChatGPT.
+- Emails pass through the mail service you use, such as Gmail, like any email does. If you turn on writing help, the text you ask about goes to Claude. If you turn on ChatGPT, whatever you ask it to look up or send goes to ChatGPT.
 - Phone notifications are encrypted for your phone.
 - Opens and clicks are recorded for each person. Say so in your privacy policy.
 
 ## Updating
 
-It doesn't update itself. Back up, replace the `cb-mail` plugin folder with the new one, then deactivate and activate the plugin once. Your contacts and settings are kept. Without WordPress, replace everything except `config.php` and `data/`.
+It doesn't update itself. Back up, then replace the `cb-mail` plugin folder with the new one. Your contacts, history and settings are kept. Without WordPress, replace everything except `config.php` and `data/`.
 
 ## Help
 

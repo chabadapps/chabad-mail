@@ -25,9 +25,9 @@ function cbm_crm_mode() { return cbm_civi_installed() && 'own' !== get_option( '
 function cbm_crm_own() { return 'own' === cbm_crm_mode(); }
 
 function cbm_book_t() { global $wpdb; return $wpdb->prefix . 'cbm_people'; }
-function cbm_book_fields() { return array( 'first', 'last', 'title', 'org', 'phone', 'street', 'city', 'state', 'zip', 'birth', 'hebrew', 'note', 'status', 'source' ); }
+function cbm_book_fields() { return array( 'first', 'last', 'title', 'org', 'phone', 'street', 'city', 'state', 'zip', 'birth', 'hebrew', 'preferred', 'spouse', 'family', 'greeting', 'gift_date', 'gift_amount', 'note', 'status', 'source' ); }
 
-add_action( 'init', function () { if ( '2' !== get_option( 'cbm_book_db' ) ) cbm_book_install(); }, 5 );
+add_action( 'init', function () { if ( '3' !== get_option( 'cbm_book_db' ) ) cbm_book_install(); }, 0 );
 function cbm_book_install() {
 	global $wpdb;
 	if ( ! function_exists( 'dbDelta' ) ) require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -45,6 +45,12 @@ function cbm_book_install() {
 		zip varchar(20) NOT NULL DEFAULT '',
 		birth date NULL,
 		hebrew varchar(190) NOT NULL DEFAULT '',
+		preferred varchar(100) NOT NULL DEFAULT '',
+		spouse varchar(100) NOT NULL DEFAULT '',
+		family varchar(190) NOT NULL DEFAULT '',
+		greeting varchar(190) NOT NULL DEFAULT '',
+		gift_date date NULL,
+		gift_amount decimal(12,2) NULL,
 		note text NULL,
 		status varchar(20) NOT NULL DEFAULT '',
 		source varchar(100) NOT NULL DEFAULT '',
@@ -55,7 +61,7 @@ function cbm_book_install() {
 		KEY last (last),
 		KEY first (first)
 	) " . $wpdb->get_charset_collate() . ';' );
-	update_option( 'cbm_book_db', '2', true );
+	update_option( 'cbm_book_db', '3', true );
 	cbm_book_migrate();
 }
 /** People Chabad Mail kept before 2.4 (the "mail-contacts" list) move into Contacts. Safe to run again. */
@@ -68,13 +74,15 @@ function cbm_book_migrate() {
 function cbm_book_clean( $k, $v ) {
 	$v = trim( wp_unslash( (string) $v ) );
 	if ( 'note' === $k ) return mb_substr( sanitize_textarea_field( $v ), 0, 5000 );
-	if ( 'birth' === $k ) {
+	if ( 'birth' === $k || 'gift_date' === $k ) {
 		if ( '' === $v ) return null;
 		$t = preg_match( '/^\d{4}-\d{1,2}-\d{1,2}$/', $v ) ? strtotime( $v ) : strtotime( str_replace( '.', '/', $v ) );
 		return $t && $t < time() && $t > strtotime( '1900-01-01' ) ? gmdate( 'Y-m-d', $t ) : null;
 	}
+	if ( 'gift_amount' === $k ) { $n = preg_replace( '/[^\d.]/', '', $v ); return is_numeric( $n ) && $n > 0 ? round( min( (float) $n, 9999999999 ), 2 ) : null; }
+	if ( 'greeting' === $k ) $v = rtrim( $v, " ,:;" ); // the comma after it is part of the email
 	if ( 'status' === $k ) return in_array( $v, array( '', 'hold', 'optout' ), true ) ? $v : '';
-	$max = array( 'first' => 100, 'last' => 100, 'title' => 60, 'org' => 190, 'phone' => 60, 'street' => 190, 'city' => 100, 'state' => 60, 'zip' => 20, 'hebrew' => 190, 'source' => 100 );
+	$max = array( 'first' => 100, 'last' => 100, 'title' => 60, 'org' => 190, 'phone' => 60, 'street' => 190, 'city' => 100, 'state' => 60, 'zip' => 20, 'hebrew' => 190, 'preferred' => 100, 'spouse' => 100, 'family' => 190, 'greeting' => 190, 'source' => 100 );
 	return mb_substr( sanitize_text_field( $v ), 0, $max[ $k ] ?? 190 );
 }
 function cbm_book_get( $email ) {
@@ -210,6 +218,7 @@ function cbm_book_person( $email ) {
 	$st = trim( $r['state'] . ' ' . $r['zip'] );
 	$out = array( 'id' => (int) $r['id'], 'own' => true, 'url' => '', 'email' => $r['email'], 'name' => '' !== cbm_book_name( $r ) ? cbm_book_name( $r ) : $r['email'], 'first' => $r['first'], 'last' => $r['last'],
 		'title' => $r['title'], 'employer' => $r['org'], 'org' => $r['org'], 'hebrew' => $r['hebrew'], 'birth' => (string) $r['birth'], 'hbirth' => '', 'phone' => $r['phone'],
+		'preferred' => (string) ( $r['preferred'] ?? '' ), 'spouse' => (string) ( $r['spouse'] ?? '' ), 'family' => (string) ( $r['family'] ?? '' ), 'greeting' => (string) ( $r['greeting'] ?? '' ), 'gift_date' => (string) ( $r['gift_date'] ?? '' ), 'gift_amount' => (string) ( $r['gift_amount'] ?? '' ),
 		'street' => $r['street'], 'city' => $r['city'], 'state' => $r['state'], 'zip' => $r['zip'], 'note' => (string) $r['note'], 'status' => $r['status'], 'source' => $r['source'],
 		'address' => trim( implode( ', ', array_filter( array( $r['street'], $r['city'], $st ) ) ) ), 'no_email' => 'optout' === $r['status'], 'on_hold' => 'hold' === $r['status'],
 		'tags' => array(), 'groups' => cbm_book_groups_of( $r['email'] ), 'events' => array(), 'acts' => array(), 'added' => $r['created'] );
@@ -295,7 +304,8 @@ function cbm_book_csv_rows( $csv ) {
 	$map = array( 'email' => '/^e-?mail( address)?$|^email ?1$|^primary email/', 'first' => '/^first( name)?$|^given( name)?$|^first_name$/', 'last' => '/^last( name)?$|^surname$|^family( name)?$|^last_name$/',
 		'name' => '/^(full )?name$|^display name$|^contact$/', 'title' => '/^title$|^prefix$|^job title$/', 'org' => '/^org(ani[sz]ation)?$|^company$|^employer$|^business$/',
 		'phone' => '/^phone|^mobile|^cell|^telephone/', 'street' => '/^street|^address( ?1| line 1)?$/', 'city' => '/^city$|^town$/', 'state' => '/^state|^province|^region$/',
-		'zip' => '/^zip|^post(al)? ?code/', 'birth' => '/^birth|^dob$|^date of birth/', 'hebrew' => '/^hebrew name$/', 'note' => '/^notes?$|^comments?$/', 'groups' => '/^groups?$|^tags?$|^lists?$/' );
+		'zip' => '/^zip|^post(al)? ?code/', 'birth' => '/^birth|^dob$|^date of birth/', 'hebrew' => '/^hebrew name$/', 'preferred' => '/^(preferred|nick) ?name$|^nickname$|^goes by$/', 'spouse' => '/^spouse|^partner|^(wife|husband)/', 'family' => '/^household( name)?$|^family label$/',
+			'greeting' => '/^(custom )?greeting$|^salutation$/', 'gift_date' => '/^(last|previous|latest) (donation|gift)( date)?$|^donation date$/', 'gift_amount' => '/^(last|previous|latest) (donation|gift) amount$|^donation amount$/', 'note' => '/^notes?$|^comments?$/', 'groups' => '/^groups?$|^tags?$|^lists?$/' );
 	$col = array();
 	foreach ( $head as $i => $h ) { $h = strtolower( trim( (string) $h ) ); foreach ( $map as $k => $re ) if ( ! isset( $col[ $k ] ) && preg_match( $re, $h ) ) { $col[ $k ] = $i; break; } }
 	if ( ! isset( $col['email'] ) ) {
@@ -308,7 +318,7 @@ function cbm_book_csv_rows( $csv ) {
 		$e = strtolower( $g( 'email' ) );
 		if ( ! is_email( $e ) ) continue;
 		$v = array( 'source' => 'Imported' );
-		foreach ( array( 'first', 'last', 'title', 'org', 'phone', 'street', 'city', 'state', 'zip', 'birth', 'hebrew', 'note' ) as $k ) if ( '' !== $g( $k ) ) $v[ $k ] = $g( $k );
+		foreach ( array( 'first', 'last', 'title', 'org', 'phone', 'street', 'city', 'state', 'zip', 'birth', 'hebrew', 'preferred', 'spouse', 'family', 'greeting', 'gift_date', 'gift_amount', 'note' ) as $k ) if ( '' !== $g( $k ) ) $v[ $k ] = $g( $k );
 		if ( empty( $v['first'] ) && empty( $v['last'] ) && '' !== $g( 'name' ) ) { list( $f, $l, $t ) = cbm_split_name( $g( 'name' ) ); $v['first'] = $f; $v['last'] = $l; if ( $t && empty( $v['title'] ) ) $v['title'] = $t; }
 		if ( '' !== $g( 'groups' ) ) $v['_groups'] = array_filter( array_map( 'trim', preg_split( '/[;|]/', $g( 'groups' ) ) ) );
 		$rows[] = array( $e, $v );
@@ -428,8 +438,8 @@ function cbm_r_book_import( WP_REST_Request $req ) {
 }
 function cbm_r_book_export() {
 	global $wpdb;
-	$cols = array( 'email', 'first', 'last', 'title', 'org', 'phone', 'street', 'city', 'state', 'zip', 'birth', 'hebrew', 'note', 'status', 'source', 'created' );
-	$head = array( 'Email', 'First name', 'Last name', 'Title', 'Organization', 'Phone', 'Street', 'City', 'State', 'Zip', 'Birthday', 'Hebrew name', 'Notes', 'Status', 'Source', 'Added', 'Groups' );
+	$cols = array( 'email', 'first', 'last', 'title', 'org', 'phone', 'street', 'city', 'state', 'zip', 'birth', 'hebrew', 'preferred', 'spouse', 'family', 'greeting', 'gift_date', 'gift_amount', 'note', 'status', 'source', 'created' );
+	$head = array( 'Email', 'First name', 'Last name', 'Title', 'Organization', 'Phone', 'Street', 'City', 'State', 'Zip', 'Birthday', 'Hebrew name', 'Preferred name', 'Spouse', 'Household name', 'Greeting', 'Last donation date', 'Last donation amount', 'Notes', 'Status', 'Source', 'Added', 'Groups' );
 	$fh = fopen( 'php://temp', 'r+' );
 	fputcsv( $fh, $head, ',', '"', '\\' );
 	$gr = array();

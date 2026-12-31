@@ -145,6 +145,10 @@ Chabad Mail already sends `no-store` headers, so most caches respect it. If the 
   3. **Settings → Chabad Mail → Own address**: type it, press **Check**, then **Use this address**. From then on `yoursite.org/mail` and wp-admin → Mail send everyone there, still signed in; tracking links in new emails use it; older links keep working. Anyone who installed the phone app reinstalls it from the new address.
   - **Switch back** at any time with the button in the same place (or `wp option update cbm_app_live 0`). Nothing else is needed on the main site: only Chabad Mail answers on the own address, every other path there goes to the website.
 - **Location of opens and clicks:** on by default. Chabad Mail downloads two free databases from DB-IP (city, about 125 MB, and internet provider, about 10 MB) into the private files folder within minutes of installing, and refreshes them monthly. If the site also runs the Chabad Stats plugin, its provider table is used instead. Switch it off in **Settings → Chabad Mail → Location of opens and clicks** (the files are then deleted). Sites behind Cloudflare can turn on *Add visitor location headers* (Rules → Managed Transforms) for city data straight from Cloudflare.
+- **Automatic Shabbat and Yom Tov times:** in the app, **Settings → Sending → Automatic Shabbat and Yom Tov times**. Choose the city, then what should wait: scheduled emails, notifications, reminders. It works out candle lighting and nightfall there for every week and every Yom Tov. Off until a city is chosen.
+- **Writing help with Claude:** **Settings → Chabad Mail → Writing help**. Needs the Chabad institution's own key from console.anthropic.com, which is paid by use. Set the monthly limit there. Nothing is ever sent by itself.
+- **Donations, registrations and RSVPs after a click:** see [docs/OUTCOMES.md](docs/OUTCOMES.md). Off until it is turned on.
+- **Sender health:** in the app, **Settings → Sender health**. Run the first check after setup and fix what it marks. Google Postmaster Tools can be connected there (optional).
 - **Phone app:** on Android, open yoursite.org/mail (or the own address) in Chrome → ⋮ → **Install app** (or ☰ → **Install app** inside Chabad Mail). If Chrome only shows **Add to home screen**, tap it and pick **Install**, not "Create shortcut" — a shortcut just opens a browser tab. On iPhone, Safari → Share → **Add to Home Screen**. Notifications: in the app, ☰ → Notifications.
 - **Send from ChatGPT:** in **Settings → Chabad Mail → ChatGPT** click **Make my ChatGPT address** and copy it (shown once). On chatgpt.com: **Plugins** (chatgpt.com/plugins) → **+** → **Add custom MCP server** → Name `Chabad Mail`, Server URL = that address, Authentication **No authentication** (the secret is in the address) → **Create as a plugin** → install it. Then in any chat type `@`, pick Chabad Mail and ask (“email the volunteers a reminder about Sunday”). ChatGPT finds people in your Contacts (or CiviCRM), shows the email and asks before every send; emails are tracked and saved like any other. ChatGPT reaches the site at `/m/a/…` with the user agent `openai-mcp`: if a firewall or Cloudflare’s “Block AI bots” setting blocks it, allow that path. **Make a new address** turns the old one off; **Turn off** disconnects it.
 
@@ -152,7 +156,7 @@ Chabad Mail already sends `no-store` headers, so most caches respect it. If the 
 
 Out of the box Chabad Mail keeps its own Contacts and sends through Gmail, the website's email, SMTP2GO, Amazon SES or any SMTP server. CiviCRM is built in as an option. Anything else, the shliach can ask for: *“Install Chabad Mail and adapt it to our CRM and our email.”*
 
-> **Claude:** first ask which CRM / donor database and which email they use, and whether they want Chabad Mail to **read** from it (names, titles, groups), **write** to it (new people, each email as an activity) or both. Prefer the system's official API with a key the shliach creates (stored encrypted, like the other keys: `cbm_g_enc()` / `cbm_g_dec()`). Keep changes in one new file (e.g. `cb-mail/crm-<name>.php`, required from `cb-mail.php`) so later updates are easy to re-apply, and tell the shliach that file must be kept when updating. Test with a copy or a test record first; never import or send to real people while testing.
+> **Claude:** first ask which CRM / donor database and which email they use, and whether they want Chabad Mail to **read** from it (names, titles, groups), **write** to it (new people, each email as an activity) or both. Prefer the system's official API with a key the shliach creates (stored encrypted, like the other keys: `cbm_g_enc()` / `cbm_g_dec()`). Keep changes in new files (e.g. `cb-mail/crm-<name>.php`, loaded from `cb-mail/local.php`) so an update does not lose them, and tell the shliach that file must be kept when updating. Test with a copy or a test record first; never import or send to real people while testing.
 
 Where things connect (all in `cb-mail/`):
 
@@ -202,7 +206,9 @@ From the command line in that folder: `php cron.php status` (when jobs last ran)
 
 ## Updating
 
-WordPress: replace the `wp-content/plugins/cb-mail` folder with the new one (settings, connected accounts and history are kept in the database). Then deactivate and activate the plugin once, so any new tables are added.
+WordPress: replace the `wp-content/plugins/cb-mail` folder with the new one (settings, connected accounts and history are kept in the database). New tables are added by themselves the first time a page opens.
+
+Your own additions: put them in `cb-mail/local.php`. Chabad Mail loads that file when it is there, and no version ever contains one, so only copy it over when you replace the folder. It can hook `cbm_loaded` to load more files of your own.
 
 ## Removing
 
@@ -210,7 +216,7 @@ Deactivate and delete the plugin in wp-admin. Its tables (`*_cbm_*`), options (`
 
 ## Privacy
 
-Contacts, tracking and settings are kept on the Chabad institution's own server. Emails pass through the mail service you use (Gmail, SMTP2GO, Amazon SES or another), like any email does, and that service sees them. Gmail keys are encrypted. The location of an open or click is looked up on the server itself, from downloaded databases; readers' IP addresses are not sent out for the lookup. Phone notifications pass through the browser's push service encrypted for that phone; if one arrives empty, the phone asks the site for the text. Opens and clicks are recorded per person for the Chabad institution's own use. If you connect ChatGPT, what you ask it to look up or send (names, addresses, the email itself, open and click results) goes to ChatGPT; nothing is shared until you connect it.
+Contacts, tracking and settings are kept on the Chabad institution's own server. Emails pass through the mail service you use (Gmail, SMTP2GO, Amazon SES or another), like any email does, and that service sees them. Gmail keys are encrypted. The location of an open or click is looked up on the server itself, from downloaded databases; readers' IP addresses are not sent out for the lookup. Phone notifications pass through the browser's push service encrypted for that phone; if one arrives empty, the phone asks the site for the text. Opens and clicks are recorded per person for the Chabad institution's own use. If you turn on writing help, the text you ask about goes to Anthropic (Claude), with your own key. If you connect ChatGPT, what you ask it to look up or send (names, addresses, the email itself, open and click results) goes to ChatGPT; nothing is shared until you connect it.
 
 ## Easy addresses, and Cloudflare
 
@@ -282,7 +288,7 @@ Learned while building and changing this app. Read the steps above first.
 
 **Shabbat**
 
-- **"No scheduled emails on Shabbat" is off until someone turns it on** (Settings, new in 3.0; before that it was always on). Ask the owner, and set the hours together: Friday should start before the earliest candle lighting of the year, and Saturday should end after the latest nightfall. Set the right time zone too. **Two things are not covered:** Yom Tov, and pressing Send right then. Tell the owner, and plan holiday emails around it.
+- **"No scheduled emails on Shabbat" is off until someone turns it on** (Settings, new in 3.0; before that it was always on). Ask the owner, and set the hours together: Friday should start before the earliest candle lighting of the year, and Saturday should end after the latest nightfall. Set the right time zone too. Better, new in 4.0: **Automatic Shabbat and Yom Tov times** in the same place, which knows Yom Tov too. **Not covered:** pressing Send right then.
 
 **Phones**
 

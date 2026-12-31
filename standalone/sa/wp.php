@@ -942,7 +942,7 @@ function wp_remote_request( $url, $args = array() ) {
 		return $e ? new WP_Error( 'http_request_failed', $e ) : array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => $code, 'message' => '' ), 'cookies' => array(), 'filename' => $a['filename'] );
 	}
 	if ( ! $a['blocking'] ) { curl_close( $ch ); return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => false, 'message' => false ), 'cookies' => array() ); }
-	if ( false === $raw ) { $e = curl_error( $ch ); curl_close( $ch ); return new WP_Error( 'http_request_failed', $e ? $e : 'The request failed.' ); }
+	if ( false === $raw ) { $e = curl_error( $ch ) ? 'cURL error ' . curl_errno( $ch ) . ': ' . curl_error( $ch ) : ''; curl_close( $ch ); return new WP_Error( 'http_request_failed', $e ? $e : 'The request failed.' ); }
 	$code = (int) curl_getinfo( $ch, CURLINFO_RESPONSE_CODE );
 	$hs   = (int) curl_getinfo( $ch, CURLINFO_HEADER_SIZE );
 	curl_close( $ch );

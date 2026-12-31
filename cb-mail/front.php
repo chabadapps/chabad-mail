@@ -49,12 +49,14 @@ add_filter( 'rest_send_nocache_headers', function ( $v ) {
 	return false !== strpos( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), 'cbmail' ) ? true : $v;
 } );
 
+/** May WordPress admins use their WordPress password on the app's sign-in page? (Otherwise only the team sign-in works there.) */
+function cbm_wp_login() { return defined( 'CBM_STANDALONE' ) || apply_filters( 'cbm_wp_login', true ); }
 function cbm_try_password( $user, $pw ) {
 	$ipk = 'cbm_fail_' . md5( cbm_ip() );
 	$ipn = (int) get_transient( $ipk );
 	if ( $ipn >= CBM_IP_TRIES ) return 'wait'; // too many wrong tries from this address: 15 minutes off
 	// 1) a WordPress admin signs in with their normal WordPress username (or email) and password
-	if ( '' !== trim( $user ) && '' !== $pw ) {
+	if ( cbm_wp_login() && '' !== trim( $user ) && '' !== $pw ) {
 		$wu = wp_authenticate( trim( $user ), $pw );
 		if ( ! is_wp_error( $wu ) && user_can( $wu, 'manage_options' ) ) {
 			delete_transient( $ipk );
@@ -165,6 +167,7 @@ function cbm_front_app( $extra ) {
 <link rel="icon" href="<?php echo esc_url( function_exists( 'cbm_pwa_icon' ) ? cbm_pwa_icon( 'icon-192-v3.png' ) : get_site_icon_url( 192 ) ); ?>">
 <?php if ( function_exists( 'cbm_pwa_head' ) ) cbm_pwa_head(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( $u . 'app.css?ver=' . filemtime( $d . 'app.css' ) ); ?>">
+<?php foreach ( cbm_mods( 'css' ) as $f ) echo '<link rel="stylesheet" href="' . esc_url( $u . $f . '?ver=' . filemtime( $d . $f ) ) . '">' . "\n"; ?>
 <style>html,body{margin:0;background:#f6f8fc}.cbm-front .cbm{height:100vh;height:100dvh}</style>
 </head><body class="cbm-front">
 <?php /* opening screen: goes away when the app draws itself */ ?>
@@ -179,11 +182,12 @@ function cbm_front_app( $extra ) {
 @keyframes cbm-splashk{to{left:100%}}
 #cbm-splash small{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));color:#6f6468;font-size:12px;opacity:.8}
 </style>
-<div id="cbm-splash" role="status"><img src="<?php echo esc_url( function_exists( 'cbm_pwa_icon' ) ? cbm_pwa_icon( 'icon-192-v3.png' ) : get_site_icon_url( 192 ) ); ?>" alt=""><b>Chabad Mail</b><span>Opening your mail…</span><i></i><small><?php echo esc_html( wp_specialchars_decode( get_bloginfo( "name" ), ENT_QUOTES ) ); ?></small></div>
+<div id="cbm-splash" role="status"><img src="<?php echo esc_url( function_exists( 'cbm_pwa_icon' ) ? cbm_pwa_icon( 'icon-192-v3.png' ) : get_site_icon_url( 192 ) ); ?>" alt=""><b>Chabad Mail</b><span>Opening your mail…</span><i></i><small><?php echo esc_html( wp_specialchars_decode( get_bloginfo( "name" ), ENT_QUOTES ) ); ?><br>Version <?php echo esc_html( cbm_ver_short() ); ?></small></div>
 <script>(function(){var s=document.getElementById('cbm-splash'),t0=Date.now();function done(){if(!s)return;var x=s;s=null;x.className='out';setTimeout(function(){x.remove();},300);}var iv=setInterval(function(){var l=document.querySelector('.cbm-loading');if(!l||!/^Loading/.test(l.textContent)||Date.now()-t0>10000){clearInterval(iv);done();}},80);})();</script>
 <div id="cbm-app" class="cbm"><div class="cbm-loading">Loading mail…</div></div>
 <script>var CBM = <?php echo wp_json_encode( $c ); ?>;</script>
 <script src="<?php echo esc_url( $u . 'app.js?ver=' . filemtime( $d . 'app.js' ) ); ?>"></script>
+<?php foreach ( cbm_mods( 'js' ) as $f ) echo '<script src="' . esc_url( $u . $f . '?ver=' . filemtime( $d . $f ) ) . '"></script>' . "\n"; ?>
 </body></html>
 <?php
 }
@@ -245,7 +249,7 @@ input.txt:focus { border-color: var(--maroon); background: #fff; box-shadow: 0 0
 	<p class="sub">Sign in to read and send your email.</p>
 	<?php if ( $err ) : ?><p class="msg err" role="alert"><?php echo esc_html( $err ); ?></p><?php elseif ( $out ) : ?><p class="msg ok" role="status">You’re signed out.</p><?php endif; ?>
 	<form method="post" action="<?php echo esc_url( cbm_self() . ( cbm_front_next() ? '?next=' . rawurlencode( (string) wp_unslash( $_GET['next'] ) ) : '' ) ); ?>" autocomplete="on">
-		<label for="cbm-user"><?php echo defined( 'CBM_STANDALONE' ) ? 'Email' : 'WordPress username or email'; ?></label>
+		<label for="cbm-user"><?php echo defined( 'CBM_STANDALONE' ) ? 'Email' : ( cbm_wp_login() ? 'WordPress username or email' : 'Username' ); ?></label>
 		<input id="cbm-user" class="txt" name="cbm_user" type="text" value="<?php echo esc_attr( $user ); ?>" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required<?php echo $user ? '' : ' autofocus'; ?>>
 		<label for="cbm-pw">Password</label>
 		<div class="pw">
@@ -257,7 +261,7 @@ input.txt:focus { border-color: var(--maroon); background: #fff; box-shadow: 0 0
 	<?php if ( defined( 'CBM_STANDALONE' ) ) : ?>
 	<p class="foot"><?php echo esc_html( get_bloginfo( 'name' ) ); ?><br><a href="<?php echo esc_url( admin_url( 'reset.php' ) ); ?>">Forgot your password?</a></p>
 	<?php else : ?>
-	<p class="foot"><?php echo esc_html( get_bloginfo( 'name' ) ); ?><br><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( preg_replace( '/^www\./', '', (string) parse_url( home_url(), PHP_URL_HOST ) ) ); ?></a></p>
+	<p class="foot"><?php echo esc_html( get_bloginfo( 'name' ) ); ?><br><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( preg_replace( '/^www\./', '', (string) parse_url( home_url(), PHP_URL_HOST ) ) ); ?></a><?php if ( cbm_on_app_host() && ! cbm_wp_login() ) : ?><br><a href="<?php echo esc_url( home_url( '/mail?wp=1' ) ); ?>">WordPress admin sign-in</a><?php endif; ?></p>
 	<?php endif; ?>
 </main>
 <script>

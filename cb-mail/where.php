@@ -1,16 +1,17 @@
 <?php
 /**
- * WHERE an open or click came from: city, state/region, zip, time zone, map position, internet provider, device, language,
- * and the page a click came from, next to the IP, country, network name and browser string.
+ * The APPROXIMATE NETWORK LOCATION of an open or click: city, state/region, zip, time zone, map position, internet provider,
+ * device, language, and the page a click came from, next to the IP, country, network name and browser string.
  *  - City: from Cloudflare's visitor-location headers when your site is behind Cloudflare with "Add visitor location
  *    headers" on; otherwise from a city database on your own server: CBM_FILES/geo/city.mmdb = DB-IP City Lite
  *    (free, CC BY 4.0, db-ip.com, about 125 MB), downloaded and refreshed monthly by WP-Cron.
  *  - Provider: CBM_FILES/geo/asn.mmdb = DB-IP ASN Lite (free, CC BY 4.0, about 10 MB), refreshed the same way; or, when the
  *    Chabad Stats plugin is on the same site, its own provider table (cbv_asn), so the two always agree.
  *    Nothing about a reader is ever sent to an outside service: both lookups happen on your server.
- *  - cbm_where() says honestly whose address it is: Gmail and Yahoo load pictures through their own servers and Apple Mail
- *    hides the address, so an OPEN from those shows the mail company's place, not the reader's. Clicks show the reader's own.
- *    For those opens the person's last known place (from an earlier open or click of their own) is shown, labelled as such.
+ *  - All of this describes a network connection, never exactly where a person is. cbm_where() says whose address it is: Gmail and Yahoo
+ *    load pictures through their own servers and Apple Mail hides the address, so an OPEN from those shows the mail company's place.
+ *    A click usually comes from the person's own connection, or from a VPN, a phone network or a security check.
+ *    For opens without a place of their own, the last approximate location (from an earlier open or click) is shown, labelled as such.
  * Switch off: Settings → Chabad Mail → Location of opens and clicks (option cbm_geo_off = 1; the files are then deleted).
  * Reader library: lib/MaxMind/Db (Apache 2.0).
  * Download now:  wp eval 'var_dump( cbm_geo_refresh( true ) );'     Fill in old events:  wp eval 'echo cbm_where_backfill();'
@@ -197,7 +198,7 @@ function cbm_device( $ua ) {
 	if ( '' === $ua ) return array( 'dev' => '', 'os' => '', 'app' => '' );
 	if ( preg_match( '/GoogleImageProxy/i', $ua ) ) return array( 'dev' => '', 'os' => '', 'app' => 'Gmail (app or website; Gmail does not say which device)' );
 	if ( preg_match( '/YahooMailProxy/i', $ua ) ) return array( 'dev' => '', 'os' => '', 'app' => 'Yahoo Mail (does not say which device)' );
-	if ( 'Mozilla/5.0' === trim( $ua ) ) return array( 'dev' => 'Apple device (iPhone, iPad or Mac)', 'os' => '', 'app' => 'Apple Mail' );
+	if ( 'Mozilla/5.0' === trim( $ua ) ) return array( 'dev' => '', 'os' => '', 'app' => 'Possibly Apple Mail (it does not say which device)' );
 	$v = function ( $s ) { $p = explode( '.', str_replace( '_', '.', (string) $s ) ); return $p[0] . ( isset( $p[1] ) && '0' !== $p[1] ? '.' . $p[1] : '' ); };
 	if ( preg_match( '/\((iPhone|iPad|iPod)/', $ua, $m ) ) { $dev = $m[1]; $os = preg_match( '/OS (\d+[_\d]*)/', $ua, $o ) ? 'iOS ' . $v( $o[1] ) : 'iOS'; }
 	elseif ( preg_match( '/Android ?([\d.]*)/', $ua, $m ) ) {
@@ -225,21 +226,22 @@ function cbm_device( $ua ) {
 }
 
 /**
- * Whose address this is. kind: real = the reader's own connection · mobile = their phone network (city is rough) ·
+ * Whose address this is. kind: real = an ordinary home, office or Wi-Fi connection · mobile = their phone network (city is rough) ·
  * apple = Apple hides the exact address (general area only) · gmail / yahoo = the mail company's server ·
  * scan = email-security service · cloud = data center, VPN or company network · '' = no address kept.
  */
 function cbm_where( $e ) {
 	$ua = (string) ( $e['ua'] ?? '' ); $host = (string) ( $e['host'] ?? '' ); $asn = (int) ( $e['asn'] ?? 0 ); $ip = (string) ( $e['ip'] ?? '' );
-	$kind = 'real'; $note = '';
+	$C = cbm_rules( 'cloud' ); $P = cbm_rules( 'proxies' ); // engine-rules.php
+	$kind = 'real'; $note = ''; $hk = cbm_host_kind( $host, $asn, (string) ( $e['isp'] ?? '' ), $ip );
 	if ( '' === $ip ) { $kind = ''; $note = 'No address was kept for this one.'; }
-	elseif ( preg_match( '/GoogleImageProxy/i', $ua ) || preg_match( '/(^|[.-])(google-proxy|rate-limited-proxy)-[\d-]+\.google\.com$/', $host ) ) { $kind = 'gmail'; $note = 'Gmail loads pictures through Google’s own servers, so this address and place are Google’s, not the reader’s. If they click a link, that shows their real location.'; }
-	elseif ( preg_match( '/YahooMailProxy/i', $ua ) ) { $kind = 'yahoo'; $note = 'Yahoo Mail loads pictures through its own servers, so this address and place are Yahoo’s, not the reader’s. A click on a link shows their real location.'; }
-	elseif ( 36183 === $asn || preg_match( '/akaquill\.net$|icloud-private|apple-relay/', $host ) || ( 'Mozilla/5.0' === trim( $ua ) && in_array( $asn, array( 13335, 54113, 714, 6185, 20940, 16625 ), true ) ) ) { $kind = 'apple'; $note = 'Apple (Mail Privacy Protection or iCloud Private Relay) hides the exact address. The place is only the general area the person is in.'; }
-	elseif ( 'scan' === cbm_host_kind( $host ) ) { $kind = 'scan'; $note = 'This is an email-security service’s computer, not the reader.'; }
-	elseif ( 'cloud' === cbm_host_kind( $host ) || in_array( $asn, array( 16509, 14618, 8075, 396982, 15169, 14061, 63949, 24940, 16276, 40021, 13335, 54113, 31898, 20473, 9009, 60068, 212238, 7203, 30633, 396362, 19148 ), true ) ) { $kind = 'cloud'; $note = 'This is a data-center computer (a mail company’s server, a security scanner, a VPN or a work network), so the place is probably not where the person is.'; }
-	elseif ( in_array( $asn, array( 21928, 46690, 22394, 6167, 20057, 10507, 3651 ), true ) ) { $kind = 'mobile'; $note = 'A phone on a mobile network. Mobile addresses are only roughly placed, so the city can be off by a long way.'; }
-	else $note = 'The reader’s own internet connection (home, office or Wi-Fi). The city comes from the address and is usually right to within the area, not the street.';
+	elseif ( preg_match( $P['gmail'], $ua ) || preg_match( '/(^|[.-])(google-proxy|rate-limited-proxy)-[\d-]+\.google\.com$/', $host ) ) { $kind = 'gmail'; $note = 'Gmail loads pictures through Google’s own servers, so this address and place are Google’s, not the reader’s.'; }
+	elseif ( preg_match( $P['yahoo'], $ua ) ) { $kind = 'yahoo'; $note = 'Yahoo Mail loads pictures through its own servers, so this address and place are Yahoo’s, not the reader’s.'; }
+	elseif ( 2 === ( $an = cbm_apple_net( $ip, $asn, $host ) ) || ( $an && preg_match( cbm_rules( 'apple' )['bare'], trim( $ua ) ) ) ) { $kind = 'apple'; $note = 'Apple hides the address (Mail Privacy Protection or iCloud Private Relay). The place is a general area at best, and says nothing about when or where the email was read.'; }
+	elseif ( 'scan' === $hk ) { $kind = 'scan'; $note = 'This is an email-security service’s computer, not the reader.'; }
+	elseif ( 'cloud' === $hk ) { $kind = 'cloud'; $note = 'This is a data-center computer (a mail company’s server, a security check, a VPN or a work network), so the place is probably not where the person is.'; }
+	elseif ( in_array( $asn, $C['mobile'], true ) ) { $kind = 'mobile'; $note = 'Approximate network location. This is a phone network, which is only roughly placed: the city can be off by a long way.'; }
+	else $note = 'Approximate network location, worked out from the internet address. It is often the right area but can be wrong, and it does not show who was using the connection.';
 	$d = cbm_device( $ua );
 	$lat = isset( $e['lat'] ) && null !== $e['lat'] && '' !== $e['lat'] ? (float) $e['lat'] : null; $lon = isset( $e['lon'] ) && null !== $e['lon'] && '' !== $e['lon'] ? (float) $e['lon'] : null;
 	return array(
@@ -248,17 +250,16 @@ function cbm_where( $e ) {
 		'dev' => $d['dev'], 'os' => $d['os'], 'app' => $d['app'], 'lang' => (string) ( $e['lang'] ?? '' ), 'ref' => (string) ( $e['ref'] ?? '' ),
 	);
 }
-/** Short place for one-line lists and notifications: only when it says something about the reader. */
+/** Short approximate place for one-line lists and notifications: only for ordinary and phone connections. */
 function cbm_place_short( $e ) {
 	$w = cbm_where( $e );
 	if ( '' === $w['place'] || ! in_array( $w['kind'], array( 'real', 'mobile' ), true ) ) return ''; // Apple's hidden addresses are too rough for a one-line claim
-	return ( 'real' === $w['kind'] ? '' : 'near ' ) . $w['place'];
+	return 'near ' . $w['place'];
 }
 
-/* ---------- last known place (remember each person's last real location … and show it on
-   their Gmail opens", labelled as last known, not as where this open happened) ---------- */
-/** email (lowercase) => [place, kind, at, type]: the person's newest open/click that came from their own connection
- *  (kind real; a phone network only when there is nothing better), from any email we sent them. Scanners are left out. */
+/* ---------- last approximate location: shown next to opens that have none of their own (Gmail, Yahoo, Apple), labelled as earlier ---------- */
+/** email (lowercase) => [place, kind, at, type]: the newest open/click that came from an ordinary connection
+ *  (kind real; a phone network only when there is nothing better), from any email we sent them. Automatic checks and tests are left out. */
 function cbm_last_place( array $emails ) {
 	global $wpdb;
 	$t = cbm_t(); $out = array(); $mob = array();
@@ -266,8 +267,8 @@ function cbm_last_place( array $emails ) {
 	foreach ( array_chunk( $emails, 200 ) as $ch ) {
 		$in   = implode( ',', array_fill( 0, count( $ch ), '%s' ) );
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT e.type, e.ua, e.ip, e.host, e.country, e.city, e.region, e.postal, e.asn, e.created_at, LOWER(m.email) em
-			FROM {$t['e']} e JOIN {$t['m']} m ON m.id = e.msg_id
-			WHERE m.email IN ($in) AND m.kind <> 'all' AND e.type IN ('open','click') AND e.verdict IN ('human','unsure') AND e.ip <> '' AND e.city <> ''
+			FROM {$t['e']} e JOIN {$t['m']} m ON m.id = e.msg_id JOIN {$t['b']} b ON b.id = m.batch_id
+			WHERE " . cbm_not_test_sql( 'b' ) . " AND m.email IN ($in) AND m.kind <> 'all' AND e.type IN ('open','click') AND e.verdict IN ('human','unsure') AND e.ip <> '' AND e.city <> ''
 			ORDER BY e.id DESC LIMIT 5000", $ch ), ARRAY_A );
 		foreach ( $rows as $r ) {
 			if ( isset( $out[ $r['em'] ] ) ) continue;
@@ -279,4 +280,4 @@ function cbm_last_place( array $emails ) {
 	}
 	return $out + $mob;
 }
-function cbm_last_text( $l ) { return 'last seen ' . ( 'mobile' === $l['kind'] ? 'near ' : 'in ' ) . $l['place'] . ' on ' . wp_date( 'M j', strtotime( $l['at'] ) ); }
+function cbm_last_text( $l ) { return 'earlier activity near ' . $l['place'] . ' (' . wp_date( 'M j', strtotime( $l['at'] ) ) . ')'; }

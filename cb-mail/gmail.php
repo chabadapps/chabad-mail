@@ -2,7 +2,13 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 define( 'CBM_G_SCOPE', 'https://www.googleapis.com/auth/gmail.modify' );
-define( 'CBM_G_API', 'https://gmail.googleapis.com/gmail/v1/users/me/' );
+// Where Google is. Only tests set these to something else (a pretend Gmail), before this file loads.
+foreach ( array(
+	'CBM_G_API'        => 'https://gmail.googleapis.com/gmail/v1/users/me/',
+	'CBM_G_BATCH_URL'  => 'https://gmail.googleapis.com/batch/gmail/v1',
+	'CBM_G_TOKEN_URL'  => 'https://oauth2.googleapis.com/token',
+	'CBM_G_REVOKE_URL' => 'https://oauth2.googleapis.com/revoke',
+) as $cbm_k => $cbm_v ) if ( ! defined( $cbm_k ) ) define( $cbm_k, $cbm_v );
 
 /* ---------- storage ---------- */
 function cbm_g_key() { return hash( 'sha256', wp_salt( 'secure_auth' ) . '|cbm-gmail', true ); }
@@ -56,7 +62,7 @@ add_action( 'admin_init', function () {
 	if ( ! $t || (int) $t['u'] !== get_current_user_id() || ! current_user_can( 'manage_options' ) ) $go( 'The Google sign-in expired. Please try again.' );
 	if ( ! empty( $_GET['error'] ) ) $go( 'Google said: ' . sanitize_text_field( wp_unslash( $_GET['error'] ) ) );
 	list( $cid, $sec ) = cbm_g_client();
-	$r = wp_remote_post( 'https://oauth2.googleapis.com/token', array( 'timeout' => 20, 'body' => array(
+	$r = wp_remote_post( CBM_G_TOKEN_URL, array( 'timeout' => 20, 'body' => array(
 		'code' => sanitize_text_field( wp_unslash( $_GET['code'] ?? '' ) ), 'client_id' => $cid, 'client_secret' => $sec, 'redirect_uri' => cbm_g_redirect(), 'grant_type' => 'authorization_code',
 	) ) );
 	$d = is_wp_error( $r ) ? array() : (array) json_decode( wp_remote_retrieve_body( $r ), true );
@@ -84,7 +90,7 @@ function cbm_g_token( $email ) {
 	$all = cbm_g_accounts();
 	if ( empty( $all[ $email ]['rt'] ) ) return new WP_Error( 'cbm_g', $email . ' is not connected.' );
 	list( $cid, $sec ) = cbm_g_client();
-	$r = wp_remote_post( 'https://oauth2.googleapis.com/token', array( 'timeout' => 20, 'body' => array( 'client_id' => $cid, 'client_secret' => $sec, 'refresh_token' => cbm_g_dec( $all[ $email ]['rt'] ), 'grant_type' => 'refresh_token' ) ) );
+	$r = wp_remote_post( CBM_G_TOKEN_URL, array( 'timeout' => 20, 'body' => array( 'client_id' => $cid, 'client_secret' => $sec, 'refresh_token' => cbm_g_dec( $all[ $email ]['rt'] ), 'grant_type' => 'refresh_token' ) ) );
 	if ( is_wp_error( $r ) ) return $r;
 	$d = (array) json_decode( wp_remote_retrieve_body( $r ), true );
 	if ( empty( $d['access_token'] ) ) {
@@ -170,7 +176,7 @@ function cbm_g_r_remove( WP_REST_Request $req ) {
 	$all = cbm_g_accounts();
 	if ( isset( $all[ $e ] ) ) {
 		list( $cid ) = cbm_g_client();
-		wp_remote_post( 'https://oauth2.googleapis.com/revoke', array( 'timeout' => 10, 'body' => array( 'token' => cbm_g_dec( $all[ $e ]['rt'] ) ) ) );
+		wp_remote_post( CBM_G_REVOKE_URL, array( 'timeout' => 10, 'body' => array( 'token' => cbm_g_dec( $all[ $e ]['rt'] ) ) ) );
 		unset( $all[ $e ] );
 		cbm_g_save( $all );
 		delete_transient( 'cbm_gat_' . md5( $e ) );
@@ -196,7 +202,7 @@ function cbm_g_par( $reqs ) {
 	}
 	return $out;
 }
-/** Gmail batch endpoint: many GETs for one account in ONE http call. $by = [email => [key => path+query]], all accounts in parallel. → [key => array|null] */
+/** Gmail batch endpoint: many requests for one account in ONE http call. $by = [email => [key => path+query, or [method, path, body]]], all accounts in parallel. → [key => array], failed ones are missing */
 function cbm_g_batch( $by ) {
 	$out = array(); $rq = array(); $keys = array();
 	foreach ( $by as $e => $list ) {
@@ -204,10 +210,15 @@ function cbm_g_batch( $by ) {
 			$tk = cbm_g_token( $e );
 			if ( is_wp_error( $tk ) ) continue;
 			$b = 'cbm' . wp_generate_password( 16, false ); $body = ''; $i = 0; $map = array();
-			foreach ( $chunk as $k => $path ) { $map[ 'i' . $i ] = $k; $body .= "--$b\r\nContent-Type: application/http\r\nContent-ID: <i$i>\r\n\r\nGET /gmail/v1/users/me/$path\r\n\r\n"; $i++; }
+			foreach ( $chunk as $k => $path ) {
+				list( $me, $pa, $js ) = is_array( $path ) ? array( $path[0], $path[1], wp_json_encode( $path[2] ?? (object) array() ) ) : array( 'GET', $path, '' );
+				$map[ 'i' . $i ] = $k;
+				$body .= "--$b\r\nContent-Type: application/http\r\nContent-ID: <i$i>\r\n\r\n$me /gmail/v1/users/me/$pa\r\n" . ( '' === $js ? '' : "Content-Type: application/json\r\nContent-Length: " . strlen( $js ) . "\r\n" ) . "\r\n$js" . ( '' === $js ? '' : "\r\n" );
+				$i++;
+			}
 			$body .= "--$b--";
 			$rk = $e . '#' . $ci; $keys[ $rk ] = $map;
-			$rq[ $rk ] = array( 'url' => 'https://gmail.googleapis.com/batch/gmail/v1', 'type' => 'POST', 'headers' => array( 'Authorization' => 'Bearer ' . $tk, 'Content-Type' => 'multipart/mixed; boundary=' . $b ), 'data' => $body );
+			$rq[ $rk ] = array( 'url' => CBM_G_BATCH_URL, 'type' => 'POST', 'headers' => array( 'Authorization' => 'Bearer ' . $tk, 'Content-Type' => 'multipart/mixed; boundary=' . $b ), 'data' => $body );
 		}
 	}
 	if ( ! $rq ) return $out;
@@ -236,6 +247,7 @@ function cbm_g_r_list( WP_REST_Request $req ) {
 	if ( ! $accts ) return array( 'items' => array(), 'next' => null, 'unread' => array(), 'errors' => array() );
 	$box   = (string) $req['box'];
 	$q     = trim( (string) $req['q'] );
+	if ( '' !== $q && function_exists( 'cbm_gx_q' ) ) $q = cbm_gx_q( $q ); // dates in the site's time zone
 	$label = array( 'inbox' => 'INBOX', 'starred' => 'STARRED', 'gsent' => 'SENT' )[ $box ] ?? 'INBOX';
 	$pt    = (array) json_decode( (string) $req['pt'], true );
 	$per   = 25;
@@ -245,6 +257,7 @@ function cbm_g_r_list( WP_REST_Request $req ) {
 	$bysent = 'gsent' === $box && '' === $q;
 	foreach ( $accts as $e ) {
 		if ( $pt && empty( $pt[ $e ] ) ) continue; // this account has no older page
+		if ( 0 === strpos( $box, 'l:' ) ) { $label = function_exists( 'cbm_gx_label_id' ) ? cbm_gx_label_id( $e, substr( $box, 2 ) ) : ''; if ( ! $label ) continue; } // one label; not every account has it
 		$qq = array( 'maxResults' => $per, 'fields' => 'threads(id,historyId),nextPageToken' );
 		if ( '' !== $q ) $qq['q'] = $q;
 		elseif ( 'inbox' === $box && $req['unread'] ) $qq['q'] = 'is:unread';
@@ -296,11 +309,13 @@ function cbm_g_r_list( WP_REST_Request $req ) {
 		if ( ! $ms ) continue; // only an unsent draft
 		$first = $ms[0];
 		$last  = end( $ms );
-		$unread = false; $star = false; $att = false; $people = array(); $pe = ''; // pe = the other person's address
+		$unread = false; $star = false; $att = false; $people = array(); $flags = array(); $lbs = array(); $pe = ''; // pe = the other person's address
 		foreach ( $ms as $m ) {
 			$lb = (array) ( $m['labelIds'] ?? array() );
 			if ( in_array( 'UNREAD', $lb, true ) ) $unread = true;
 			if ( in_array( 'STARRED', $lb, true ) ) $star = true;
+			$flags[ $m['id'] ] = ( in_array( 'INBOX', $lb, true ) ? 'i' : '' ) . ( in_array( 'UNREAD', $lb, true ) ? 'u' : '' ) . ( in_array( 'STARRED', $lb, true ) ? 's' : '' ); // actions on many conversations need the message ids, Undo needs how they were
+			$lbs = array_merge( $lbs, preg_grep( '/^Label_/', $lb ) );
 			if ( 0 === stripos( (string) ( $m['payload']['mimeType'] ?? '' ), 'multipart/mixed' ) ) $att = true;
 			$f = cbm_g_hdr( $m, 'From' );
 			$n = preg_match( '/^\s*"?([^"<]+?)"?\s*</', $f, $mm ) ? $mm[1] : preg_replace( '/[<>]/', '', $f );
@@ -313,6 +328,7 @@ function cbm_g_r_list( WP_REST_Request $req ) {
 		$own = array_keys( cbm_g_accounts() );
 		if ( $pe && in_array( $pe, $own, true ) ) $pe = '';
 		$rt = cbm_g_hdr( $last, 'Reply-To' );
+		$mine = $last; foreach ( $ms as $m ) if ( in_array( 'SENT', $m['labelIds'] ?? array(), true ) ) $mine = $m; // “To:” in Sent = who we wrote to, also after they answered
 		if ( ( ! $pe || array( 'me' ) === array_keys( $people ) ) && $rt && preg_match( '/[^\s<>"]+@[^\s<>"]+/', $rt, $pm ) && ! in_array( strtolower( $pm[0] ), $own, true ) ) {
 			$pe = strtolower( $pm[0] );
 			$rn = preg_match( '/^\s*"?([^"<]+?)"?\s*</', $rt, $mm ) ? trim( $mm[1] ) : $pe;
@@ -321,15 +337,17 @@ function cbm_g_r_list( WP_REST_Request $req ) {
 		$key = cbm_g_hdr( $first, 'Message-ID' ) ?: $k;
 		$row = array(
 			'acct' => $e, 'id' => $t['id'], 'accts' => array( $e ),
-			'from' => implode( ', ', array_slice( array_keys( $people ), -3 ) ), 'to' => cbm_g_hdr( $last, 'To' ),
+			'from' => implode( ', ', array_slice( array_keys( $people ), -3 ) ), 'to' => cbm_g_hdr( $mine, 'To' ),
 			'subject' => html_entity_decode( cbm_g_hdr( $first, 'Subject' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 'snippet' => html_entity_decode( (string) ( $last['snippet'] ?? '' ), ENT_QUOTES, 'UTF-8' ),
 			'date' => gmdate( 'c', (int) ( (int) $last['internalDate'] / 1000 ) ), 'ts' => (int) $last['internalDate'],
+			'ms' => $flags, 'labels' => array_values( array_unique( $lbs ) ),
 			'count' => count( $ms ), 'unread' => $unread, 'starred' => $star, 'attach' => $att,
 			'pe' => $pe ?: ( preg_match( '/[^\s<>",]+@[^\s<>",]+/', cbm_g_hdr( $last, 'To' ), $pm ) && ! in_array( strtolower( $pm[0] ), $own, true ) ? strtolower( $pm[0] ) : '' ),
 		);
 		if ( isset( $seen[ $key ] ) ) { // same email delivered to two of our accounts (forwarding): show it once
 			$i = $seen[ $key ];
 			$items[ $i ]['accts'][] = $e;
+			$items[ $i ]['dups'][]  = array( 'acct' => $e, 'id' => $t['id'], 'ms' => $flags ); // the other copies follow what you do with this one
 			$items[ $i ]['unread'] = $items[ $i ]['unread'] || $unread;
 			continue;
 		}
@@ -338,7 +356,7 @@ function cbm_g_r_list( WP_REST_Request $req ) {
 	}
 	usort( $items, function ( $a, $b ) { return $b['ts'] - $a['ts']; } );
 	if ( '' === $q && 'inbox' === $box && $req['unread'] ) $items = array_values( array_filter( $items, function ( $x ) { return $x['unread']; } ) ); // Gmail's is:unread also matches threads whose unread message is outside the Inbox
-	return array( 'items' => $items, 'next' => $next ? $next : null, 'unread' => cbm_g_unread( $accts ), 'errors' => $errors );
+	return apply_filters( 'cbm_g_list', array( 'items' => $items, 'next' => $next ? $next : null, 'unread' => cbm_g_unread( $accts ), 'errors' => $errors ), $box );
 }
 function cbm_g_unread( $accts, $force = false ) {
 	$c = $force ? false : get_transient( 'cbm_gunread' );
@@ -395,7 +413,7 @@ function cbm_g_r_thread( WP_REST_Request $req ) {
 	if ( $unread && ! $req['peek'] ) { cbm_g_call( $e, 'POST', 'threads/' . rawurlencode( (string) $req['id'] ) . '/modify', array(), array( 'removeLabelIds' => array( 'UNREAD' ) ) ); delete_transient( 'cbm_gunread' ); }
 	$lbs = array();
 	foreach ( (array) ( $t['messages'] ?? array() ) as $m ) $lbs = array_merge( $lbs, (array) ( $m['labelIds'] ?? array() ) );
-	return array( 'acct' => $e, 'id' => $t['id'], 'messages' => $out, 'inbox' => in_array( 'INBOX', $lbs, true ), 'starred' => in_array( 'STARRED', $lbs, true ), 'trash' => in_array( 'TRASH', $lbs, true ) );
+	return array( 'acct' => $e, 'id' => $t['id'], 'labels' => array_values( array_unique( preg_grep( '/^Label_/', $lbs ) ) ), 'messages' => $out, 'inbox' => in_array( 'INBOX', $lbs, true ), 'starred' => in_array( 'STARRED', $lbs, true ), 'trash' => in_array( 'TRASH', $lbs, true ) );
 }
 function cbm_g_walk( $p, &$o ) {
 	$mime = strtolower( (string) ( $p['mimeType'] ?? '' ) );
@@ -429,6 +447,7 @@ function cbm_g_r_modify( WP_REST_Request $req ) {
 	elseif ( isset( $map[ $act ] ) ) $r = cbm_g_call( $e, 'POST', 'threads/' . $id . '/modify', array(), $map[ $act ] );
 	else return new WP_Error( 'cbm', 'Unknown action.', array( 'status' => 400 ) );
 	delete_transient( 'cbm_gunread' );
+	wp_cache_delete( 'gt2:' . $e . '|' . $id, 'cbm_g' );
 	return is_wp_error( $r ) ? $r : array( 'ok' => true );
 }
 
@@ -463,7 +482,7 @@ function cbm_g_send( $email, $params, $thread_id = '' ) {
 	$waits = array( 20, 40, 65, 65 );
 	for ( $i = 0; ; $i++ ) {
 		$r = cbm_g_call( $email, 'POST', 'messages/send', array(), $body );
-		if ( ! is_wp_error( $r ) || $i >= count( $waits ) || ! preg_match( '/quota|rate.?limit|too many|try again later|backend error|error 5\d\d/i', $r->get_error_message() ) ) return $r;
+		if ( ! is_wp_error( $r ) || ! empty( $params['cbm_fast'] ) || $i >= count( $waits ) || ! preg_match( '/quota|rate.?limit|too many|try again later|backend error|error 5\d\d/i', $r->get_error_message() ) ) return $r;
 		if ( function_exists( 'set_time_limit' ) ) @set_time_limit( 300 );
 		sleep( $waits[ $i ] );
 	}

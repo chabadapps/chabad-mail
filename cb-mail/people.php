@@ -39,7 +39,7 @@ function cbm_eng_all( $force = false ) {
 	global $wpdb;
 	$t = cbm_t();
 	$P = array(); // email => ['n' => name, 'cid' => 0, 'x' => [[date, o, c, bad]], 'last' => last open]
-	$rows = $wpdb->get_results( "SELECT LOWER(email) email, name, contact_id, sent_at, opens, clicks, status, delivery, last_open, last_click FROM {$t['m']} WHERE kind <> 'all' ORDER BY sent_at", ARRAY_A );
+	$rows = $wpdb->get_results( "SELECT LOWER(m.email) email, m.name, m.contact_id, m.sent_at, m.opens + m.popens opens, m.clicks, m.status, m.delivery, m.last_open, m.last_click FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.kind <> 'all' AND m.status IN ('sent', 'failed') AND b.track_open = 1" . cbm_nt() . " ORDER BY m.sent_at", ARRAY_A );
 	foreach ( $rows as $r ) {
 		$e = $r['email'];
 		if ( ! isset( $P[ $e ] ) ) $P[ $e ] = array( 'n' => '', 'cid' => 0, 'x' => array(), 'last' => '' );
@@ -125,7 +125,7 @@ function cbm_person_notes( $email, $cid ) {
 		try {
 			foreach ( \Civi\Api4\Note::get( false )->addSelect( 'id', 'note', 'subject', 'modified_date', 'contact_id.display_name' )->addWhere( 'entity_table', '=', 'civicrm_contact' )
 				->addWhere( 'entity_id', '=', (int) $cid )->addOrderBy( 'modified_date', 'DESC' )->setLimit( 30 )->execute() as $n )
-				$out[] = array( 'note' => html_entity_decode( (string) $n['note'], ENT_QUOTES, 'UTF-8' ), 'at' => $n['modified_date'] ? get_gmt_from_date( $n['modified_date'], 'Y-m-d\TH:i:s\Z' ) : null, 'by' => (string) ( $n['contact_id.display_name'] ?? '' ), 'where' => 'civi' );
+				$out[] = array( 'id' => (int) $n['id'], 'note' => html_entity_decode( (string) $n['note'], ENT_QUOTES, 'UTF-8' ), 'at' => $n['modified_date'] ? get_gmt_from_date( $n['modified_date'], 'Y-m-d\TH:i:s\Z' ) : null, 'by' => (string) ( $n['contact_id.display_name'] ?? '' ), 'where' => 'civi' );
 		} catch ( Throwable $e ) {}
 	}
 	$o = get_option( 'cbm_notes', array() );

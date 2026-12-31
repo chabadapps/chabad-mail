@@ -81,7 +81,7 @@ function cbm_mime( $p, $rcpt = array() ) {
 	$m->AltBody = (string) ( $p['text'] ?? '' );
 	if ( ! empty( $p['cbm_mid'] ) ) $m->MessageID = (string) $p['cbm_mid'];
 	foreach ( (array) ( $p['cbm_extra'] ?? array() ) as $k => $v ) {
-		if ( 'To' === $k ) continue;
+		if ( 'To' === $k || ( 'Message-ID' === $k && ! empty( $p['cbm_mid'] ) ) ) continue; // set above: a second Message-ID line would make the email invalid
 		if ( preg_match( '/[^\x20-\x7e]/', (string) $v ) ) $m->addCustomHeader( $k, (string) $v ); else $m->cbm_raw[ $k ] = (string) $v;
 	}
 	foreach ( (array) ( $p['attachments'] ?? array() ) as $a ) $m->addAttachment( $a['fullPath'], $a['cleanName'] ?? '', 'base64', $a['mime_type'] ?? '' );
@@ -117,7 +117,11 @@ function cbm_smtp_raw( $from, $rcpts, $raw, &$err ) {
 			$ok = 0;
 			foreach ( (array) $rcpts as $r ) if ( $s->recipient( $r ) ) $ok++;
 			if ( ! $ok ) throw new Exception( 'The mail server refused the address.' );
-			if ( ! $s->data( $raw ) ) throw new Exception( 'The mail server did not accept the message.' );
+			if ( ! $s->data( $raw ) ) {
+				$e = $s->getError();
+				if ( empty( $e['smtp_code'] ) ) { $err = CBM_UNSURE . 'the mail server stopped answering while it was getting this copy, so it may or may not have gone out. Check before sending it again.'; $s->close(); $s = null; return false; } // trying again could send it twice
+				throw new Exception( 'The mail server did not accept the message.' );
+			}
 			return true;
 		} catch ( Throwable $e ) {
 			$last = $s ? $s->getError() : array();

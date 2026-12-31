@@ -92,7 +92,7 @@ function cbm_push_wake( $id ) {
 	$headers = array( 'TTL' => '86400', 'Urgency' => 'high', 'Authorization' => $auth );
 	$body = ''; $upto = 0;
 	if ( ! empty( $subs[ $id ]['p256dh'] ) && ! empty( $subs[ $id ]['auth'] ) ) {
-		$day = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		$day = gmdate( 'Y-m-d H:i:s', time() - 4 * DAY_IN_SECONDS ); // long enough for a Yom Tov next to Shabbat
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . cbm_push_table() . ' WHERE created_at < %s', $day ) );
 		$n    = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . cbm_push_table() . ' WHERE sub_id = %s', $id ) );
 		$rows = array_reverse( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, payload FROM ' . cbm_push_table() . ' WHERE sub_id = %s ORDER BY id DESC LIMIT 8', $id ), ARRAY_A ) ); // the newest 8, oldest first
@@ -123,14 +123,31 @@ function cbm_push_keys_in( &$row, $sub ) {
 	return true;
 }
 
-/** Queue a notification for every device that wants this kind, then wake them. */
-function cbm_push_notify( $kind, $title, $body, $url, $tag = '' ) {
+/**
+ * Queue a notification for every device that wants this kind, then wake them.
+ * $kind "choice" = an email with its own notification choices (notify.php): devices with opens or clicks on; every device when $opt['important'].
+ * $opt['plain'] = [ title, body ] without amounts, for devices that may not see them. $opt['uid'] = only this person's devices (digest).
+ * $opt['live'] (or just true) = happening now, so quiet hours do not hold it. $only is passed on to add-ons.
+ */
+function cbm_push_notify( $kind, $title, $body, $url, $tag = '', $opt = array(), $only = null ) {
 	global $wpdb;
 	$woke = 0;
+	if ( ! is_array( $opt ) ) $opt = array( 'live' => (bool) $opt );
+	list( $body, $only ) = apply_filters( 'cbm_push_msg', array( $body, $only ), $kind, $url, $tag, $opt );
 	foreach ( cbm_push_subs() as $id => $s ) {
-		if ( empty( $s['prefs'][ $kind ] ) ) continue;
-		$wpdb->insert( cbm_push_table(), array( 'sub_id' => $id, 'payload' => wp_json_encode( array( 'title' => $title, 'body' => $body, 'url' => $url, 'tag' => $tag ? $tag : $kind . '-' . md5( $url ) ) ), 'created_at' => current_time( 'mysql', true ) ) );
-		if ( function_exists( 'cbm_push_quiet_now' ) && cbm_push_quiet_now() ) { update_option( 'cbm_push_held', 1, false ); continue; } // quiet hours / Shabbat — they arrive together afterwards (extras.php)
+		$pr = (array) ( $s['prefs'] ?? array() );
+		$go = apply_filters( 'cbm_push_to', null, $s, $kind, $tag, $opt, $only ); // an add-on may decide for its own devices
+		if ( false === $go ) continue;
+		if ( true === $go ) $pr['hide'] = 0;
+		elseif ( 'digest' === $kind ) { if ( isset( $s['uid'] ) && (int) $s['uid'] !== (int) ( $opt['uid'] ?? 0 ) ) continue; }
+		elseif ( 'choice' === $kind ) { if ( empty( $opt['important'] ) && empty( $pr['opens'] ) && empty( $pr['clicks'] ) ) continue; }
+		elseif ( empty( $pr[ $kind ] ) ) continue;
+		elseif ( 'mail' !== $kind && function_exists( 'cbm_dg_only' ) && cbm_dg_only( (int) ( $s['uid'] ?? 0 ) ) ) continue; // this person gets a digest instead
+		$ti = $title; $bo = $body;
+		if ( ! empty( $opt['plain'] ) && empty( $s['adm'] ) ) list( $ti, $bo ) = $opt['plain'];
+		if ( ! empty( $pr['hide'] ) ) { $ti = 'Chabad Mail'; $bo = 'mail' === $kind ? 'You have new mail or a reminder.' : ( 'digest' === $kind ? 'Your email digest is ready.' : 'New activity on an email you sent.' ); } // lock screen: no names, no subjects
+		$wpdb->insert( cbm_push_table(), array( 'sub_id' => $id, 'payload' => wp_json_encode( array( 'title' => $ti, 'body' => $bo, 'url' => $url, 'tag' => $tag ? $tag : $kind . '-' . md5( $url ) ) ), 'created_at' => current_time( 'mysql', true ) ) );
+		if ( empty( $opt['live'] ) && ( function_exists( 'cbm_nt_held' ) ? cbm_nt_held() : ( function_exists( 'cbm_push_quiet_now' ) && cbm_push_quiet_now() ) ) ) { update_option( 'cbm_push_held', 1, false ); continue; } // quiet hours / Shabbat — they arrive together afterwards (extras.php)
 		if ( cbm_push_wake( $id ) ) $woke++;
 	}
 	return $woke;
@@ -156,8 +173,8 @@ add_action( 'init', function () {
 		foreach ( cbm_push_subs() as $k => $s ) if ( hash_equals( (string) $s['secret'], $m[1] ) ) { $id = $k; break; }
 	}
 	if ( ! $id ) { echo '{"items":[]}'; exit; }
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, payload FROM ' . cbm_push_table() . ' WHERE sub_id = %s AND created_at > %s ORDER BY id LIMIT 20', $id, gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ), ARRAY_A );
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . cbm_push_table() . ' WHERE sub_id = %s OR created_at < %s', $id, gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, payload FROM ' . cbm_push_table() . ' WHERE sub_id = %s AND created_at > %s ORDER BY id LIMIT 20', $id, gmdate( 'Y-m-d H:i:s', time() - 4 * DAY_IN_SECONDS ) ), ARRAY_A );
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . cbm_push_table() . ' WHERE sub_id = %s OR created_at < %s', $id, gmdate( 'Y-m-d H:i:s', time() - 4 * DAY_IN_SECONDS ) ) );
 	$items = array_map( function ( $r ) { return json_decode( $r['payload'], true ); }, $rows );
 	// two events close together wake the phone twice; the first wake takes both, so the second found nothing and showed a bare "You have
 	// new activity". Now the second gets the last ones again (again=1) and the phone redraws them quietly under the same tag instead of a
@@ -173,9 +190,16 @@ add_action( 'init', function () {
 /* ---------- REST: turn on/off, choose kinds, test ---------- */
 add_action( 'rest_api_init', function () {
 	foreach ( array( array( '/push', 'GET', 'cbm_push_r_info' ), array( '/push/subscribe', 'POST', 'cbm_push_r_sub' ), array( '/push/prefs', 'POST', 'cbm_push_r_prefs' ), array( '/push/unsubscribe', 'POST', 'cbm_push_r_unsub' ), array( '/push/test', 'POST', 'cbm_push_r_test' ), array( '/push/refresh', 'POST', 'cbm_push_r_refresh' ) ) as $r )
-		register_rest_route( 'cbmail/v1', $r[0], array( 'methods' => $r[1], 'callback' => $r[2], 'permission_callback' => 'cbm_can' ) );
+		register_rest_route( 'cbmail/v1', $r[0], array( 'methods' => $r[1], 'callback' => $r[2], 'permission_callback' => 'cbm_push_can' ) );
 } );
-function cbm_push_prefs_in( $req ) { $p = (array) json_decode( (string) $req['prefs'], true ); return array( 'mail' => ! empty( $p['mail'] ), 'opens' => ! empty( $p['opens'] ), 'clicks' => ! empty( $p['clicks'] ) ); }
+function cbm_push_can( WP_REST_Request $req ) { return (bool) apply_filters( 'cbm_push_can', cbm_can(), $req ); }
+function cbm_push_prefs_in( $req ) { $p = (array) json_decode( (string) $req['prefs'], true ); return array( 'mail' => ! empty( $p['mail'] ), 'opens' => ! empty( $p['opens'] ), 'clicks' => ! empty( $p['clicks'] ), 'hide' => ! empty( $p['hide'] ) ); }
+/** Whose device it is, and whether it may show amounts. Updated each time the app opens. */
+function cbm_push_whose( &$row ) {
+	$n = array( 'uid' => get_current_user_id(), 'adm' => function_exists( 'cbm_can_amounts' ) && cbm_can_amounts() ? 1 : 0 );
+	if ( array_intersect_key( $row, $n ) == $n ) return false; // phpcs:ignore
+	$row = array_merge( $row, $n ); return true;
+}
 function cbm_push_r_info( WP_REST_Request $req ) {
 	$id = (string) $req['id']; $s = cbm_push_subs();
 	return array( 'key' => cbm_vapid_pub(), 'on' => isset( $s[ $id ] ), 'prefs' => $s[ $id ]['prefs'] ?? array( 'mail' => false, 'opens' => true, 'clicks' => true ) ); // activity only by default, new mail off
@@ -187,8 +211,8 @@ function cbm_push_r_sub( WP_REST_Request $req ) {
 	$subs = cbm_push_subs();
 	foreach ( $subs as $k => $s ) if ( $s['endpoint'] === $ep ) unset( $subs[ $k ] ); // same device again
 	$id = substr( md5( $ep ), 0, 16 );
-	$subs[ $id ] = array( 'endpoint' => $ep, 'secret' => wp_generate_password( 32, false ), 'prefs' => cbm_push_prefs_in( $req ), 'ua' => substr( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 160 ), 'created' => time(), 'last_ok' => 0 );
-	cbm_push_keys_in( $subs[ $id ], $sub );
+	$subs[ $id ] = array( 'endpoint' => $ep, 'secret' => wp_generate_password( 32, false ), 'prefs' => cbm_push_prefs_in( $req ), 'ua' => substr( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 160 ), 'created' => time(), 'last_ok' => 0 ) + (array) apply_filters( 'cbm_push_sub', array(), $req );
+	cbm_push_keys_in( $subs[ $id ], $sub ); cbm_push_whose( $subs[ $id ] );
 	cbm_push_save( $subs );
 	return array( 'id' => $id, 'secret' => $subs[ $id ]['secret'] );
 }
@@ -199,13 +223,18 @@ function cbm_push_r_refresh( WP_REST_Request $req ) {
 	$subs = cbm_push_subs(); $id = '';
 	foreach ( $subs as $k => $s ) if ( $ep && $s['endpoint'] === $ep ) { $id = $k; break; }
 	if ( ! $id ) return array( 'on' => false );
-	if ( cbm_push_keys_in( $subs[ $id ], $sub ) ) cbm_push_save( $subs );
+	$was = $subs[ $id ];
+	cbm_push_keys_in( $subs[ $id ], $sub ); cbm_push_whose( $subs[ $id ] );
+	$subs[ $id ] = apply_filters( 'cbm_push_refresh', $subs[ $id ] );
+	if ( $subs[ $id ] !== $was ) cbm_push_save( $subs );
 	return array( 'on' => true, 'id' => $id, 'secret' => $subs[ $id ]['secret'] );
 }
 function cbm_push_r_prefs( WP_REST_Request $req ) {
 	$subs = cbm_push_subs(); $id = (string) $req['id'];
 	if ( ! isset( $subs[ $id ] ) ) return new WP_Error( 'cbm', 'Notifications are off on this device.', array( 'status' => 404 ) );
-	$subs[ $id ]['prefs'] = cbm_push_prefs_in( $req ); cbm_push_save( $subs );
+	$p = (array) json_decode( (string) $req['prefs'], true ); $n = cbm_push_prefs_in( $req );
+	if ( ! array_key_exists( 'hide', $p ) ) $n['hide'] = ! empty( $subs[ $id ]['prefs']['hide'] ); // not in this request: unchanged
+	$subs[ $id ]['prefs'] = $n; cbm_push_save( $subs );
 	return array( 'ok' => true );
 }
 function cbm_push_r_unsub( WP_REST_Request $req ) { $subs = cbm_push_subs(); unset( $subs[ (string) $req['id'] ] ); cbm_push_save( $subs ); return array( 'ok' => true ); }
@@ -213,7 +242,7 @@ function cbm_push_r_test( WP_REST_Request $req ) {
 	global $wpdb;
 	$id = (string) $req['id']; $subs = cbm_push_subs();
 	if ( ! isset( $subs[ $id ] ) ) return new WP_Error( 'cbm', 'Notifications are off on this device.', array( 'status' => 404 ) );
-	$wpdb->insert( cbm_push_table(), array( 'sub_id' => $id, 'payload' => wp_json_encode( array( 'title' => 'Chabad Mail', 'body' => 'Notifications are working on this phone.', 'url' => cbm_app_rel(), 'tag' => 'test' ) ), 'created_at' => current_time( 'mysql', true ) ) );
+	$wpdb->insert( cbm_push_table(), array( 'sub_id' => $id, 'payload' => wp_json_encode( apply_filters( 'cbm_push_test', array( 'title' => 'Chabad Mail', 'body' => 'Notifications are working on this phone.', 'url' => cbm_app_rel(), 'tag' => 'test' ), $subs[ $id ] ) ), 'created_at' => current_time( 'mysql', true ) ) );
 	return cbm_push_wake( $id ) ? array( 'ok' => true ) : new WP_Error( 'cbm', 'The push service did not accept it. Try turning notifications off and on again.', array( 'status' => 502 ) );
 }
 
@@ -225,6 +254,8 @@ add_action( 'cbm_human_event', function ( $ev ) {
 	$t = cbm_t();
 	$m = $wpdb->get_row( $wpdb->prepare( "SELECT m.id, m.batch_id, m.name, m.email, m.kind, b.subject FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.id = %d", (int) $ev['msg_id'] ), ARRAY_A );
 	if ( ! $m ) return;
+	if ( function_exists( 'cbm_notify_event' ) && cbm_notify_event( $ev, $m ) ) return; // this email has its own notification choices (notify.php)
+	$proxy = 'proxy' === ( $ev['class'] ?? '' ); // Gmail or Yahoo loaded the pictures: possible, not certain
 	$who  = 'all' === $m['kind'] ? 'Someone' : ( '' !== trim( (string) $m['name'] ) ? $m['name'] : $m['email'] );
 	$subj = '“' . wp_html_excerpt( (string) $m['subject'], 70, '…' ) . '”';
 	$pl   = function_exists( 'cbm_place_short' ) ? cbm_place_short( $ev ) : ''; // where they were, when the address is the reader's own
@@ -233,9 +264,9 @@ add_action( 'cbm_human_event', function ( $ev ) {
 	$url  = cbm_app_rel( '?box=activity' ); // a notification opens the Activity page (newest first), not the whole email
 	if ( 'open' === $ev['type'] ) {
 		// only the first real open of this copy (people often reopen an email many times)
-		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['e']} WHERE msg_id = %d AND verdict = 'human' AND type IN ('open','click') AND id <> %d", (int) $m['id'], (int) $ev['id'] ) );
+		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['e']} WHERE msg_id = %d AND (verdict = 'human' OR class = 'proxy') AND type IN ('open','click') AND id <> %d", (int) $m['id'], (int) $ev['id'] ) );
 		if ( $n ) return;
-		cbm_push_notify( 'opens', $who . ' opened your email', $subj, $url, 'o' . $m['id'] );
+		cbm_push_notify( 'opens', $proxy ? 'Possible open: ' . $who : $who . ' opened your email', $subj, $url, 'o' . $m['id'] );
 	} elseif ( 'click' === $ev['type'] ) {
 		if ( get_transient( 'cbm_pn_c' . $m['id'] ) ) return; // one click notification per person per 10 minutes
 		set_transient( 'cbm_pn_c' . $m['id'], 1, 600 );

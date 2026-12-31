@@ -9,10 +9,67 @@
  * - Lists are per sending domain: unsubscribing from your youth address's emails doesn't stop the main Chabad emails.
  * - When an email with {unsubscribe} is sent, people unsubscribed from that domain are skipped (and listed in the result).
  *   Personal emails (no {unsubscribe}) are never blocked.
+ * - Optional kinds of email ("Events", "Fundraising"…, off until an administrator switches them on): a mailing can be marked with one, the
+ *   unsubscribe page then also lets people leave only that kind, and sending skips them for it. "Unsubscribe from everything" stays the
+ *   first and biggest button, and the one-click button in mail apps always means everything.
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 function cbm_unsub_table() { global $wpdb; return $wpdb->prefix . 'cbm_unsub'; }
+
+/* ---------- kinds of email ---------- */
+function cbm_optcat_t() { global $wpdb; return $wpdb->prefix . 'cbm_optcat'; }
+add_action( 'cbm_install', function () {
+	global $wpdb;
+	dbDelta( 'CREATE TABLE ' . cbm_optcat_t() . " (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  email varchar(190) NOT NULL,
+  list varchar(100) NOT NULL,
+  category varchar(40) NOT NULL,
+  msg_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY one (email, list, category)
+) " . $wpdb->get_charset_collate() . ';' );
+} );
+/** Option cbm_cats: { on, items: [ { id, label } ] }. An id never changes, so renaming a kind keeps people's choices. */
+function cbm_cats() {
+	$o = get_option( 'cbm_cats', array() ); $o = is_array( $o ) ? $o : array();
+	return array( 'on' => empty( $o['on'] ) ? 0 : 1, 'items' => ! empty( $o['items'] ) ? array_values( (array) $o['items'] ) : array(
+		array( 'id' => 'general', 'label' => 'General announcements' ), array( 'id' => 'events', 'label' => 'Event invitations' ), array( 'id' => 'holidays', 'label' => 'Jewish holiday information' ), array( 'id' => 'fundraising', 'label' => 'Fundraising' ) ) );
+}
+function cbm_cats_boot() { $c = cbm_cats(); return $c['on'] ? $c['items'] : array(); }
+/** The kind with this id, while kinds are switched on; else null. */
+function cbm_cat_get( $id ) { foreach ( cbm_cats_boot() as $c ) if ( '' !== $id && $c['id'] === $id ) return $c; return null; }
+/** Kinds this person left, on one sending domain. */
+function cbm_cats_left( $email, $list ) {
+	global $wpdb;
+	return (array) $wpdb->get_col( $wpdb->prepare( 'SELECT category FROM ' . cbm_optcat_t() . ' WHERE email = %s AND list = %s', $email, $list ) );
+}
+add_action( 'rest_api_init', function () {
+	$adm = function () { return cbm_can() && current_user_can( 'manage_options' ); };
+	register_rest_route( 'cbmail/v1', '/cats', array( 'methods' => 'GET', 'permission_callback' => $adm, 'callback' => function () {
+		global $wpdb; $n = array();
+		foreach ( (array) $wpdb->get_results( 'SELECT category, COUNT(*) c FROM ' . cbm_optcat_t() . ' GROUP BY category', ARRAY_A ) as $r ) $n[ $r['category'] ] = (int) $r['c'];
+		return cbm_cats() + array( 'left' => (object) $n );
+	} ) );
+	register_rest_route( 'cbmail/v1', '/cats', array( 'methods' => 'POST', 'permission_callback' => $adm, 'callback' => function ( WP_REST_Request $req ) {
+		$j = (array) $req->get_json_params(); $c = cbm_cats(); $ids = array_column( $c['items'], 'id' );
+		if ( isset( $j['on'] ) ) $c['on'] = $j['on'] ? 1 : 0;
+		if ( isset( $j['items'] ) && is_array( $j['items'] ) ) {
+			$new = array(); $used = array();
+			foreach ( array_slice( $j['items'], 0, 12 ) as $x ) {
+				$l = mb_substr( trim( sanitize_text_field( (string) ( $x['label'] ?? '' ) ) ), 0, 60 ); if ( '' === $l ) continue;
+				$id = sanitize_key( (string) ( $x['id'] ?? '' ) );
+				if ( '' === $id || ! in_array( $id, $ids, true ) || isset( $used[ $id ] ) ) $id = 'c' . strtolower( wp_generate_password( 8, false ) );
+				$used[ $id ] = 1; $new[] = array( 'id' => $id, 'label' => $l );
+			}
+			if ( $new ) $c['items'] = $new;
+		}
+		update_option( 'cbm_cats', $c, false );
+		return cbm_cats();
+	} ) );
+} );
 
 add_action( 'init', function () {
 	if ( '1' === get_option( 'cbm_unsub_db' ) ) return;
@@ -40,13 +97,14 @@ function cbm_unsub_list( $from ) {
 }
 function cbm_unsub_has( $html ) { return false !== strpos( (string) $html, '{unsubscribe}' ); }
 
-/** Remove unsubscribed people from $to (email => person). Returns the skipped addresses. */
-function cbm_unsub_filter( array &$to, $from ) {
+/** Remove unsubscribed people from $to (email => person), and with a $category also those who left only that kind. Returns the skipped addresses. */
+function cbm_unsub_filter( array &$to, $from, $category = '' ) {
 	global $wpdb;
 	if ( ! $to ) return array();
 	$keys = array_map( 'strtolower', array_keys( $to ) );
 	$in   = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 	$gone = $wpdb->get_col( $wpdb->prepare( 'SELECT email FROM ' . cbm_unsub_table() . " WHERE list = %s AND email IN ($in)", array_merge( array( cbm_unsub_list( $from ) ), $keys ) ) );
+	if ( cbm_cat_get( (string) $category ) ) $gone = array_unique( array_merge( (array) $gone, (array) $wpdb->get_col( $wpdb->prepare( 'SELECT email FROM ' . cbm_optcat_t() . " WHERE list = %s AND category = %s AND email IN ($in)", array_merge( array( cbm_unsub_list( $from ), (string) $category ), $keys ) ) ) ) );
 	$skipped = array();
 	foreach ( (array) $gone as $e ) {
 		$k = strtolower( $e );
@@ -79,7 +137,7 @@ function cbm_unsub_page( $token ) {
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	if ( defined( 'CBM_TEST_TOKEN' ) && CBM_TEST_TOKEN === $token ) cbm_unsub_out( 'This is a test email', '<p>Nothing happened. In the real email, this link lets each person take themselves off the list.</p>' );
 	$t   = cbm_t();
-	$msg = $wpdb->get_row( $wpdb->prepare( "SELECT m.id, m.email, m.batch_id, b.from_header FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.token = %s", $token ) );
+	$msg = $wpdb->get_row( $wpdb->prepare( "SELECT m.id, m.email, m.batch_id, b.from_header, b.opts FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.token = %s", $token ) );
 	if ( ! $msg ) cbm_unsub_out( 'Link not found', '<p>This unsubscribe link isn’t valid anymore. Reply to the email and we’ll take you off the list.</p>', '', 404 );
 
 	$list = cbm_unsub_list( $msg->from_header );
@@ -95,11 +153,24 @@ function cbm_unsub_page( $token ) {
 	$done  = $email && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $T WHERE email = %s AND list = %s", $email, $list ) );
 	$o     = esc_html( $org );
 
+	$cats  = cbm_cats_boot();
+	$left  = $cats && $email ? cbm_cats_left( $email, $list ) : array();
+	$this_ = $cats ? cbm_cat_get( (string) ( ( (array) json_decode( (string) $msg->opts, true ) )['category'] ?? '' ) ) : null; // the kind of the email they came from
+
 	if ( $post ) {
 		$action = $one ? 'unsub' : sanitize_key( (string) ( $_POST['a'] ?? 'unsub' ) );
 		if ( ! is_email( $email ) ) {
 			if ( $one ) { status_header( 200 ); exit; }
 			cbm_unsub_out( 'Unsubscribe', '<p>Please enter the email address you want to take off the list.</p>' . cbm_unsub_form( '', true ), $org );
+		}
+		if ( $cats && ! $done && in_array( $action, array( 'cats', 'cat' ), true ) ) { // leave (or rejoin) some kinds only
+			$keep = 'cat' === $action ? array_diff( array_column( $cats, 'id' ), $left, array( $this_ ? $this_['id'] : '' ) ) : array_map( 'sanitize_key', (array) wp_unslash( $_POST['keep'] ?? array() ) );
+			foreach ( $cats as $c ) {
+				if ( in_array( $c['id'], $keep, true ) ) $wpdb->delete( cbm_optcat_t(), array( 'email' => $email, 'list' => $list, 'category' => $c['id'] ) );
+				else $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . cbm_optcat_t() . ' (email, list, category, msg_id, created_at) VALUES (%s, %s, %s, %d, UTC_TIMESTAMP())', $email, $list, $c['id'], (int) $msg->id ) );
+			}
+			$left = cbm_cats_left( $email, $list ); $off = array(); foreach ( $cats as $c ) if ( in_array( $c['id'], $left, true ) ) $off[] = esc_html( $c['label'] );
+			cbm_unsub_out( 'Saved', '<p>' . ( $off ? '<b>' . esc_html( $email ) . '</b> won’t get: ' . implode( ', ', $off ) . '.' : '<b>' . esc_html( $email ) . '</b> gets every kind of email from ' . $o . '.' ) . '</p>' . cbm_unsub_cats( $cats, $left, '' === (string) $msg->email ? $email : '' ), $org );
 		}
 		if ( 'resub' === $action ) {
 			if ( $wpdb->delete( $T, array( 'email' => $email, 'list' => $list ) ) ) cbm_unsub_notify( $email, $list, (int) $msg->id, 'resub' );
@@ -114,7 +185,14 @@ function cbm_unsub_page( $token ) {
 	if ( $done ) cbm_unsub_out( 'You’re already unsubscribed', '<p><b>' . esc_html( $email ) . '</b> is already off the ' . $o . ' email list.</p>'
 		. '<p class="s">Changed your mind?</p>' . cbm_unsub_form( 'resub', false, 'Put me back on the list' ), $org );
 	$who = '' !== $email ? '<p>Stop sending emails like this to <b>' . esc_html( cbm_unsub_mask( $email ) ) . '</b>?</p>' : '<p>Enter your email address to stop getting emails like this.</p>';
-	cbm_unsub_out( 'Unsubscribe from ' . $org, $who . cbm_unsub_form( 'unsub', '' === $email ), $org );
+	cbm_unsub_out( 'Unsubscribe from ' . $org, $who . cbm_unsub_form( 'unsub', '' === $email, $cats ? 'Unsubscribe from everything' : 'Unsubscribe' )
+		. ( $cats && '' !== $email ? ( $this_ && ! in_array( $this_['id'], $left, true ) ? '<p class="s">Or stop only this kind</p>' . cbm_unsub_form( 'cat', false, 'Stop “' . $this_['label'] . '”', true ) : '' ) . cbm_unsub_cats( $cats, $left ) : '' ), $org );
+}
+/** "Or choose what you get": one box per kind. */
+function cbm_unsub_cats( $cats, $left, $email = '' ) {
+	$h = '<details class="k"><summary>Choose what you get</summary><form method="post"><input type="hidden" name="a" value="cats">' . ( $email ? '<input type="hidden" name="email" value="' . esc_attr( $email ) . '">' : '' );
+	foreach ( $cats as $c ) $h .= '<label><input type="checkbox" name="keep[]" value="' . esc_attr( $c['id'] ) . '"' . ( in_array( $c['id'], $left, true ) ? '' : ' checked' ) . '> ' . esc_html( $c['label'] ) . '</label>';
+	return $h . '<button type="submit" class="alt">Save my choices</button></form></details>';
 }
 
 function cbm_unsub_mask( $e ) {
@@ -122,9 +200,9 @@ function cbm_unsub_mask( $e ) {
 	return ( strlen( $u ) > 2 ? substr( $u, 0, 2 ) . str_repeat( '•', min( 6, strlen( $u ) - 2 ) ) : $u ) . '@' . $d;
 }
 
-function cbm_unsub_form( $a, $ask_email, $label = 'Unsubscribe' ) {
+function cbm_unsub_form( $a, $ask_email, $label = 'Unsubscribe', $quiet = false ) {
 	return '<form method="post">' . ( $ask_email ? '<input type="email" name="email" required placeholder="you@example.com" autocomplete="email">' : '' )
-		. '<input type="hidden" name="a" value="' . esc_attr( $a ? $a : 'unsub' ) . '"><button type="submit"' . ( 'resub' === $a ? ' class="alt"' : '' ) . '>' . esc_html( $label ) . '</button></form>';
+		. '<input type="hidden" name="a" value="' . esc_attr( $a ? $a : 'unsub' ) . '"><button type="submit"' . ( 'resub' === $a || $quiet ? ' class="alt"' : '' ) . '>' . esc_html( $label ) . '</button></form>';
 }
 
 function cbm_unsub_out( $title, $inner, $org = '', $code = 200 ) {
@@ -136,6 +214,7 @@ function cbm_unsub_out( $title, $inner, $org = '', $code = 200 ) {
 		. '.o{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1f6f78;font-weight:700}h1{font-size:24px;margin:10px 0 12px;color:#102f43}p{margin:0 0 16px}.s{color:#6b7a88;font-size:14px;margin:22px 0 8px}'
 		. 'input{display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #c9d3db;border-radius:10px;margin:0 0 12px}'
 		. 'button{font:inherit;font-weight:700;background:#102f43;color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}button.alt{background:#fff;color:#102f43;border:2px solid #102f43;padding:10px 24px}'
+		. '.k{margin:22px 0 0;text-align:left}.k summary{cursor:pointer;text-align:center;color:#1f6f78;font-size:14px}.k label{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef2f5}.k input[type=checkbox]{display:inline-block;width:18px;height:18px;margin:0;flex:0 0 auto}.k button{display:block;margin:16px auto 0}'
 		. '@media(max-width:480px){.c{margin:24px 16px 0;padding:28px 20px}}</style></head><body><div class="c">'
 		. ( $org ? '<div class="o">' . esc_html( $org ) . '</div>' : '' ) . '<h1>' . esc_html( $title ) . '</h1>' . $inner . '</div></body></html>';
 	exit;

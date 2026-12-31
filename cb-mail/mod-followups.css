@@ -1,0 +1,33 @@
+.fu-types { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 10px; }
+.fu-types label { display: flex; align-items: center; gap: 10px; padding: 7px 2px; font-size: 14px; cursor: pointer; }
+.fu-types input { margin: 0; width: 18px; height: 18px; accent-color: var(--blue); }
+.cbm .fu-note { width: 100%; height: 38px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 0 10px; background: var(--panel); }
+.fu-dlg .fu-when button { padding: 9px 10px !important; }
+.fu-dlg > div { max-height: calc(100vh - 24px); overflow-y: auto; }
+.fu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 10px 22px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.fu-row .w { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; min-width: 0; }
+.fu-row .w b { font-weight: 600; }
+.fu-row .l { color: var(--mut); }
+.fu-row .s { flex: 0 1 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.cbm .fu-row button.s { color: var(--blue); padding: 0; }
+.fu-row button.s:hover { text-decoration: underline; }
+.fu-row .n { flex-basis: 100%; color: var(--mut); font-size: 13px; overflow-wrap: anywhere; }
+.fu-row .a { display: flex; gap: 6px; }
+.fu-row .a .cbm-btn2 { height: 30px; padding: 0 12px; }
+.fu-row.done .w { opacity: .75; }
+.fu-line { display: flex; align-items: center; gap: 6px; padding: 6px 16px; font-size: 13px; color: var(--mut); }
+.fu-line[hidden] { display: none; }
+.fu-line svg { width: 18px; height: 18px; fill: currentColor; flex: 0 0 auto; }
+.cbm .fu-line button { color: var(--ink); padding: 2px 4px; text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fu-line .x { font-size: 18px; line-height: 1; flex: 0 0 auto; }
+.cbm .fu-more { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 7px 16px; text-align: left; font-size: 14px; }
+.fu-more svg { width: 18px; height: 18px; fill: currentColor; flex: 0 0 auto; margin-top: 1px; }
+.fu-more small { display: block; color: var(--mut); font-size: 12px; }
+.cbm.dark .fu-note { border-color: #5f6368; }
+@media (max-width: 782px) {
+  .fu-row { grid-template-columns: 1fr; gap: 8px; padding: 12px 14px; }
+  .fu-row .cbm-chip { justify-self: start; }
+  .fu-row .a { flex-wrap: wrap; }
+  .fu-row .a .cbm-btn2 { height: 36px; }
+}
+.fu-dlg .fu-help { margin: 12px 0 0; }

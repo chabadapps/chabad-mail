@@ -81,6 +81,7 @@ function cbm_draft_r_get( WP_REST_Request $req ) {
 	$dec = function ( $k ) use ( $p ) { return (array) json_decode( (string) ( $p[ $k ] ?? '' ), true ); };
 	return array( 'id' => (int) $row['id'], 'from' => (string) ( $p['from'] ?? '' ), 'to' => $dec( 'to' ), 'cc' => $dec( 'cc' ), 'bcc' => $dec( 'bcc' ),
 		'subject' => (string) ( $p['subject'] ?? '' ), 'html' => (string) ( $p['html'] ?? '' ), 'separate' => ! empty( $p['separate'] ), 'save' => (string) ( $p['save'] ?? '' ), 'tag' => (string) ( $p['tag'] ?? '' ),
+		'opts' => (object) ( ! empty( $p['opts'] ) ? cbm_opts( $p['opts'] ) : array() ),
 		'reply' => ( $p['reply'] ?? '' ) ? json_decode( (string) $p['reply'], true ) : null,
 		'atts' => array_map( 'cbm_att_public', (array) json_decode( $row['atts'], true ) ), 'updated' => $row['updated_at'] . 'Z', 'ver' => cbm_draft_ver( $row ) );
 }
@@ -106,6 +107,7 @@ function cbm_draft_r_save( WP_REST_Request $req ) {
 	$payload['separate'] = ! empty( $req['separate'] ) ? '1' : '';
 	$payload['save'] = function_exists( 'cbm_save_mode' ) ? cbm_save_mode( $req['save'] ) : 'civi';
 	$payload['tag']  = sanitize_text_field( (string) $req['tag'] );
+	$payload['opts'] = wp_json_encode( cbm_opts( $req['opts'] ) );
 	if ( ! $row ) {
 		$wpdb->insert( $T, array( 'user_id' => get_current_user_id(), 'payload' => wp_json_encode( $payload ), 'atts' => '[]', 'created_at' => $now, 'updated_at' => $now ) );
 		$id  = (int) $wpdb->insert_id;
@@ -121,13 +123,13 @@ function cbm_draft_r_save( WP_REST_Request $req ) {
 		$dir = CBM_FILES . '/drafts/' . $id;
 		wp_mkdir_p( $dir );
 		foreach ( (array) $files['files']['name'] as $k => $name ) {
-			if ( UPLOAD_ERR_OK !== $files['files']['error'][ $k ] ) continue;
+			if ( UPLOAD_ERR_OK !== $files['files']['error'][ $k ] ) return new WP_Error( 'cbm', 'An attachment did not upload. Try again.', array( 'status' => 400 ) );
 			$total += (int) $files['files']['size'][ $k ];
 			if ( $total > CBM_MAX_BYTES ) return new WP_Error( 'cbm', 'Attachments can be up to 20 MB in total.', array( 'status' => 400 ) );
 			$aid   = wp_generate_password( 10, false );
 			$clean = sanitize_file_name( $name );
 			$path  = $dir . '/' . $aid . '-' . $clean;
-			if ( ! move_uploaded_file( $files['files']['tmp_name'][ $k ], $path ) ) continue;
+			if ( ! move_uploaded_file( $files['files']['tmp_name'][ $k ], $path ) ) return new WP_Error( 'cbm', 'An attachment could not be saved. Try again.', array( 'status' => 500 ) );
 			$type   = wp_check_filetype( $clean );
 			$atts[] = array( 'id' => $aid, 'path' => $path, 'name' => $clean, 'size' => (int) $files['files']['size'][ $k ], 'mime' => $type['type'] ? $type['type'] : 'application/octet-stream' );
 		}

@@ -1,0 +1,48 @@
+.cbm-fill-pop.cbm-aipop { width: 320px; max-width: calc(100vw - 24px); max-height: 70vh; overflow: auto; left: auto; }
+.cbm-tools .cbm-aipop { right: 8px; top: 40px; }
+.cbm-bar { position: relative; }
+.cbm-bar .cbm-aipop { right: 12px; top: 44px; z-index: 30; }
+.cbm-aipop .t { font-weight: 600; color: var(--ink); font-size: 13px; }
+.cbm-aipop b { font-weight: 500; font-size: 13.5px; }
+.cbm-aipop button[data-t] { padding: 7px 14px !important; }
+.cbm-ailn { display: flex; gap: 8px; padding: 6px 14px; align-items: center; }
+.cbm-ailn select, .cbm-ailn input { flex: 1; min-width: 0; height: 32px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; background: #fff; color: #1f1f1f; }
+.cbm-aipop .cbm-ailn button.cbm-btn2, .cbm-tools .cbm-aipop .cbm-ailn button.cbm-btn2 { width: auto !important; flex: 0 0 auto; height: 32px !important; border-radius: 16px !important; padding: 0 14px !important; align-items: center !important; justify-content: center !important; }
+.cbm-dlg.cbm-aidlg > div { width: 920px; max-height: calc(100vh - 32px); overflow: auto; }
+.cbm-aicmp { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+.cbm-aicmp.one { grid-template-columns: 1fr; }
+.cbm-aicmp > div { min-width: 0; }
+.cbm-aicmp > div > b { font-size: 12px; color: var(--mut); font-weight: 600; }
+.cbm-aicmp .b { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 6px; min-height: 120px; max-height: 50vh; overflow: auto; font: 14px/1.5 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
+.cbm-aicmp .r { border-color: var(--blue); }
+.cbm-aicmp ul, .cbm-aicmp ol, .cbm-aibox ul, .cbm-aibox ol { margin: 4px 0; padding-left: 22px; }
+.cbm-aicmp ul li, .cbm-aibox ul li { list-style: disc; } .cbm-aicmp ol li, .cbm-aibox ol li { list-style: decimal; }
+.cbm-aicmp img { max-width: 100%; height: auto; }
+.cbm-aiwait { color: var(--mut); animation: cbmaip 1.4s ease-in-out infinite; }
+@keyframes cbmaip { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .cbm-aiwait { animation: none; } }
+.cbm-aierr { color: var(--red); }
+.cbm-aisub { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 14px; color: var(--ink); }
+.cbm-aisub:hover, .cbm-aisub:focus-visible { background: var(--hov); }
+.cbm-aibar { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 7px 16px; background: var(--amberbg); color: var(--amber); font-size: 13px; }
+.cbm-aibar svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
+.cbm-aibar span { flex: 1; }
+.cbm-aibar button { font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; color: inherit; }
+.cbm-aibar button:hover { text-decoration: underline; }
+.cbm-aibar.done { background: transparent; color: var(--mut); border-bottom: 1px solid var(--line); }
+.cbm-aibox { border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px 14px; margin: 4px 0 18px; background: var(--hov); color: var(--ink); }
+.cbm-aibox h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.cbm-aibox h3 > svg { width: 18px; height: 18px; fill: var(--blue); }
+.cbm-aibox h3 .cbm-icon { margin-left: auto; }
+.cbm-aibox .b { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.cbm-aibox .small { font-size: 12px; color: var(--mut); margin: 8px 0; }
+.cbm-aibox .a { display: flex; flex-wrap: wrap; gap: 8px; }
+.cbm-setrow.cbm-aiset { display: block; }
+.cbm-aiset textarea { width: 100%; box-sizing: border-box; margin-top: 8px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; background: #fff; color: #1f1f1f; resize: vertical; }
+.cbm.dark .cbm-aiset textarea, .cbm.dark .cbm-ailn select, .cbm.dark .cbm-ailn input { background: #1b1c1e; color: var(--ink); border-color: #5f6368; }
+@media (max-width: 782px) {
+  .cbm-aicmp { grid-template-columns: 1fr; }
+  .cbm-aicmp .b { max-height: 30vh; min-height: 60px; }
+  .cbm-dlg.cbm-aidlg .row { position: sticky; bottom: 0; background: inherit; }
+  .cbm-bar .cbm-aipop { right: 8px; }
+}

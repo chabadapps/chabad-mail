@@ -24,7 +24,8 @@ function cbm_hook_email( $s ) {
 	return preg_match( '/[^\s<>"]+@[^\s<>"]+/', (string) $s, $m ) ? strtolower( $m[0] ) : '';
 }
 
-function cbm_hook_event( array $e ) {
+/** $known = our copy (cbm_msg id), when the caller already found it (a bounce email in Gmail, deliver.php). */
+function cbm_hook_event( array $e, $known = 0 ) {
 	global $wpdb;
 	$t   = cbm_t();
 	$ev  = strtolower( trim( (string) ( $e['event'] ?? '' ) ) );
@@ -41,7 +42,11 @@ function cbm_hook_event( array $e ) {
 
 	// Which CB Mail copy is this?
 	$msg = null;
-	if ( preg_match( '/cbm-([A-Za-z0-9]{20})@/', $mid, $m ) ) {
+	if ( $known ) {
+		$msg = $wpdb->get_row( $wpdb->prepare( "SELECT id, delivery FROM {$t['m']} WHERE id = %d", $known ) );
+	} elseif ( '' !== $mid && ( $msg = $wpdb->get_row( $wpdb->prepare( "SELECT id, delivery FROM {$t['m']} WHERE mid = %s ORDER BY email = %s DESC, id DESC LIMIT 1", substr( trim( $mid, '<> ' ), 0, 190 ), $rcpt ) ) ) ) {
+		// our own Message-ID
+	} elseif ( preg_match( '/cbm-([A-Za-z0-9]{20})@/', $mid, $m ) ) {
 		$msg = $wpdb->get_row( $wpdb->prepare( "SELECT id, delivery FROM {$t['m']} WHERE token = %s", $m[1] ) );
 	} elseif ( $rcpt ) {
 		$st  = strtotime( (string) ( $e['sendtime'] ?? '' ) );
@@ -60,10 +65,12 @@ function cbm_hook_event( array $e ) {
 		if ( 'processed' !== $ev ) {
 			$type = 'bounce' === $ev ? ( 'soft' === $bounce ? 'delayed' : 'bounce' ) : $ev;
 			$wpdb->insert( $t['e'], array( 'msg_id' => $msg->id, 'type' => $type, 'url' => $note, 'client' => '', 'ua' => '', 'auto' => 0, 'created_at' => $now ) );
+			if ( in_array( $type, array( 'bounce', 'reject' ), true ) ) do_action( 'cbm_delivery_failed', (int) $msg->id ); // notify.php
 		}
 	}
 
 	$civi = $rcpt ? cbm_hook_civi( $ev, $bounce, $rcpt ) : '';
+	if ( $rcpt && function_exists( 'cbm_sup_feed' ) ) cbm_sup_feed( $ev, $bounce, $note, $rcpt, $msg ? (int) $msg->id : 0 ); // sup.php
 	if ( $rcpt && 'unsubscribe' === $ev && function_exists( 'cbm_unsub_notify' ) ) cbm_unsub_notify( $rcpt, 'SMTP2GO', $msg ? (int) $msg->id : 0, 'smtp2go', (string) ( $e['subject'] ?? '' ) ); // email the rabbi
 	$wpdb->insert( $t['h'], array(
 		'hook_id' => $hid, 'event' => $ev, 'rcpt' => $rcpt, 'subject' => mb_substr( (string) ( $e['subject'] ?? '' ), 0, 255 ),

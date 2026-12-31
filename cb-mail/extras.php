@@ -1,11 +1,10 @@
 <?php
 /**
  * Extras:
- *  - Templates            GET/POST /templates, POST /templates/<id>/delete   (option cbm_templates, shared by everyone)
+ *  - Templates            GET/POST /templates, POST /templates/<id>/delete   (option cbm_templates, shared by everyone); categories, starters
+ *                         (starters.php), POST /templates/from: a template made from an email that was sent (returned to look over, not saved)
  *  - Person panel         GET /person-info?email=   (CiviCRM + Chabad Mail history for the person you are reading)
  *  - Resend to non-openers POST /resend {id}  → a new Draft with the same email (and attachments) to the people who didn't open
- *  - Follow-up reminders  POST /followup {acct, id, days}, POST /followup/cancel, GET /followups   (option cbm_followups)
- *                          5-minute job: no reply by then → back in Inbox as unread + notification; a reply → reminder dropped
  *  - Best time to send    cbm_best_times() (when real opens happen, by hour and weekday, last 180 days) → Reports + Send later
  *  - This week            GET /thisweek  birthdays, Hebrew birthdays and yahrzeits from CiviCRM for the next 7 days
  *  - Quiet hours          cbm_push_quiet_now(): notifications wait during quiet hours / Shabbat, then arrive together
@@ -17,12 +16,10 @@ add_action( 'rest_api_init', function () {
 	$r = function ( $route, $method, $cb ) { register_rest_route( 'cbmail/v1', $route, array( 'methods' => $method, 'callback' => $cb, 'permission_callback' => 'cbm_can' ) ); };
 	$r( '/templates', 'GET', 'cbm_tpl_r_list' );
 	$r( '/templates', 'POST', 'cbm_tpl_r_save' );
+	$r( '/templates/from', 'POST', 'cbm_tpl_r_from' );
 	$r( '/templates/(?P<id>[a-z0-9]+)/delete', 'POST', 'cbm_tpl_r_delete' );
 	$r( '/person-info', 'GET', 'cbm_r_person_info' );
 	$r( '/resend', 'POST', 'cbm_r_resend' );
-	$r( '/followup', 'POST', 'cbm_fu_r_add' );
-	$r( '/followup/cancel', 'POST', 'cbm_fu_r_cancel' );
-	$r( '/followups', 'GET', 'cbm_fu_r_list' );
 	$r( '/thisweek', 'GET', 'cbm_r_thisweek' );
 	$r( '/besttime', 'GET', function () { return cbm_best_times( true ); } );
 } );
@@ -32,7 +29,23 @@ function cbm_sigs() { $s = cbm_pref( 'cbm_sigs' ); return is_array( $s ) ? $s : 
 
 /* ---------- templates ---------- */
 function cbm_tpls() { $t = get_option( 'cbm_templates', array() ); return is_array( $t ) ? $t : array(); }
-function cbm_tpl_r_list() { return array( 'items' => array_values( cbm_tpls() ) ); }
+function cbm_tpl_cats() {
+	return array( 'general' => 'General correspondence', 'shabbat' => 'Shabbat invitations', 'yomtov' => 'Yom Tov greetings', 'events' => 'Event invitations', 'donations' => 'Donations', 'thanks' => 'Thank-you emails', 'birthday' => 'Birthdays', 'yahrzeit' => 'Yahrzeits', 'volunteers' => 'Volunteer requests', 'welcome' => 'New community members' );
+}
+/** Saved templates by name; ones saved before there were categories are General correspondence. */
+function cbm_tpl_items( $t ) {
+	$c = cbm_tpl_cats();
+	$t = array_map( function ( $x ) use ( $c ) { $x['cat'] = isset( $c[ $x['cat'] ?? '' ] ) ? $x['cat'] : 'general'; return $x; }, array_values( $t ) );
+	usort( $t, function ( $a, $b ) { return strnatcasecmp( $a['name'], $b['name'] ); } );
+	return $t;
+}
+function cbm_tpl_starters() {
+	$out = array();
+	foreach ( (array) require __DIR__ . '/starters.php' as $cat => $list ) foreach ( $list as $i => $x )
+		$out[] = array( 'id' => 's_' . $cat . $i, 'name' => $x[0], 'cat' => $cat, 'subject' => $x[1], 'html' => '<div>' . implode( '</div><div><br></div><div>', $x[2] ) . '</div>', 'starter' => true );
+	return $out;
+}
+function cbm_tpl_r_list() { return array( 'items' => cbm_tpl_items( cbm_tpls() ), 'cats' => cbm_tpl_cats(), 'starters' => cbm_tpl_starters() ); }
 function cbm_tpl_r_save( WP_REST_Request $req ) {
 	$name = mb_substr( trim( sanitize_text_field( (string) $req['name'] ) ), 0, 80 );
 	if ( '' === $name ) return new WP_Error( 'cbm', 'Give the template a name.', array( 'status' => 400 ) );
@@ -42,14 +55,74 @@ function cbm_tpl_r_save( WP_REST_Request $req ) {
 	if ( ! $id ) $id = strtolower( wp_generate_password( 10, false ) );
 	$html = function_exists( 'cbm_kses' ) ? cbm_kses( (string) $req['html'] ) : wp_kses_post( (string) $req['html'] );
 	$html = preg_replace( '#<div class="cbm-sig">.*$#s', '', $html ); // the signature is added by compose, not kept in the template
-	$t[ $id ] = array( 'id' => $id, 'name' => $name, 'subject' => mb_substr( sanitize_text_field( (string) $req['subject'] ), 0, 250 ), 'html' => $html, 'updated' => gmdate( 'c' ) );
+	$cat = isset( cbm_tpl_cats()[ (string) $req['cat'] ] ) ? (string) $req['cat'] : ( $t[ $id ]['cat'] ?? 'general' );
+	$t[ $id ] = array( 'id' => $id, 'name' => $name, 'cat' => $cat, 'subject' => mb_substr( sanitize_text_field( (string) $req['subject'] ), 0, 250 ), 'html' => $html, 'updated' => gmdate( 'c' ) );
 	if ( strlen( wp_json_encode( $t ) ) > 3000000 ) return new WP_Error( 'cbm', 'Templates are full (too many pictures). Delete an old one first.', array( 'status' => 400 ) );
 	update_option( 'cbm_templates', $t, false );
-	return array( 'ok' => true, 'id' => $id, 'items' => array_values( $t ) );
+	return array( 'ok' => true, 'id' => $id, 'items' => cbm_tpl_items( $t ) );
 }
 function cbm_tpl_r_delete( WP_REST_Request $req ) {
 	$t = cbm_tpls(); unset( $t[ (string) $req['id'] ] ); update_option( 'cbm_templates', $t, false );
-	return array( 'ok' => true, 'items' => array_values( $t ) );
+	return array( 'ok' => true, 'items' => cbm_tpl_items( $t ) );
+}
+/** A template made from an email that was sent: {batch} (a tracked email, which still has its fields) or {subject, html, to} from a Gmail
+ *  conversation. Signature, quoted text, tracking and the person's own name come out. Returned for the person to look over and save. */
+function cbm_tpl_r_from( WP_REST_Request $req ) {
+	global $wpdb;
+	$t = cbm_t(); $people = array(); $b = null;
+	if ( (int) $req['batch'] ) $b = $wpdb->get_row( $wpdb->prepare( "SELECT id, subject, body_html FROM {$t['b']} WHERE id = %d", (int) $req['batch'] ), ARRAY_A );
+	elseif ( preg_match( '/^[0-9a-f]{6,40}$/i', (string) $req['thread'] ) ) { // sent from Chabad Mail through Gmail: our own copy still has the fields
+		$x = $wpdb->get_results( $wpdb->prepare( "SELECT id, subject, body_html FROM {$t['b']} WHERE gmail_thread = %s ORDER BY id DESC LIMIT 5", (string) $req['thread'] ), ARRAY_A );
+		$first = mb_substr( trim( cbm_text( cbm_tpl_body( (string) $req['html'] ) ) ), -60 );
+		foreach ( (array) $x as $y ) if ( '' !== $first && false !== mb_strpos( cbm_text( $y['body_html'] ), $first ) ) { $b = $y; break; }
+	}
+	if ( (int) $req['batch'] && ! $b ) return new WP_Error( 'cbm', 'That email was not found.', array( 'status' => 404 ) );
+	if ( $b ) $people = (array) $wpdb->get_results( $wpdb->prepare( "SELECT email, name FROM {$t['m']} WHERE batch_id = %d AND kind <> 'all' LIMIT 2", (int) $b['id'] ), ARRAY_A );
+	else foreach ( array_slice( (array) $req['to'], 0, 2 ) as $p ) if ( is_array( $p ) && is_email( $p['email'] ?? '' ) ) $people[] = array( 'email' => sanitize_email( $p['email'] ), 'name' => sanitize_text_field( $p['name'] ?? '' ) );
+	$subject = sanitize_text_field( $b ? $b['subject'] : (string) $req['subject'] );
+	$html    = cbm_tpl_body( $b ? $b['body_html'] : (string) $req['html'] );
+	$subject = trim( preg_replace( '/^(?:\s*(?:re|fwd?)\s*:|\s*\[Test\])+/i', '', $subject ) );
+	$notes   = array();
+	$has     = (bool) preg_match( '/\{(?:' . implode( '|', array_merge( CBM_FIELDS_NEW, CBM_FIELDS_OLD ) ) . ')[|}]/', $subject . $html );
+	if ( $has ) $notes[] = 'The fields that fill in each person’s name were kept.';
+	if ( 1 === count( $people ) ) {
+		$p = cbm_persona( $people[0]['email'], $people[0]['name'] );
+		if ( ! $has ) { $n = 0; $subject = cbm_tpl_unname( $subject, $p, $n, false ); $html = cbm_tpl_unname( $html, $p, $n, true ); if ( $n ) $notes[] = ( '' !== $p['name'] ? $p['name'] . '’s name' : 'The name' ) . ' was replaced with fields.'; }
+		$txt = $subject . ' ' . cbm_text( $html );
+		foreach ( array_unique( array_filter( array( $p['first'], $p['last'], $p['preferred'], $p['spouse'], $p['hebrew'], $p['email'] ) ) ) as $w ) if ( mb_strlen( $w ) > 2 && preg_match( '/(?<![\p{L}\p{N}])' . preg_quote( $w, '/' ) . '(?![\p{L}\p{N}])/u', $txt ) ) $notes[] = 'It still says “' . $w . '”. Change it if it is about one person.';
+	}
+	if ( preg_match( '/[$€£₪]\s?\d/u', $html ) ) $notes[] = 'It mentions an amount. Check that it fits everyone.';
+	$cat = 'general';
+	foreach ( array( 'yahrzeit' => '/yahr?t?zeit|kaddish/i', 'birthday' => '/birthday/i', 'thanks' => '/thank/i', 'volunteers' => '/volunteer|lend a hand/i', 'welcome' => '/welcome/i', 'donations' => '/donat|gift|support|campaign/i', 'yomtov' => '/rosh hashanah|yom kippur|sukk|chanuk|hanuk|purim|pesach|passover|shavu|yom tov|holiday|shanah/i', 'shabbat' => '/shabb|friday night/i', 'events' => '/invit|event|join us|rsvp/i' ) as $k => $re ) if ( preg_match( $re, $subject ) ) { $cat = $k; break; }
+	return array( 'name' => mb_substr( $subject, 0, 80 ), 'subject' => $subject, 'html' => $html, 'cat' => $cat, 'notes' => $notes );
+}
+/** The email itself: no signature, no quoted text, no tracking, unsubscribe links back to {unsubscribe}. */
+function cbm_tpl_body( $html ) {
+	$html = cbm_kses( cbm_clean_ours( (string) $html ) );
+	$html = preg_replace( '#(<a\b[^>]*\bhref\s*=\s*)(["\'])https?://[^"\']+/m/u/[A-Za-z0-9]{20}/?\2#i', '$1$2{unsubscribe}$2', $html );
+	$html = preg_replace( '/<[^<>]*$/', '', substr( $html, 0, cbm_quote_pos( $html ) ) ); // the cut can fall inside a tag
+	foreach ( array( '#<div class="(?:gmail_attr|cbm-attr)".*$#s', '#<div[^>]*class="[^"]*\b(?:cbm-sig|gmail_signature)\b.*$#s', '#<span[^>]*class="gmail_signature_prefix".*$#s' ) as $re ) $html = preg_replace( $re, '', $html );
+	$html = preg_replace( '#(?:<br\s*/?>|<div[^>]*>\s*(?:<br\s*/?>)?\s*(?:</div>|$)|<p[^>]*>\s*(?:<br\s*/?>)?\s*(?:</p>|$)|<(?:div|p|span)[^>]*>\s*$|\s|&nbsp;)+$#i', '', $html );
+	return trim( $html );
+}
+/** One person's name → fields. The full name anywhere; the greeting; other mentions of the first name unless it is also an everyday word. */
+function cbm_tpl_unname( $s, $p, &$n, $is_html ) {
+	$q = function ( $w ) use ( $is_html ) { return preg_quote( $is_html ? esc_html( $w ) : $w, '/' ); };
+	$L = '(?<![\p{L}\p{N}@.])'; $R = '(?![\p{L}\p{N}@])';
+	$first = $p['first']; $last = $p['last']; $c = 0;
+	$t = '(?:(?:' . CBM_HONORIFIC . ')\.?\s+)';
+	if ( '' !== $last ) { $s = preg_replace( '/' . $L . '(Dear|Hi|Hello|Hey|Shalom)\s+' . $t . '(?:' . ( '' !== $first ? $q( $first ) . '\s+' : '(?!)' ) . ')?' . $q( $last ) . $R . '/iu', '{greeting}', $s, -1, $c ); $n += $c; }
+	if ( '' !== $first ) {
+		$s = preg_replace( '/' . $L . '(Dear|Hi|Hello|Hey|Shalom)\s+rabbi\s+' . $q( $first ) . $R . '/iu', '$1 {first_name}', $s, -1, $c ); $n += $c;
+		if ( '' !== $last ) { $s = preg_replace( '/' . $L . $t . '?' . $q( $first ) . '\s+' . $q( $last ) . $R . '/iu', '{full_name}', $s, -1, $c ); $n += $c; }
+	}
+	foreach ( array_unique( array_filter( array( $first, $p['preferred'] ) ) ) as $w ) {
+		$to = $w === $first ? '{first_name}' : '{preferred_name}';
+		$s = preg_replace( '/' . $L . '(Dear|Hi|Hello|Hey|Shalom)\s+' . $q( $w ) . $R . '/iu', '$1 ' . $to, $s, -1, $c ); $n += $c;
+		if ( mb_strlen( $w ) < 3 || preg_match( '/^(will|mark|may|grace|joy|hope|art|bill|rose|dawn|faith|pat|rich|guy|june|april|august|summer|chase|grant|drew|max|gene|dean|jean|rob|sue|frank|earl|sunny|melody|penny|ruby|pearl|star|sky|simcha|chaim|bracha|mazal|tova|shalom|torah)$/i', $w ) ) continue;
+		$s = preg_replace( '/' . $L . $q( $w ) . $R . '(?![^<>]*>)/u', $to, $s, -1, $c ); $n += $c;
+	}
+	return $s;
 }
 
 /* ---------- person panel ---------- */
@@ -75,12 +148,12 @@ function cbm_r_person_info( WP_REST_Request $req ) {
 
 	// Chabad Mail history with this person
 	$t = cbm_t();
-	$h = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, SUM(m.opens > 0) opened, SUM(m.clicks > 0) clicked, MAX(m.last_open) last_open, MAX(b.created_at) last_sent
-		FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.email = %s AND m.kind <> 'all'", $email ), ARRAY_A );
-	$recent = $wpdb->get_results( $wpdb->prepare( "SELECT b.id, b.subject, b.created_at, m.opens, m.clicks FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id
-		WHERE m.email = %s ORDER BY b.id DESC LIMIT 4", $email ), ARRAY_A );
+	$h = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, SUM(m.opens + m.popens > 0) opened, SUM(m.clicks > 0) clicked, MAX(m.last_open) last_open, MAX(b.created_at) last_sent
+		FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id WHERE m.email = %s AND m.kind <> 'all' AND m.status = 'sent' AND " . cbm_not_test_sql( 'b' ), $email ), ARRAY_A );
+	$recent = $wpdb->get_results( $wpdb->prepare( "SELECT b.id, b.subject, b.created_at, b.track_open, EXISTS (SELECT 1 FROM {$t['m']} g WHERE g.batch_id = b.id AND g.kind = 'all') shared, m.status, m.error, m.delivery, m.first_reply, m.opens, m.popens, m.prefetch, m.uopens, m.uclicks, m.clicks FROM {$t['m']} m JOIN {$t['b']} b ON b.id = m.batch_id
+		WHERE m.email = %s AND " . cbm_not_test_sql( 'b' ) . " ORDER BY b.id DESC LIMIT 4", $email ), ARRAY_A );
 	$out['mail'] = array( 'n' => (int) $h['n'], 'opened' => (int) $h['opened'], 'clicked' => (int) $h['clicked'], 'last_open' => $h['last_open'] ? $h['last_open'] . 'Z' : null,
-		'recent' => array_map( function ( $r ) { return array( 'id' => (int) $r['id'], 'subject' => $r['subject'], 'date' => $r['created_at'] . 'Z', 'opened' => (int) $r['opens'] > 0, 'clicked' => (int) $r['clicks'] > 0 ); }, $recent ) );
+		'recent' => array_map( function ( $r ) { return array( 'id' => (int) $r['id'], 'subject' => $r['subject'], 'date' => $r['created_at'] . 'Z', 'opened' => (int) $r['opens'] + (int) $r['popens'] > 0, 'clicked' => (int) $r['clicks'] > 0, 'st' => cbm_msg_state( $r, (bool) (int) $r['track_open'] ) ); }, $recent ) );
 	$out['unsub'] = $wpdb->get_col( $wpdb->prepare( "SELECT list FROM {$wpdb->prefix}cbm_unsub WHERE email = %s", $email ) );
 
 	$lp = function_exists( 'cbm_list_person' ) ? cbm_list_person( $email ) : null;
@@ -137,7 +210,8 @@ function cbm_r_resend( WP_REST_Request $req ) {
 	$t = cbm_t();
 	$b = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['b']} WHERE id = %d", (int) $req['id'] ), ARRAY_A );
 	if ( ! $b ) return new WP_Error( 'cbm', 'That email was not found.', array( 'status' => 404 ) );
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT email, name, kind FROM {$t['m']} WHERE batch_id = %d AND kind <> 'all' AND opens = 0 AND uopens = 0 AND status <> 'failed'
+	if ( isset( $b['track_open'] ) && ( ! (int) $b['track_open'] || 'test' === $b['mailtype'] ) ) return $req['dry'] ? array( 'n' => 0 ) : new WP_Error( 'cbm', 'Opens were not tracked for this email, so there is no way to know who has not opened it.', array( 'status' => 400 ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT email, name, kind FROM {$t['m']} WHERE batch_id = %d AND kind <> 'all' AND opens = 0 AND uopens = 0 AND clicks = 0 AND first_reply IS NULL AND status = 'sent'
 		AND (delivery IS NULL OR delivery NOT IN ('bounced','rejected','spam'))", (int) $b['id'] ), ARRAY_A );
 	$list = cbm_unsub_list_safe( $b['from_header'] );
 	$to = array();
@@ -155,11 +229,11 @@ function cbm_r_resend( WP_REST_Request $req ) {
 	// attachments: the sent email's files, copied into the new draft's list (the files themselves are shared, never deleted by the draft)
 	$atts = array();
 	foreach ( (array) json_decode( $b['attachments'], true ) as $i => $a ) {
-		if ( empty( $a['path'] ) || ! is_file( $a['path'] ) ) continue;
+		if ( empty( $a['path'] ) || ! is_file( $a['path'] ) ) return new WP_Error( 'cbm', 'The attachment “' . ( $a['name'] ?? 'file' ) . '” of this email is gone, so it can’t be resent as it was.', array( 'status' => 400 ) );
 		$a['id'] = isset( $a['id'] ) ? $a['id'] : 'r' . $b['id'] . '_' . $i;
 		$atts[] = $a;
 	}
-	$payload = array( 'from' => $b['from_header'], 'to' => wp_json_encode( $to ), 'cc' => '[]', 'bcc' => '[]', 'subject' => (string) $b['subject'], 'html' => (string) $b['body_html'], 'reply' => '', 'separate' => '1' );
+	$payload = array( 'from' => $b['from_header'], 'to' => wp_json_encode( $to ), 'cc' => '[]', 'bcc' => '[]', 'subject' => (string) $b['subject'], 'html' => (string) $b['body_html'], 'reply' => '', 'separate' => '1', 'opts' => (string) ( $b['opts'] ?? '' ) );
 	$now = current_time( 'mysql', true );
 	$wpdb->insert( cbm_draft_table(), array( 'user_id' => get_current_user_id(), 'payload' => wp_json_encode( $payload ), 'atts' => wp_json_encode( $atts ), 'created_at' => $now, 'updated_at' => $now ) );
 	return array( 'ok' => true, 'draft' => (int) $wpdb->insert_id, 'n' => count( $to ), 'drafts' => cbm_draft_count() );
@@ -171,63 +245,16 @@ function cbm_unsub_list_safe( $from ) {
 	return (string) substr( strrchr( $e, '@' ), 1 );
 }
 
-/* ---------- follow-up reminders ---------- */
-function cbm_fus() { $f = get_option( 'cbm_followups', array() ); return is_array( $f ) ? $f : array(); }
-function cbm_fu_r_add( WP_REST_Request $req ) {
-	$acct = strtolower( (string) $req['acct'] );
-	$id   = preg_replace( '/[^0-9a-f]/i', '', (string) $req['id'] );
-	$days = max( 1, min( 30, (int) $req['days'] ) );
-	if ( ! cbm_g_has( $acct ) || ! $id ) return new WP_Error( 'cbm', 'That conversation was not found.', array( 'status' => 404 ) );
-	$due = (int) $req['due'] ? (int) $req['due'] : time() + $days * DAY_IN_SECONDS;
-	$due = cbm_after_shabbat( $due ); // never bring it back on Shabbat
-	$f = cbm_fus();
-	$f[ $acct . '/' . $id ] = array( 'acct' => $acct, 'id' => $id, 'due' => $due, 'since' => time(), 'subject' => mb_substr( sanitize_text_field( (string) $req['subject'] ), 0, 200 ), 'to' => mb_substr( sanitize_text_field( (string) $req['to'] ), 0, 200 ) );
-	update_option( 'cbm_followups', $f, false );
-	return array( 'ok' => true, 'due' => gmdate( 'c', $due ) );
-}
-function cbm_fu_r_cancel( WP_REST_Request $req ) {
-	$f = cbm_fus(); unset( $f[ strtolower( (string) $req['acct'] ) . '/' . preg_replace( '/[^0-9a-f]/i', '', (string) $req['id'] ) ] ); update_option( 'cbm_followups', $f, false );
-	return array( 'ok' => true );
-}
-function cbm_fu_r_list() {
-	return array( 'items' => array_values( array_map( function ( $x ) { $x['due'] = gmdate( 'c', $x['due'] ); return $x; }, cbm_fus() ) ) );
-}
-/** Friday 15:00 → Saturday 23:59 (site time) is Shabbat here ; push a time out of it. */
-function cbm_is_shabbat_ts( $ts ) {
-	$dt = ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() );
-	$w  = (int) $dt->format( 'w' );
-	return 6 === $w || ( 5 === $w && (int) $dt->format( 'G' ) >= 15 );
-}
+/* ---------- follow-up reminders: followups.php ---------- */
+/** Reminders never come back on Shabbat (or on Yom Tov, with the automatic times): the first moment after it, not before 9 AM. */
 function cbm_after_shabbat( $ts ) {
-	if ( ! cbm_is_shabbat_ts( $ts ) ) return $ts;
-	$dt = ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() );
-	if ( 5 === (int) $dt->format( 'w' ) ) $dt->modify( '+1 day' );
-	$dt->modify( 'tomorrow' )->setTime( 9, 0 ); // Sunday 9 AM
-	return $dt->getTimestamp();
-}
-add_action( 'cbm_sched_tick', 'cbm_fu_tick', 27 );
-function cbm_fu_tick() {
-	$f = cbm_fus(); if ( ! $f ) return;
-	$changed = false;
-	foreach ( $f as $k => $x ) {
-		if ( ! cbm_g_has( $x['acct'] ) ) { unset( $f[ $k ] ); $changed = true; continue; }
-		$th = cbm_g_call( $x['acct'], 'GET', 'threads/' . $x['id'], array( 'format' => 'metadata', 'metadataHeaders' => array( 'From' ) ) );
-		if ( is_wp_error( $th ) ) { if ( time() > $x['due'] + 7 * DAY_IN_SECONDS ) { unset( $f[ $k ] ); $changed = true; } continue; }
-		$mine = array_merge( function_exists( 'cbm_g_accounts' ) ? array_keys( cbm_g_accounts() ) : array(), array_map( 'cbm_email_of', cbm_from_list() ) );
-		$replied = false;
-		foreach ( (array) ( $th['messages'] ?? array() ) as $m ) {
-			if ( (int) ( $m['internalDate'] ?? 0 ) / 1000 <= $x['since'] ) continue;
-			if ( ! in_array( cbm_email_of( (string) cbm_g_hdr( $m, 'From' ) ), $mine, true ) ) { $replied = true; break; }
-		}
-		if ( $replied ) { unset( $f[ $k ] ); $changed = true; continue; } // they answered: nothing to remind
-		if ( time() < $x['due'] ) continue;
-		$r = cbm_g_call( $x['acct'], 'POST', 'threads/' . $x['id'] . '/modify', array(), array( 'addLabelIds' => array( 'INBOX', 'UNREAD' ) ) );
-		if ( is_wp_error( $r ) ) continue;
-		unset( $f[ $k ] ); $changed = true;
-		delete_transient( 'cbm_gunread' );
-		if ( function_exists( 'cbm_push_notify' ) ) cbm_push_notify( 'mail', 'No reply yet' . ( $x['to'] ? ': ' . $x['to'] : '' ), $x['subject'] ? $x['subject'] : '(no subject)', cbm_app_rel( '#t/' ) . rawurlencode( $x['acct'] ) . '/' . $x['id'], 'f' . $x['id'] );
+	$tz = wp_timezone();
+	for ( $i = 0; $i < 10 && ( $u = cbm_hold_until( 'followup', $ts ) ); $i++ ) {
+		$dt = ( new DateTime( '@' . $u ) )->setTimezone( $tz );
+		if ( (int) $dt->format( 'G' ) >= 18 ) $dt->modify( '+1 day' )->setTime( 9, 0 ); elseif ( (int) $dt->format( 'G' ) < 9 ) $dt->setTime( 9, 0 );
+		$ts = $dt->getTimestamp();
 	}
-	if ( $changed ) update_option( 'cbm_followups', $f, false );
+	return $ts;
 }
 
 /* ---------- best time to send ---------- */
@@ -239,7 +266,7 @@ function cbm_best_times( $fresh = false ) {
 	$off = (int) round( (float) get_option( 'gmt_offset' ) * 3600 );
 	// first real open of each copy, in site time, last 180 days
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT DAYOFWEEK(x.f + INTERVAL %d SECOND) - 1 w, HOUR(x.f + INTERVAL %d SECOND) h, COUNT(*) c
-		FROM (SELECT MIN(e.created_at) f FROM {$t['e']} e WHERE e.type = 'open' AND e.verdict = 'human' AND e.created_at > UTC_TIMESTAMP() - INTERVAL 180 DAY GROUP BY e.msg_id) x
+		FROM (SELECT MIN(e.created_at) f FROM {$t['e']} e JOIN {$t['m']} m ON m.id = e.msg_id JOIN {$t['b']} b ON b.id = m.batch_id AND " . cbm_not_test_sql( 'b' ) . " WHERE e.type = 'open' AND e.verdict = 'human' AND e.created_at > UTC_TIMESTAMP() - INTERVAL 180 DAY GROUP BY e.msg_id) x
 		GROUP BY w, h", $off, $off ), ARRAY_A );
 	$hours = array_fill( 0, 24, 0 ); $days = array_fill( 0, 7, 0 ); $n = 0; $grid = array();
 	foreach ( $rows as $r ) { $hours[ (int) $r['h'] ] += (int) $r['c']; $days[ (int) $r['w'] ] += (int) $r['c']; $n += (int) $r['c']; $grid[] = array( (int) $r['w'], (int) $r['h'], (int) $r['c'] ); }
@@ -319,19 +346,12 @@ function cbm_thisweek_count() {
 /* ---------- quiet hours for notifications ---------- */
 /** Settings → Notifications quiet hours (option cbm_quiet {on, from 'HH:MM', to 'HH:MM', shabbat}). */
 function cbm_quiet() { $q = get_option( 'cbm_quiet', array() ); return array_merge( array( 'on' => 0, 'from' => '22:00', 'to' => '07:00', 'shabbat' => 1 ), is_array( $q ) ? $q : array() ); }
-function cbm_push_quiet_now( $ts = null ) {
-	$ts = $ts ? $ts : time();
-	$q  = cbm_quiet();
-	if ( ! empty( $q['shabbat'] ) && cbm_is_shabbat_ts( $ts ) ) return true;
-	if ( empty( $q['on'] ) ) return false;
-	$now = ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() )->format( 'H:i' );
-	return $q['from'] <= $q['to'] ? ( $now >= $q['from'] && $now < $q['to'] ) : ( $now >= $q['from'] || $now < $q['to'] );
-}
+function cbm_push_quiet_now( $ts = null ) { return cbm_hold_until( 'notify', $ts ? $ts : time() ) > 0; } // + the automatic Shabbat and Yom Tov times (jcal.php)
 /** after quiet hours: wake every device that has notifications waiting (5-minute job) */
 add_action( 'cbm_sched_tick', function () {
-	if ( ! get_option( 'cbm_push_held' ) || cbm_push_quiet_now() || ! function_exists( 'cbm_push_wake' ) ) return;
+	if ( ! get_option( 'cbm_push_held' ) || ( function_exists( 'cbm_nt_held' ) ? cbm_nt_held() : cbm_push_quiet_now() ) || ! function_exists( 'cbm_push_wake' ) ) return;
 	global $wpdb;
 	delete_option( 'cbm_push_held' );
-	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT sub_id FROM ' . cbm_push_table() . ' WHERE created_at > %s', gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) );
+	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT sub_id FROM ' . cbm_push_table() . ' WHERE created_at > %s', gmdate( 'Y-m-d H:i:s', time() - 4 * DAY_IN_SECONDS ) ) );
 	foreach ( $ids as $id ) cbm_push_wake( $id );
 }, 40 );

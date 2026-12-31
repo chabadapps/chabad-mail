@@ -159,9 +159,9 @@ function cbm_gpt_emails( WP_REST_Request $req ) {
 function cbm_gpt_email( WP_REST_Request $req ) {
 	global $wpdb;
 	$t = cbm_t();
-	$b = $wpdb->get_row( $wpdb->prepare( "SELECT id, subject, from_header, created_at, separate FROM {$t['b']} WHERE id = %d", (int) $req['id'] ), ARRAY_A );
+	$b = $wpdb->get_row( $wpdb->prepare( "SELECT id, subject, from_header, created_at, separate, track_open, track_click FROM {$t['b']} WHERE id = %d", (int) $req['id'] ), ARRAY_A );
 	if ( ! $b ) return new WP_Error( 'cbm', 'No email with that id.', array( 'status' => 404 ) );
-	$ms = $wpdb->get_results( $wpdb->prepare( "SELECT id, kind, email, name, status, error, delivery, opens, clicks, first_open, last_open, last_click FROM {$t['m']} WHERE batch_id = %d ORDER BY id", $b['id'] ), ARRAY_A );
+	$ms = $wpdb->get_results( $wpdb->prepare( "SELECT id, kind, email, name, status, error, delivery, opens, popens, uopens, clicks, first_reply, first_open, last_open, last_click FROM {$t['m']} WHERE batch_id = %d ORDER BY id", $b['id'] ), ARRAY_A );
 	$ids = array_map( 'intval', wp_list_pluck( $ms, 'id' ) );
 	$links = array();
 	if ( $ids ) foreach ( $wpdb->get_results( "SELECT msg_id, url FROM {$t['e']} WHERE type = 'click' AND auto = 0 AND msg_id IN (" . implode( ',', $ids ) . ') ORDER BY id', ARRAY_A ) as $e ) {
@@ -171,8 +171,8 @@ function cbm_gpt_email( WP_REST_Request $req ) {
 	$people = array();
 	foreach ( $ms as $m ) {
 		$people[] = array( 'name' => 'all' === $m['kind'] ? '(everyone — shared copy)' : $m['name'], 'email' => 'all' === $m['kind'] ? '' : $m['email'],
-			'status' => 'failed' === $m['status'] ? 'not sent: ' . $m['error'] : ( $m['delivery'] ? $m['delivery'] : 'sent' ),
-			'opened' => (int) $m['opens'] > 0, 'opens' => (int) $m['opens'], 'first_open' => cbm_gpt_local( $m['first_open'] ), 'last_open' => cbm_gpt_local( $m['last_open'] ),
+			'status' => 'failed' === $m['status'] ? 'not sent: ' . $m['error'] : ( $m['delivery'] ? ( 'processed' === $m['delivery'] ? 'accepted by the sending service, no delivery report yet' : ( 'delivered' === $m['delivery'] ? 'delivered (confirmed)' : $m['delivery'] ) ) : 'accepted for sending, no delivery report' ),
+			'detected_open' => (int) $b['track_open'] ? ( $m['opens'] + $m['popens'] > 0 ? 'yes' : ( $m['uopens'] > 0 ? 'possible' : 'none detected (not proof it was not read)' ) ) : 'open tracking was off', 'opens' => (int) $m['opens'] + (int) $m['popens'], 'replied' => cbm_gpt_local( $m['first_reply'] ), 'first_open' => cbm_gpt_local( $m['first_open'] ), 'last_open' => cbm_gpt_local( $m['last_open'] ),
 			'clicks' => (int) $m['clicks'], 'last_click' => cbm_gpt_local( $m['last_click'] ), 'links_clicked' => array_keys( $links[ $m['id'] ] ?? array() ) );
 	}
 	return array( 'email_id' => (int) $b['id'], 'subject' => $b['subject'], 'from' => $b['from_header'], 'sent' => cbm_gpt_local( $b['created_at'] ), 'people' => $people,

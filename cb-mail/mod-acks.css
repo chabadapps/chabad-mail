@@ -1,0 +1,47 @@
+.cbm-ed table[class*="cbmj-"] { cursor: pointer; border-radius: 10px; }
+.cbm-ed table[class*="cbmj-"]:hover { outline: 2px solid var(--blue); outline-offset: 6px; }
+.cbm-dlg.cbm-ackdlg > div { width: 600px; max-height: calc(100vh - 32px); overflow: auto; }
+.cbm-ackdlg .h { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: var(--ink); }
+.cbm-ackdlg .f { display: block; font-size: 13px; color: var(--mut); }
+.cbm-ackdlg input[type=text], .cbm-ackdlg input[type=datetime-local], .cbm-ackdlg select { height: 36px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; color: #1f1f1f; box-sizing: border-box; min-width: 0; }
+.cbm-ackdlg .f input { display: block; width: 100%; margin-top: 4px; }
+.cbm-ackset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.cbm-ackset .cbm-chip { cursor: pointer; padding: 6px 12px; font-size: 13px; }
+.cbm-acklist .r { display: flex; align-items: center; gap: 2px; margin-bottom: 6px; }
+.cbm-acklist .r input { flex: 1; }
+.cbm-acklist .cbm-icon { width: 34px; height: 34px; font-size: 16px; color: var(--mut); flex: 0 0 auto; }
+.cbm-acklist .cbm-icon[disabled] { opacity: .3; }
+.cbm-ackadd { display: flex; gap: 8px; align-items: center; }
+.cbm-ackadd select, .cbm-ackadd input { flex: 1; }
+.cbm-ackopt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 14px; }
+.cbm-ackopt label { display: flex; align-items: center; gap: 8px; }
+.cbm-ackrow { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 14px 0; font-size: 14px; }
+.cbm-ackrow label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cbm-dlg .cbm-ackerr { color: var(--red); margin: 0; }
+.cbm-ackerr:empty { display: none; }
+.cbm-ackdel { margin-right: auto; color: var(--red); }
+.cbm-ackbox { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin: 0 0 18px; color: var(--ink); }
+.cbm-ackbox h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.cbm-ackbox h3 > svg { width: 18px; height: 18px; fill: var(--blue); }
+.cbm-ackbox h3 small { font-weight: 400; font-size: 13px; color: var(--mut); }
+.cbm-ackbox h3 .cbm-btn2 { margin-left: auto; }
+.cbm-ackbox .small { font-size: 13px; color: var(--mut); margin: 8px 0; }
+.cbm-ackbox .tot > div { display: grid; grid-template-columns: minmax(110px, 220px) 1fr 110px; gap: 12px; align-items: center; font-size: 13px; padding: 3px 0; }
+.cbm-ackbox .tot i { height: 8px; border-radius: 4px; background: var(--hov); overflow: hidden; }
+.cbm-ackbox .tot u { display: block; height: 100%; border-radius: 4px; background: #1f6f78; }
+.cbm-ackbox .tot b { font-weight: 600; min-width: 24px; } .cbm-ackbox .tot b small { font-weight: 400; color: var(--mut); }
+.cbm-ackbox .who { list-style: none; margin: 10px 0 0; padding: 0; }
+.cbm-ackbox .who li { display: grid; grid-template-columns: minmax(140px, 220px) 1fr auto; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; margin: 0; }
+.cbm-ackbox .who .n { overflow-wrap: anywhere; } .cbm-ackbox .who .n b { font-weight: 600; } .cbm-ackbox .who .n small { display: block; color: var(--mut); }
+.cbm-ackbox .who .c .cbm-chip { margin: 0 6px 4px 0; } .cbm-ackbox .m { color: var(--mut); overflow-wrap: anywhere; margin-top: 2px; }
+.cbm-ackbox time { color: var(--mut); white-space: nowrap; }
+.cbm-ackbox details { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-size: 13px; } .cbm-ackbox summary { cursor: pointer; font-weight: 600; }
+.cbm-ackbox .miss { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; } .cbm-ackbox .miss span { background: var(--hov); border-radius: 12px; padding: 3px 10px; }
+.cbm.dark .cbm-ackdlg input[type=text], .cbm.dark .cbm-ackdlg input[type=datetime-local], .cbm.dark .cbm-ackdlg select { background: #1b1c1e; color: var(--ink); border-color: #5f6368; color-scheme: dark; }
+.cbm.dark .cbm-ackbox .tot u { background: #4fa6b0; }
+@media (max-width: 782px) {
+  .cbm-ackopt { grid-template-columns: 1fr; }
+  .cbm-ackadd { flex-wrap: wrap; } .cbm-ackadd select { flex: 1 0 100%; }
+  .cbm-ackbox .who li { grid-template-columns: 1fr auto; } .cbm-ackbox .who .c { grid-column: 1 / -1; grid-row: 2; }
+  .cbm-ackbox .tot > div { grid-template-columns: 1fr auto; gap: 4px 12px; } .cbm-ackbox .tot i { grid-column: 1 / -1; grid-row: 2; }
+}

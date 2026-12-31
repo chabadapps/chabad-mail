@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Chabad Mail
  * Description: A Gmail-style email client for your Chabad house at yoursite/mail (or its own address, like mail.yourdomain.org): all your Gmail inboxes in one place, personal sends to up to 300 people, open and click tracking with the reader's location, a full history of every person from CiviCRM or Chabad Mail's own Contacts, and a phone app. Works with or without CiviCRM. Settings → Chabad Mail to set it up.
- * Version: 3.0.0
+ * Version: 4.0.0
  * Author: ChabadApps.com
  * Author URI: https://www.chabadapps.com/
  * Requires PHP: 8.0
@@ -10,7 +10,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'CBM_VER', '3.0.0' );
+define( 'CBM_VER', '4.0.0' );
 define( 'CBM_NEW_DAYS', 3 ); // a new open/click stops counting as new after this many days
 // attachments and keys: outside the web root when the host allows it, else a locked folder in wp-content
 define( 'CBM_FILES', ( is_writable( dirname( ABSPATH ) ) || is_dir( dirname( ABSPATH ) . '/cb-mail-files' ) ) ? dirname( ABSPATH ) . '/cb-mail-files' : WP_CONTENT_DIR . '/cb-mail-files' );
@@ -41,8 +41,21 @@ function cbm_install() {
   gmail_thread varchar(40) NOT NULL DEFAULT '',
   seen_at datetime NULL,
   separate tinyint(1) NOT NULL DEFAULT 0,
+  req_id varchar(40) NOT NULL DEFAULT '',
+  state varchar(10) NOT NULL DEFAULT 'done',
+  mailtype varchar(8) NOT NULL DEFAULT '',
+  track_open tinyint(1) NOT NULL DEFAULT 1,
+  track_click tinyint(1) NOT NULL DEFAULT 1,
+  opts text NULL,
+  job longtext NULL,
+  release_at datetime NULL,
+  next_at datetime NULL,
+  note text NULL,
   created_at datetime NOT NULL,
-  PRIMARY KEY  (id)
+  PRIMARY KEY  (id),
+  KEY req_id (req_id),
+  KEY gmail_thread (gmail_thread),
+  KEY state (state)
 ) $c;" );
 	dbDelta( "CREATE TABLE {$t['m']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -66,9 +79,27 @@ function cbm_install() {
   last_open datetime NULL,
   last_click datetime NULL,
   sent_at datetime NOT NULL,
+  queued_at datetime NULL,
+  submitted_at datetime NULL,
+  accepted_at datetime NULL,
+  mid varchar(190) NOT NULL DEFAULT '',
+  gid varchar(40) NOT NULL DEFAULT '',
+  gthread varchar(40) NOT NULL DEFAULT '',
+  tries tinyint(3) unsigned NOT NULL DEFAULT 0,
+  images int(10) unsigned NOT NULL DEFAULT 0,
+  popens int(10) unsigned NOT NULL DEFAULT 0,
+  prefetch int(10) unsigned NOT NULL DEFAULT 0,
+  links int(10) unsigned NOT NULL DEFAULT 0,
+  first_image datetime NULL,
+  first_act datetime NULL,
+  first_reply datetime NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY token (token),
-  KEY batch_id (batch_id)
+  KEY batch_id (batch_id),
+  KEY email (email(100)),
+  KEY sent_at (sent_at),
+  KEY mid (mid),
+  KEY gthread (gthread)
 ) $c;" );
 	dbDelta( "CREATE TABLE {$t['e']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -94,10 +125,15 @@ function cbm_install() {
   ref varchar(255) NOT NULL DEFAULT '',
   verdict varchar(6) NOT NULL DEFAULT '',
   reason varchar(255) NOT NULL DEFAULT '',
+  class varchar(12) NOT NULL DEFAULT '',
+  engine varchar(16) NOT NULL DEFAULT '',
+  judged_at datetime NULL,
+  final tinyint(1) NOT NULL DEFAULT 1,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY msg_id (msg_id),
-  KEY created_at (created_at)
+  KEY created_at (created_at),
+  KEY final (final)
 ) $c;" );
 	dbDelta( "CREATE TABLE {$t['h']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -116,13 +152,20 @@ function cbm_install() {
   KEY rcpt (rcpt(100))
 ) $c;" );
 	if ( function_exists( 'cbm_sched_install' ) ) cbm_sched_install();
+	do_action( 'cbm_install' ); // the add-ons below make their own tables here
 	if ( function_exists( 'cbm_draft_install' ) ) cbm_draft_install();
 	if ( ! get_option( 'cbm_hook_key' ) ) update_option( 'cbm_hook_key', wp_generate_password( 32, false ), false );
 	if ( ! is_dir( CBM_FILES ) ) wp_mkdir_p( CBM_FILES );
-	update_option( 'cbm_db', CBM_VER, false );
+	update_option( 'cbm_db', CBM_VER, true );
 }
 register_activation_hook( __FILE__, 'cbm_install' );
-add_action( 'admin_init', function () { if ( get_option( 'cbm_db' ) !== CBM_VER ) cbm_install(); } );
+add_action( 'init', function () {
+	if ( get_option( 'cbm_db' ) === CBM_VER ) return;
+	global $wpdb; // one request updates the tables, the others wait for it
+	$k = $wpdb->prefix . 'cbm_install'; $got = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 30)', $k ) );
+	if ( $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'cbm_db'" ) !== CBM_VER ) cbm_install();
+	if ( $got ) $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $k ) );
+}, 0 ); // a new version: update the tables before anything uses them (the app page answers at 1)
 
 /* ---------- tracking: /m/o/<token> (pixel) and /m/c/<token>/<n> (link) — see track.php ---------- */
 
@@ -173,9 +216,13 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	$d = plugin_dir_path( __FILE__ );
 	wp_enqueue_style( 'cbm', $u . 'app.css', array(), filemtime( $d . 'app.css' ) );
 	wp_enqueue_script( 'cbm', $u . 'app.js', array(), filemtime( $d . 'app.js' ), true );
+	foreach ( cbm_mods( 'css' ) as $f ) wp_enqueue_style( 'cbm-' . basename( $f, '.css' ), $u . $f, array( 'cbm' ), filemtime( $d . $f ) );
+	foreach ( cbm_mods( 'js' ) as $f ) wp_enqueue_script( 'cbm-' . basename( $f, '.js' ), $u . $f, array( 'cbm' ), filemtime( $d . $f ), true );
 	wp_localize_script( 'cbm', 'CBM', array( 'root' => esc_url_raw( rest_url( 'cbmail/v1/' ) ), 'nonce' => wp_create_nonce( 'wp_rest' ) ) );
 } );
 
+// a file of this site's own (not part of the plugin, kept by updates that replace files): its settings and add-ons. It may hook cbm_loaded below.
+if ( is_file( __DIR__ . '/local.php' ) ) require_once __DIR__ . '/local.php';
 require_once __DIR__ . '/apphost.php'; // the app's own address, like mail.yourdomain.org (optional; Settings → Chabad Mail)
 require_once __DIR__ . '/front.php';
 require_once __DIR__ . '/track.php';
@@ -204,7 +251,52 @@ require_once __DIR__ . '/sendjson.php'; // attachments in small pieces, send as 
 require_once __DIR__ . '/actlog.php'; // every action in Chabad Mail is logged and shown on Activity
 require_once __DIR__ . '/gpt.php'; // ChatGPT plugin (MCP) at /m/a/<secret>: send tracked emails by asking ChatGPT
 require_once __DIR__ . '/activity.php'; // Activity page (every open/click/delivery/unsubscribe/send, newest first)
+foreach ( array(
+	'sup',       // addresses that bounced or complained: not sent to any more
+	'health',    // sender health: authentication, tracking domain, bounces, checks before sending
+	'postmaster', // Google Postmaster Tools (optional)
+	'placement', // where a test copy lands: your own test mailboxes
+	'deliver',   // check before sending, personal / mailing-list format, read receipts
+	'lab',       // tracking tests with your own accounts
+	'signals',   // replies, confirmed outcomes and button responses
+	'sendq',     // reliable sending: request ids, undo on the server, progress, retry the ones that failed
+	'persona',   // personalization fields and custom greetings per person
+	'preview',   // see exactly what each person will get, with warnings
+	'followups', // follow-up reminders of every kind, in one list
+	'sidebar',   // compact contact sidebar
+	'audience',  // choose recipients with filters
+	'jcal',      // Shabbat and Yom Tov times for the automatic mode
+	'replies',   // sees answers in the connected Gmail accounts
+	'patterns',  // one person's own email habits
+	'sessions',  // opens and clicks grouped into activity sessions
+	'outcomes',  // confirmed donations, registrations… after a click
+	'notify',    // notification choices per email, digests
+	'acks',      // response buttons inside an email
+	'ai',        // optional writing help with your own Claude key
+	'gx',        // Gmail extras: labels, bulk actions, search, attachments
+) as $cbm_f ) if ( is_file( __DIR__ . "/$cbm_f.php" ) ) require_once __DIR__ . "/$cbm_f.php";
 require_once __DIR__ . '/prefill-forms.php'; // Gravity Forms on this site fill themselves in when someone comes from a Chabad Mail link
+do_action( 'cbm_loaded' );
+
+/** The version as people see it (opening screen, bottom of Settings): 4.0, or 4.0.1 when there is a last number. */
+function cbm_ver_short() { return preg_replace( '/\.0$/', '', CBM_VER ); }
+/** The app's add-on files (mod-*.js / mod-*.css), loaded after app.js / app.css. They plug in through window.CBMX. */
+function cbm_mods( $ext ) { return array_map( 'basename', (array) glob( __DIR__ . "/mod-*.$ext" ) ); }
+
+/** Per-message choices from the compose window ("opts", JSON). Kept with drafts and scheduled emails. Unknown keys are dropped.
+ *  Add-ons add keys with the filter cbm_opts_defs: key => [ default, function ( $v ) → clean value ]. */
+function cbm_opts( $raw ) {
+	$in   = is_array( $raw ) ? $raw : (array) json_decode( (string) $raw, true );
+	$bit  = function ( $v ) { return $v ? 1 : 0; };
+	$defs = apply_filters( 'cbm_opts_defs', array(
+		'track_open'  => array( 1, $bit ),
+		'track_click' => array( 1, $bit ),
+		'mailtype'    => array( '', function ( $v ) { return in_array( $v, array( 'personal', 'list' ), true ) ? $v : ''; } ), // '' = older drafts: a list email when it has an unsubscribe link
+	) );
+	$out = array();
+	foreach ( $defs as $k => $d ) $out[ $k ] = array_key_exists( $k, $in ) ? call_user_func( $d[1], $in[ $k ] ) : $d[0];
+	return $out;
+}
 
 /* ---------- CiviCRM helpers ---------- */
 /** True when CiviCRM is installed AND is the contact system (crm.php). Every CiviCRM step checks this. */
@@ -291,7 +383,7 @@ function cbm_contact_for( $email, $typed_name, $save = 'civi' ) {
 	return array( 0, (string) ( $parts[0] ?? '' ), $typed_name ? $typed_name : $email, (string) ( $parts[1] ?? '' ), $title );
 }
 
-/** Fill-ins in the subject and body, per person: {first_name} {last_name} {full_name} {title}. */
+/** Fill-ins in the subject and body, per person: {first_name} {last_name} {full_name} {title}, and the ones in persona.php ({greeting}, {spouse_name}…). */
 function cbm_fill( $s, $r, $esc ) {
 	if ( function_exists( 'cbm_list_greeting' ) ) $s = cbm_list_greeting( $s, $r ); // organizations on a kept list: "Hello,"
 	$first = (string) ( $r['first'] ?? '' );
@@ -308,6 +400,7 @@ function cbm_fill( $s, $r, $esc ) {
 		'{full_name}'  => '' !== $full ? $full : ( '' !== $first ? $first : cbm_fallback_name() ),
 		'{title}'      => (string) ( $r['title'] ?? '' ),
 	);
+	if ( function_exists( 'cbm_persona_fill' ) && false !== strpos( (string) $s, '{' ) ) $s = cbm_persona_fill( (string) $s, $r, $map );
 	if ( $esc ) $map = array_map( 'esc_html', $map );
 	$out = strtr( (string) $s, $map );
 	return preg_replace( '/  +/', ' ', $out ); // an empty {title} leaves no double space ("Dear  Ryan")
@@ -343,7 +436,6 @@ add_action( 'rest_api_init', function () {
 	$r( '/contacts', 'GET', 'cbm_r_contacts' );
 	$r( '/messages', 'GET', 'cbm_r_messages' );
 	$r( '/messages/(?P<id>\d+)', 'GET', 'cbm_r_message' );
-	$r( '/send', 'POST', 'cbm_r_send_draft' );
 	$r( '/signature', 'POST', 'cbm_r_signature' );
 	$r( '/lookup', 'POST', 'cbm_r_lookup' );
 	$r( '/person', 'POST', 'cbm_r_person' );
@@ -353,7 +445,7 @@ add_action( 'rest_api_init', function () {
 
 function cbm_r_boot() {
 	$u = wp_get_current_user();
-	return array(
+	return apply_filters( 'cbm_boot', array(
 		'from'      => cbm_from_list(),
 		'last_from' => (string) cbm_pref( 'cbm_from' ),
 		'default_from' => cbm_default_from(),
@@ -371,20 +463,21 @@ function cbm_r_boot() {
 		'admin'     => current_user_can( 'manage_options' ),
 		'outname'   => function_exists( 'cbm_out_name' ) ? cbm_out_name() : 'SMTP2GO',
 		'tags'      => function_exists( 'cbm_tag_names' ) ? cbm_tag_names() : array(),
+		'ver'       => cbm_ver_short(),
 		'crm'       => cbm_crm_mode(), // 2.4.0: 'civi' or 'own' (Contacts)
 		'sa'        => defined( 'CBM_STANDALONE' ), // 2.4.0: running without WordPress
-	);
+	) );
 }
 
 function cbm_counts() {
 	global $wpdb;
 	$t = cbm_t();
 	$d = (int) CBM_NEW_DAYS;
-	$r = $wpdb->get_row( "SELECT COUNT(*) sent, SUM(o > 0) opened, SUM(o = 0 AND f < n) unopened, SUM(c > 0) clicked, SUM(f > 0) failed,
-		SUM(lo > IFNULL(seen, '1970-01-01') AND lo > UTC_TIMESTAMP() - INTERVAL $d DAY) new_opened,
+	$r = $wpdb->get_row( "SELECT COUNT(*) sent, SUM(o > 0) opened, SUM(o = 0 AND f < n AND tro) unopened, SUM(c > 0) clicked, SUM(f > 0) failed,
+		SUM((lo > IFNULL(seen, '1970-01-01') AND lo > UTC_TIMESTAMP() - INTERVAL $d DAY)" . ( ( $px = cbm_new_proxy_ids() ) ? ' OR id IN (' . implode( ',', $px ) . ')' : '' ) . ") new_opened,
 		SUM(lc > IFNULL(seen, '1970-01-01') AND lc > UTC_TIMESTAMP() - INTERVAL $d DAY) new_clicked
-		FROM (SELECT b.id, b.seen_at seen, COUNT(*) n, SUM(m.opens > 0) o, SUM(m.clicks) c, SUM(m.status = 'failed' OR m.delivery IN ('bounced', 'rejected')) f, MAX(m.last_open) lo, MAX(m.last_click) lc
-			FROM {$t['b']} b JOIN {$t['m']} m ON m.batch_id = b.id GROUP BY b.id) x", ARRAY_A );
+		FROM (SELECT b.id, b.seen_at seen, b.track_open tro, COUNT(*) n, SUM(m.opens + m.popens > 0) o, SUM(m.clicks) c, SUM(m.status = 'failed' OR m.delivery IN ('bounced', 'rejected')) f, MAX(m.last_open) lo, MAX(m.last_click) lc
+			FROM {$t['b']} b JOIN {$t['m']} m ON m.batch_id = b.id WHERE " . cbm_not_test_sql( 'b' ) . ' GROUP BY b.id) x', ARRAY_A );
 	$r = array_map( 'intval', (array) $r );
 	// the Failed number = emails with a failure (not sent / bounced / rejected) newer than when you last opened Failed (pref
 	// cbm_failed_seen, UTC).
@@ -436,27 +529,28 @@ function cbm_r_messages( WP_REST_Request $req ) {
 	$box   = (string) $req['box'];
 	$q     = trim( (string) $req['q'] );
 	$page  = max( 1, (int) $req['page'] );
-	$where = '1=1';
+	$where = cbm_not_test_sql( 'b' );
 	if ( '' !== $q ) {
 		$l     = '%' . $wpdb->esc_like( $q ) . '%';
-		$where = $wpdb->prepare( '(b.subject LIKE %s OR b.body_html LIKE %s OR m.email LIKE %s OR m.name LIKE %s)', $l, $l, $l, $l );
+		$ops = function_exists( 'cbm_gx_track_where' ) && preg_match( '/(^|\s)-?[a-z_]+:\S/i', $q ); // from: to: subject: has:attachment after: before:
+		$where .= $ops ? ' AND ' . cbm_gx_track_where( $q ) : $wpdb->prepare( ' AND (b.subject LIKE %s OR b.body_html LIKE %s OR m.email LIKE %s OR m.name LIKE %s)', $l, $l, $l, $l );
 	}
 	// All tracked, Opened, Not opened yet, Clicked a link and Failed show the last 7 days; a "7 days / All" toggle (older=1) shows
 	// everything. A search always looks at everything.
-	$having = array( 'opened' => 'opens > 0', 'unopened' => 'opens = 0 AND failed < n', 'clicked' => 'clicks > 0', 'failed' => 'failed > 0' );
+	$having = array( 'opened' => 'opens + popens > 0', 'unopened' => 'opens + popens = 0 AND failed < n AND tro', 'clicked' => 'clicks > 0', 'failed' => 'failed > 0' );
 	$hv     = isset( $having[ $box ] ) ? 'HAVING ' . $having[ $box ] : '';
 	$recent = ( 'sent' === $box || isset( $having[ $box ] ) ) && '' === $q && empty( $req['older'] );
 	$older  = 0;
 	if ( $recent ) {
 		$cut    = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS );
-		$older  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM (SELECT b.id, SUM(m.kind <> 'all') n, SUM(m.opens) opens, SUM(m.clicks) clicks,
+		$older  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM (SELECT b.id, b.track_open tro, SUM(m.kind <> 'all') n, SUM(m.opens) opens, SUM(m.popens) popens, SUM(m.clicks) clicks,
 			SUM(m.status = 'failed' OR m.delivery IN ('bounced', 'rejected')) failed FROM {$t['b']} b JOIN {$t['m']} m ON m.batch_id = b.id
-			WHERE b.created_at < %s GROUP BY b.id $hv) x", $cut ) );
+			WHERE b.created_at < %s AND " . cbm_not_test_sql( 'b' ) . " GROUP BY b.id $hv) x", $cut ) );
 		$where .= $wpdb->prepare( ' AND b.created_at >= %s', $cut );
 	}
 	$off    = ( $page - 1 ) * 25;
 	$rows   = $wpdb->get_results( "SELECT b.id, b.subject, b.created_at, b.attachments, LEFT(b.body_html, 1500) body,
-		SUM(m.kind <> 'all') n, SUM(m.opens > 0 AND m.kind <> 'all') opened, SUM(m.kind = 'all') grp, b.via, SUM(m.opens) opens, SUM(m.clicks) clicks, SUM(m.uclicks) uclicks, SUM(m.uopens) uopens, SUM(m.status = 'failed' OR m.delivery IN ('bounced', 'rejected')) failed, SUM(m.delivery = 'delivered') delivered,
+		SUM(m.kind <> 'all') n, SUM(m.opens + m.popens > 0 AND m.kind <> 'all') opened, SUM(m.opens + m.popens = 0 AND m.uopens + m.uclicks > 0 AND m.kind <> 'all') maybe, SUM(m.popens) popens, SUM(m.first_reply IS NOT NULL) replied, SUM(m.status IN ('queued', 'sending') AND m.kind <> 'all') waiting, SUM(m.status = 'failed' AND m.error LIKE 'Unconfirmed: %') unsure, b.track_open tro, b.track_click trc, b.mailtype, SUM(m.kind = 'all') grp, b.via, SUM(m.opens) opens, SUM(m.clicks) clicks, SUM(m.uclicks) uclicks, SUM(m.uopens) uopens, SUM(m.status = 'failed' OR m.delivery IN ('bounced', 'rejected')) failed, SUM(m.delivery = 'delivered') delivered,
 		GROUP_CONCAT(IF(m.kind = 'all', NULL, IF(m.name = '', m.email, m.name)) ORDER BY m.id SEPARATOR ', ') names, MIN(IF(m.kind = 'all', NULL, m.email)) pe,
 		GREATEST(IFNULL(MAX(m.last_open), '1970-01-01'), IFNULL(MAX(m.last_click), '1970-01-01')) last_act,
 		(MAX(m.last_open) > IFNULL(b.seen_at, '1970-01-01') AND MAX(m.last_open) > UTC_TIMESTAMP() - INTERVAL " . (int) CBM_NEW_DAYS . " DAY) new_open,
@@ -475,6 +569,8 @@ function cbm_r_messages( WP_REST_Request $req ) {
 			'n'        => (int) $r['n'],
 			'opened'   => (int) $r['opened'],
 			'opens'    => (int) $r['opens'],
+			'popens'   => (int) $r['popens'], // shown through a mail company's picture server (Gmail, Yahoo)
+			'maybe'    => (int) $r['maybe'], 'replied' => (int) $r['replied'], 'waiting' => (int) $r['waiting'], 'unsure' => (int) $r['unsure'], 'noopen' => ! (int) $r['tro'], 'noclick' => ! (int) $r['trc'], 'test' => 'test' === $r['mailtype'],
 			'clicks'   => (int) $r['clicks'],
 			'uclicks'  => (int) $r['uclicks'],
 			'uopens'   => (int) $r['uopens'],
@@ -484,7 +580,7 @@ function cbm_r_messages( WP_REST_Request $req ) {
 			'via'      => $r['via'],
 			'attach'   => count( (array) json_decode( $r['attachments'], true ) ),
 			'last_act' => '1970-01-01 00:00:00' === $r['last_act'] ? null : $r['last_act'] . 'Z',
-			'new_open' => (bool) $r['new_open'],
+			'new_open' => $r['new_open'] || in_array( (int) $r['id'], cbm_new_proxy_ids(), true ),
 			'new_click' => (bool) $r['new_click'],
 		);
 	}
@@ -497,17 +593,18 @@ function cbm_r_message( WP_REST_Request $req ) {
 	$b = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['b']} WHERE id = %d", (int) $req['id'] ), ARRAY_A );
 	if ( ! $b ) return new WP_Error( 'cbm', 'Not found', array( 'status' => 404 ) );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t['b']} SET seen_at = UTC_TIMESTAMP() WHERE id = %d", $b['id'] ) );
-	$ms   = $wpdb->get_results( $wpdb->prepare( "SELECT id, kind, contact_id, email, name, status, error, delivery, delivery_at, delivery_note, activity_id, opens, clicks, uopens, uclicks, first_open, last_open, last_click, sent_at FROM {$t['m']} WHERE batch_id = %d ORDER BY id", $b['id'] ), ARRAY_A );
+	$ms   = $wpdb->get_results( $wpdb->prepare( "SELECT id, kind, contact_id, email, name, status, error, delivery, delivery_at, delivery_note, activity_id, opens, popens, prefetch, images, clicks, links, uopens, uclicks, first_open, first_act, first_reply, last_open, last_click, sent_at, submitted_at, accepted_at FROM {$t['m']} WHERE batch_id = %d ORDER BY id", $b['id'] ), ARRAY_A );
 	$ids  = array_map( 'intval', wp_list_pluck( $ms, 'id' ) );
-	$evs  = $ids ? $wpdb->get_results( "SELECT msg_id, type, link_index, url, client, ua, ip, country, host, city, region, postal, tz, lat, lon, asn, isp, lang, ref, verdict, reason, auto, created_at FROM {$t['e']} WHERE msg_id IN (" . implode( ',', $ids ) . ') ORDER BY id DESC LIMIT 300', ARRAY_A ) : array();
+	$evs  = $ids ? $wpdb->get_results( "SELECT id, " . cbm_class_sql( 'e' ) . " class, final, msg_id, type, link_index, url, client, ua, ip, country, host, city, region, postal, tz, lat, lon, asn, isp, lang, ref, verdict, reason, auto, created_at FROM {$t['e']} e WHERE msg_id IN (" . implode( ',', $ids ) . ') ORDER BY id DESC LIMIT 300', ARRAY_A ) : array();
 	$z    = function ( $d ) { return $d ? $d . 'Z' : null; };
 	$recips = array();
 	$group  = null;
 	foreach ( $ms as $m ) {
-		if ( 'all' === $m['kind'] ) { $group = array( 'id' => (int) $m['id'], 'opens' => (int) $m['opens'], 'clicks' => (int) $m['clicks'], 'uopens' => (int) $m['uopens'], 'uclicks' => (int) $m['uclicks'], 'last_open' => $z( $m['last_open'] ), 'last_click' => $z( $m['last_click'] ) ); continue; }
+		if ( 'all' === $m['kind'] ) { $group = array( 'id' => (int) $m['id'], 'popens' => (int) $m['popens'], 'opens' => (int) $m['opens'], 'clicks' => (int) $m['clicks'], 'uopens' => (int) $m['uopens'], 'uclicks' => (int) $m['uclicks'], 'last_open' => $z( $m['last_open'] ), 'last_click' => $z( $m['last_click'] ) ); continue; }
 		$recips[] = array(
 			'id' => (int) $m['id'], 'kind' => $m['kind'], 'email' => $m['email'], 'name' => $m['name'], 'status' => $m['status'], 'error' => $m['error'],
 			'delivery' => $m['delivery'], 'delivery_at' => $z( $m['delivery_at'] ), 'delivery_note' => $m['delivery_note'],
+			'popens' => (int) $m['popens'], 'prefetch' => (int) $m['prefetch'], 'images' => (int) $m['images'], 'links' => (int) $m['links'], 'first_act' => $z( $m['first_act'] ), 'first_reply' => $z( $m['first_reply'] ),
 			'opens' => (int) $m['opens'], 'clicks' => (int) $m['clicks'], 'uopens' => (int) $m['uopens'], 'uclicks' => (int) $m['uclicks'], 'first_open' => $z( $m['first_open'] ), 'last_open' => $z( $m['last_open'] ),
 			'last_click' => $z( $m['last_click'] ), 'sent_at' => $z( $m['sent_at'] ),
 			'civi' => $m['contact_id'] && cbm_civi() ? admin_url( 'admin.php?page=CiviCRM&q=civicrm/contact/view&reset=1&cid=' . (int) $m['contact_id'] ) : null,
@@ -516,7 +613,7 @@ function cbm_r_message( WP_REST_Request $req ) {
 	$events = array();
 	foreach ( $evs as $e ) {
 		$fin = $e['url'] ? cbm_dest_of( $e['url'] ) : null; // an old tracking link quoted from an earlier email → where it really goes
-		$events[] = array( 'msg_id' => (int) $e['msg_id'], 'type' => $e['type'], 'url' => $fin ? $fin : ( $e['url'] ? cbm_unsafe( $e['url'] ) : $e['url'] ), 'via_old' => (bool) $fin, 'link' => null === $e['link_index'] ? null : (int) $e['link_index'],
+		$events[] = array( 'id' => (int) $e['id'], 'class' => $e['class'], 'final' => (int) $e['final'], 'msg_id' => (int) $e['msg_id'], 'type' => $e['type'], 'url' => $fin ? $fin : ( $e['url'] ? cbm_unsafe( $e['url'] ) : $e['url'] ), 'via_old' => (bool) $fin, 'link' => null === $e['link_index'] ? null : (int) $e['link_index'],
 			'client' => $e['client'], 'ua' => $e['ua'], 'ip' => $e['ip'], 'country' => $e['country'], 'host' => $e['host'], 'verdict' => $e['verdict'] ? $e['verdict'] : ( $e['auto'] ? 'auto' : '' ), 'reason' => $e['reason'],
 			'where' => in_array( $e['type'], array( 'open', 'click' ), true ) ? cbm_where( $e ) : null,
 			'auto' => (bool) $e['auto'], 'at' => $e['created_at'] . 'Z', 'sec' => max( 0, strtotime( $e['created_at'] . ' UTC' ) - strtotime( $b['created_at'] . ' UTC' ) ) );
@@ -534,153 +631,8 @@ function cbm_r_message( WP_REST_Request $req ) {
 		'id' => (int) $b['id'], 'subject' => $b['subject'], 'from' => $b['from_header'], 'html' => $b['body_html'], 'date' => $b['created_at'] . 'Z',
 		'sent_by' => $user ? $user->display_name : preg_replace( '#^https://|/$#', '', cbm_app_url() ), 'attachments' => array_values( array_map( function ( $a ) { return array( 'name' => $a['name'], 'size' => $a['size'] ); }, (array) json_decode( $b['attachments'], true ) ) ),
 		'recipients' => $recips, 'events' => $events, 'group' => $group, 'via' => $b['via'], 'separate' => ! empty( $b['separate'] ), 'gthread' => (string) ( $b['gmail_thread'] ?? '' ),
+		'noopen' => ! (int) $b['track_open'], 'noclick' => ! (int) $b['track_click'], 'test' => 'test' === $b['mailtype'],
 	);
-}
-
-function cbm_r_send( WP_REST_Request $req ) {
-	global $wpdb;
-	ignore_user_abort( true ); // keep sending even if the browser or Cloudflare (100 s limit) stops waiting
-	$t    = cbm_t();
-	$from = (string) $req['from'];
-	foreach ( cbm_from_list() as $f ) if ( cbm_email_of( $f ) === cbm_email_of( $from ) ) { $ok_from = $f; break; } // match by address, so drafts/schedules saved before a name change still send with the current name
-	if ( empty( $ok_from ) ) return new WP_Error( 'cbm', 'Choose a From address.', array( 'status' => 400 ) );
-	$from = $ok_from;
-	$to = array(); // email (lowercase) => person; the same address in To and Cc/Bcc is sent once (To wins, then Cc)
-	foreach ( array( 'to', 'cc', 'bcc' ) as $kind ) {
-		foreach ( (array) json_decode( (string) $req[ $kind ], true ) as $r ) {
-			$e = sanitize_email( $r['email'] ?? '' );
-			if ( $e && is_email( $e ) && ! isset( $to[ strtolower( $e ) ] ) ) $to[ strtolower( $e ) ] = array( 'email' => $e, 'name' => sanitize_text_field( $r['name'] ?? '' ), 'kind' => $kind );
-		}
-	}
-	if ( ! $to ) return new WP_Error( 'cbm', 'Add at least one recipient.', array( 'status' => 400 ) );
-	$cbm_max = ! empty( $req['separate'] ) ? CBM_MAX_SEP : CBM_MAX_TO;
-	if ( count( $to ) > $cbm_max ) return new WP_Error( 'cbm', 'Up to ' . $cbm_max . ' recipients at a time' . ( $cbm_max === CBM_MAX_TO ? ' (up to ' . CBM_MAX_SEP . ' with “Send separately”)' : '' ) . '.' . ( cbm_civi() ? ' For more, use a CiviMail mailing.' : '' ), array( 'status' => 400 ) );
-	$subject = trim( sanitize_text_field( (string) $req['subject'] ) );
-	$html    = trim( cbm_kses( (string) $req['html'] ) );
-	if ( '' === wp_strip_all_tags( $html ) && '' === $subject ) return new WP_Error( 'cbm', 'The message is empty.', array( 'status' => 400 ) );
-
-	// attachments
-	$files = $req->get_file_params();
-	$atts  = array();
-	$total = 0;
-	if ( isset( $GLOBALS['cbm_cron_atts'] ) ) {   // a scheduled send: attachments were saved when it was scheduled (set only by cbm_sched_run, never by a request)
-		$atts = array_values( array_filter( (array) $GLOBALS['cbm_cron_atts'], function ( $a ) { return ! empty( $a['path'] ) && 0 === strpos( realpath( $a['path'] ), realpath( CBM_FILES ) ) && is_file( $a['path'] ); } ) );
-	} else {
-	if ( (int) $req['draft_id'] && function_exists( 'cbm_draft_atts' ) ) {   // attachments already saved with the draft (kept ones only)
-		$atts  = cbm_draft_atts( (int) $req['draft_id'], (array) json_decode( (string) $req['keep_atts'], true ) );
-		$total = array_sum( array_column( $atts, 'size' ) );
-	}
-	if ( ! empty( $files['files']['name'] ) ) {
-		$dir = CBM_FILES . '/' . gmdate( 'Y/m' ) . '/' . wp_generate_password( 12, false );
-		wp_mkdir_p( $dir );
-		foreach ( (array) $files['files']['name'] as $k => $name ) {
-			if ( UPLOAD_ERR_OK !== $files['files']['error'][ $k ] ) return new WP_Error( 'cbm', 'An attachment did not upload. Try again.', array( 'status' => 400 ) );
-			$total += (int) $files['files']['size'][ $k ];
-			if ( $total > CBM_MAX_BYTES ) return new WP_Error( 'cbm', 'Attachments can be up to 20 MB in total.', array( 'status' => 400 ) );
-			$clean = sanitize_file_name( $name );
-			$path  = $dir . '/' . $clean;
-			$tmpf  = $files['files']['tmp_name'][ $k ];
-			$moved = ! empty( $GLOBALS['cbm_json_tmp'][ $tmpf ] ) ? rename( $tmpf, $path ) : move_uploaded_file( $tmpf, $path ); // JSON sends (sendjson.php)
-			if ( ! $moved ) return new WP_Error( 'cbm', 'Could not save an attachment.', array( 'status' => 500 ) );
-			$type   = wp_check_filetype( $clean );
-			$atts[] = array( 'path' => $path, 'name' => $clean, 'size' => (int) $files['files']['size'][ $k ], 'mime' => $type['type'] ? $type['type'] : 'application/octet-stream' );
-		}
-	}
-	}
-
-	// "Send later": save it for the scheduler instead of sending now
-	if ( '' !== (string) $req['send_at'] && ! isset( $GLOBALS['cbm_cron_atts'] ) ) return cbm_sched_store( $req, $atts );
-	$save = function_exists( 'cbm_save_mode' ) ? cbm_save_mode( $req['save'] ) : 'civi'; // compose "Save" row (tags.php)
-	$tag  = trim( sanitize_text_field( (string) $req['tag'] ) );
-
-	// tracked links: every http(s) link becomes /m/c/<token>/<n>
-	$base = cbm_track_base( $from );
-	list( $html, $tpl, $links ) = cbm_wrap_links( $html, $base );
-	// list emails (with an {unsubscribe} link) skip people who unsubscribed from this sending domain
-	$unsub   = cbm_unsub_has( $html );
-	$skipped = $unsub ? cbm_unsub_filter( $to, $from ) : array();
-	if ( $unsub && ! $to ) return new WP_Error( 'cbm', 'Not sent: everyone on this email unsubscribed from ' . cbm_unsub_list( $from ) . ' emails.', array( 'status' => 400 ) );
-
-	$now = current_time( 'mysql', true );
-	$wpdb->insert( $t['b'], array(
-		'sent_by' => get_current_user_id(), 'from_header' => $from, 'subject' => $subject, 'body_html' => $html,
-		'links' => wp_json_encode( $links ), 'attachments' => wp_json_encode( $atts ), 'created_at' => $now,
-	) );
-	$batch = (int) $wpdb->insert_id;
-	cbm_pref( 'cbm_from', $from );
-	$sender = cbm_sender_contact();
-	$mail_atts = array_map( function ( $a ) { return array( 'fullPath' => $a['path'], 'mime_type' => $a['mime'], 'cleanName' => $a['name'] ); }, $atts );
-	if ( function_exists( 'set_time_limit' ) ) @set_time_limit( 300 );
-
-	// Like Gmail: everyone sees the To and Cc lines, Bcc stays hidden. Each person still gets a separate copy
-	// (same headers, own envelope recipient) so opens and clicks can be tracked per person.
-	foreach ( $to as $k => $r ) {
-		list( $cid, $first, $display, $last, $title ) = cbm_contact_for( $r['email'], $r['name'], $save );
-		$to[ $k ]['last']  = $last;
-		$to[ $k ]['title'] = $title;
-		$to[ $k ]['cid']   = $cid;
-		$to[ $k ]['first'] = $first ? $first : cbm_fallback_name();
-		$to[ $k ]['name']  = $r['name'] ? $r['name'] : ( $display !== $r['email'] ? $display : '' );
-	}
-	if ( '' !== $tag && function_exists( 'cbm_tag_apply' ) ) cbm_tag_apply( $tag, $to ); // save this group under the tag (CiviCRM tag + Chabad Mail list)
-	$hdr = array( 'to' => array(), 'cc' => array() );
-	foreach ( $to as $r ) if ( 'bcc' !== $r['kind'] ) $hdr[ $r['kind'] ][] = cbm_addr( $r['name'], $r['email'] );
-	$to_hdr = implode( ', ', $hdr['to'] );
-	$cc_hdr = implode( ', ', $hdr['cc'] );
-
-	$from_email = cbm_email_of( $from );
-	// "Send separately": every person gets their own email with only their own address on it.
-	$separate = ! empty( $req['separate'] ) && count( $to ) > 1;
-	if ( $separate ) $wpdb->update( $t['b'], array( 'separate' => 1 ), array( 'id' => $batch ) );
-	if ( function_exists( 'cbm_g_has' ) && cbm_g_has( $from_email ) ) {
-		if ( ! $separate ) { $one = cbm_send_gmail( compact( 'from', 'from_email', 'to', 'to_hdr', 'cc_hdr', 'subject', 'html', 'tpl', 'base', 'mail_atts', 'atts', 'batch', 'now', 'sender' ), $req ); if ( is_array( $one ) ) $one['skipped'] = $skipped; return $one; }
-		$sent = 0; $failed = array(); $plain = new WP_REST_Request( 'POST' ); // no reply threading when sending one by one
-		$n = 0;
-		foreach ( $to as $r ) {
-			if ( $n++ ) usleep( 700000 ); // pace to ~85 a minute: Gmail's per-minute quota stops a send after about 99
-			if ( function_exists( 'set_time_limit' ) ) @set_time_limit( 300 );
-			$r['kind'] = 'to';
-			$one = cbm_send_gmail( array( 'from' => $from, 'from_email' => $from_email, 'to' => array( $r ), 'to_hdr' => cbm_addr( $r['name'], $r['email'] ), 'cc_hdr' => '',
-				'subject' => $subject, 'html' => $html, 'tpl' => $tpl, 'base' => $base, 'mail_atts' => $mail_atts, 'atts' => $atts, 'batch' => $batch, 'now' => $now, 'sender' => $sender ), $plain );
-			if ( is_wp_error( $one ) ) $failed[] = $r['email']; else $sent++;
-		}
-		if ( ! $sent ) return new WP_Error( 'cbm', 'Gmail did not send the messages.', array( 'status' => 502 ) );
-		return array( 'id' => $batch, 'sent' => $sent, 'failed' => $failed, 'via' => 'gmail', 'separate' => true, 'skipped' => $skipped );
-	}
-	$wpdb->update( $t['b'], array( 'via' => 'smtp2go' ), array( 'id' => $batch ) );
-
-	$sent = 0;
-	$failed = array();
-	foreach ( $to as $r ) {
-		$cid     = $r['cid'];
-		$first   = $r['first'];
-		$name    = $r['name'];
-		$token   = wp_generate_password( 20, false );
-		$subj    = cbm_fill( $subject, $r, false );
-		$clean   = cbm_fill( $html, $r, true );
-		$body    = str_replace( '%%CBM_TOKEN%%', $token, cbm_fill( $tpl, $r, true ) );
-		if ( $unsub ) { $body = cbm_unsub_apply( $body, $base, $token ); $clean = cbm_unsub_apply( $clean, $base, $token ); }
-		$doc     = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0">'
-			. '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222222">' . $body . '</div>'
-			. '<img src="' . esc_url( $base . 'o/' . $token ) . '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0"></body></html>';
-		$params  = array( 'from' => $from, 'subject' => $subj, 'html' => $doc, 'text' => cbm_text( $clean ), 'attachments' => $mail_atts, 'cbm_mid' => '<cbm-' . $token . '@' . preg_replace( '/^www\./', '', (string) parse_url( home_url(), PHP_URL_HOST ) ) . '>' );
-		if ( $unsub ) cbm_unsub_headers( $params, $base, $token );
-		$err     = null;
-		$ok      = $separate ? cbm_mail_one( $r['email'], cbm_addr( $name, $r['email'] ), '', $params, $err ) : cbm_mail_one( $r['email'], $to_hdr, $cc_hdr, $params, $err );
-		$act     = 0;
-		if ( $ok && $cid && cbm_civi() ) {
-			try {
-				$a   = civicrm_api3( 'Activity', 'create', array( 'activity_type_id' => 'Email', 'status_id' => 'Completed', 'subject' => $subj, 'details' => $clean, 'source_contact_id' => $sender ? $sender : $cid, 'target_contact_id' => $cid, 'activity_date_time' => current_time( 'YmdHis' ) ) );
-				$act = (int) $a['id'];
-			} catch ( Exception $e ) {}
-		}
-		$wpdb->insert( $t['m'], array(
-			'batch_id' => $batch, 'kind' => $separate ? 'to' : $r['kind'], 'token' => $token, 'contact_id' => $cid, 'email' => $r['email'], 'name' => $name,
-			'status' => $ok ? 'sent' : 'failed', 'error' => $ok ? null : ( $err ? $err : 'The mail server did not accept the message.' ), 'activity_id' => $act, 'sent_at' => $now,
-		) );
-		if ( $ok ) $sent++; else $failed[] = $r['email'];
-	}
-	return array( 'id' => $batch, 'sent' => $sent, 'failed' => $failed, 'separate' => $separate, 'skipped' => $skipped );
 }
 
 function cbm_addr( $name, $email ) {
@@ -704,8 +656,18 @@ function cbm_mail_one( $envelope, $to_hdr, $cc_hdr, $params, &$err ) {
 	if ( ! empty( $params['cbm_mid'] ) ) $headers['Message-ID'] = $params['cbm_mid']; // lets SMTP2GO webhook events find this copy
 	if ( ! empty( $params['cbm_extra'] ) ) foreach ( (array) $params['cbm_extra'] as $hk => $hv ) $headers[ $hk ] = $hv; // List-Unsubscribe etc.
 	unset( $headers['Bcc'] );
-	for ( $try = 1; $try <= 2; $try++ ) { // one retry on a fresh connection
+	for ( $try = 1; $try <= 2; $try++ ) { // one retry on a fresh connection, only when this copy surely did not go out
 		$mailer = \Civi::service( 'pear_mail' );
+		$smtp   = function () use ( $mailer ) { return is_callable( array( $mailer, 'getDelegate' ) ) && 'smtp' === $mailer->getDriver() ? ( $mailer->getDelegate()->_smtp ?? null ) : null; };
+		$drop   = function () use ( $mailer, $smtp ) { // a broken connection is thrown away, or every email after it would fail too
+			$c = $smtp();
+			try { if ( $c ) $c->disconnect( true ); elseif ( is_callable( array( $mailer, 'disconnect' ) ) ) $mailer->disconnect(); } catch ( Throwable $e ) {}
+			if ( $c ) $mailer->getDelegate()->_smtp = null;
+		};
+		if ( $c = $smtp() ) { // still connected from the last copy? Ask first: a line that died in between is not a lost email
+			try { $alive = true === $c->noop(); } catch ( Throwable $e ) { $alive = false; }
+			if ( ! $alive ) $drop();
+		}
 		try {
 			$res = $mailer->send( array( $envelope ), $headers, $message );
 			if ( ! is_a( $res, 'PEAR_Error' ) ) return true;
@@ -713,73 +675,21 @@ function cbm_mail_one( $envelope, $to_hdr, $cc_hdr, $params, &$err ) {
 		} catch ( Throwable $e ) {
 			$err = $e->getMessage();
 		}
-		if ( is_callable( array( $mailer, 'disconnect' ) ) ) { try { $mailer->disconnect(); } catch ( Throwable $e ) {} }
+		if ( ! $smtp() ) { $drop(); continue; }
+		list( $code, $said ) = $smtp()->getResponse();
+		$drop();
+		if ( $code >= 400 ) {
+			$err = 'The mail server refused this email (' . trim( $code . ' ' . str_replace( "\n", ' ', (string) $said ) ) . ').';
+			if ( $code >= 500 && ! in_array( (int) $code, array( 530, 534, 535, 538 ), true ) ) break; // final for this address
+		} elseif ( preg_match( '/connect socket|failed to connect|authenticat|scram|starttls/i', $err ) ) {
+			$err = 'Could not reach the mail server: ' . $err;
+		} else { // the line broke while the email was being handed over: sending again could send it twice
+			$err = CBM_UNSURE . 'the mail server stopped answering while it was getting this copy, so it may or may not have gone out. Check before sending it again.';
+			break;
+		}
 	}
 	\Civi::log()->error( 'CB Mail: could not send to ' . $envelope . ': ' . $err );
 	return false;
-}
-
-/**
- * Gmail sending: like Gmail itself, one email goes to everyone (To, Cc, Bcc), so it lands once in that account's Sent
- * folder and replies thread normally. With one recipient it is tracked for that person; with several, opens and clicks
- * are counted for the email as a whole (a row with kind 'all').
- */
-function cbm_send_gmail( $v, WP_REST_Request $req ) {
-	global $wpdb;
-	$t      = cbm_t();
-	$to     = array_values( $v['to'] );
-	$single = 1 === count( $to );
-	$token  = wp_generate_password( 20, false );
-	$who    = $single ? $to[0] : array( 'first' => 'everyone', 'name' => 'everyone' ); // one shared email: no personal fill-ins
-	$subj   = cbm_fill( $v['subject'], $who, false );
-	$clean  = cbm_fill( $v['html'], $who, true );
-	$body   = str_replace( '%%CBM_TOKEN%%', $token, cbm_fill( $v['tpl'], $who, true ) );
-	$unsub  = cbm_unsub_has( $v['tpl'] );
-	if ( $unsub ) { $body = cbm_unsub_apply( $body, $v['base'], $token ); $clean = cbm_unsub_apply( $clean, $v['base'], $token ); }
-	$doc    = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0">'
-		. '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222222">' . $body . '</div>'
-		. '<img src="' . esc_url( $v['base'] . 'o/' . $token ) . '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0"></body></html>';
-	$bcc = array();
-	foreach ( $to as $r ) if ( 'bcc' === $r['kind'] ) $bcc[] = cbm_addr( $r['name'], $r['email'] );
-	$params = array(
-		'from' => $v['from'], 'subject' => $subj, 'html' => $doc, 'text' => cbm_text( $clean ), 'attachments' => $v['mail_atts'],
-		'toName' => '', 'toEmail' => $v['to_hdr'] ? $v['to_hdr'] : 'undisclosed-recipients:;', 'cbm_extra' => array(),
-	);
-	if ( $v['cc_hdr'] ) $params['cc'] = $v['cc_hdr'];
-	if ( $bcc ) $params['bcc'] = implode( ', ', $bcc );
-	if ( ! $v['to_hdr'] ) $params['cbm_extra']['To'] = 'undisclosed-recipients:;';
-	if ( $unsub ) cbm_unsub_headers( $params, $v['base'], $token );
-	$thread = '';
-	$reply  = (array) json_decode( (string) $req['reply'], true );
-	if ( ! empty( $reply['mid'] ) && preg_match( '/^<[^<>\s]+>$/', $reply['mid'] ) ) {
-		$params['cbm_extra']['In-Reply-To'] = $reply['mid'];
-		$params['cbm_extra']['References']  = trim( preg_replace( '/[^\x21-\x7e ]/', '', (string) ( $reply['refs'] ?? '' ) ) . ' ' . $reply['mid'] );
-		if ( ( $reply['acct'] ?? '' ) === $v['from_email'] && preg_match( '/^[0-9a-f]{6,40}$/i', (string) ( $reply['thread'] ?? '' ) ) ) $thread = $reply['thread'];
-	}
-	$res = cbm_g_send( $v['from_email'], $params, $thread );
-	$ok  = ! is_wp_error( $res );
-	$err = $ok ? null : $res->get_error_message();
-	$wpdb->update( $t['b'], array( 'via' => 'gmail', 'gmail_thread' => $ok ? (string) ( $res['threadId'] ?? '' ) : '' ), array( 'id' => $v['batch'] ) );
-	if ( ! $single ) {
-		$wpdb->insert( $t['m'], array( 'batch_id' => $v['batch'], 'kind' => 'all', 'token' => $token, 'contact_id' => 0, 'email' => '', 'name' => 'Everyone', 'status' => $ok ? 'sent' : 'failed', 'error' => $err, 'activity_id' => 0, 'sent_at' => $v['now'] ) );
-	}
-	$failed = array();
-	foreach ( $to as $i => $r ) {
-		$act = 0;
-		if ( $ok && $r['cid'] && cbm_civi() ) {
-			try {
-				$a   = civicrm_api3( 'Activity', 'create', array( 'activity_type_id' => 'Email', 'status_id' => 'Completed', 'subject' => $subj, 'details' => $clean, 'source_contact_id' => $v['sender'] ? $v['sender'] : $r['cid'], 'target_contact_id' => $r['cid'], 'activity_date_time' => current_time( 'YmdHis' ) ) );
-				$act = (int) $a['id'];
-			} catch ( Exception $e ) {}
-		}
-		$wpdb->insert( $t['m'], array(
-			'batch_id' => $v['batch'], 'kind' => $r['kind'], 'token' => $single ? $token : wp_generate_password( 20, false ), 'contact_id' => $r['cid'], 'email' => $r['email'], 'name' => $r['name'],
-			'status' => $ok ? 'sent' : 'failed', 'error' => $err, 'activity_id' => $act, 'sent_at' => $v['now'],
-		) );
-		if ( ! $ok ) $failed[] = $r['email'];
-	}
-	if ( ! $ok ) return new WP_Error( 'cbm', $err, array( 'status' => 502 ) );
-	return array( 'id' => $v['batch'], 'sent' => count( $to ), 'failed' => $failed, 'via' => 'gmail' );
 }
 
 /** The To field asks who each pasted address belongs to (CiviCRM). → { email: {name, first, last, title, cid} } */
@@ -811,9 +721,15 @@ function cbm_r_person( WP_REST_Request $req ) {
 	$email = sanitize_email( (string) $req['email'] );
 	if ( ! is_email( $email ) ) return new WP_Error( 'cbm', 'That email address is not valid.', array( 'status' => 400 ) );
 	$first = sanitize_text_field( (string) $req['first'] ); $last = sanitize_text_field( (string) $req['last'] ); $title = sanitize_text_field( (string) $req['title'] );
-	if ( '' === $first && '' === $last ) return new WP_Error( 'cbm', 'Please enter a name.', array( 'status' => 400 ) );
+	$more = function_exists( 'cbm_persona_save' ) ? array_filter( array( 'preferred' => $req['preferred'], 'hebrew' => $req['hebrew'], 'spouse' => $req['spouse'], 'family' => $req['family'], 'greeting' => $req['greeting'] ), 'is_string' ) : array(); // persona.php
+	if ( '' === $first && '' === $last && '' === trim( implode( '', $more ) ) ) return new WP_Error( 'cbm', 'Please enter a name.', array( 'status' => 400 ) );
+	if ( function_exists( 'cbm_list_rename' ) && cbm_list_rename( $email, $first, $last, $title ) ) { // someone on a kept list stays there
+		if ( $more ) cbm_persona_save( $email, $more );
+		return array( 'cid' => 0, 'name' => trim( $first . ' ' . $last ), 'first' => $first, 'last' => $last, 'title' => $title );
+	}
 	if ( ! cbm_civi() ) { // 2.4.0: saved in Contacts
 		$cid = cbm_book_save( $email, array( 'first' => $first, 'last' => $last, 'title' => $title, 'source' => 'Emailed from Chabad Mail' ) );
+		if ( $more ) cbm_persona_save( $email, $more );
 		return array( 'cid' => $cid, 'name' => trim( $first . ' ' . $last ), 'first' => $first, 'last' => $last, 'title' => $title );
 	}
 	try {
@@ -823,12 +739,7 @@ function cbm_r_person( WP_REST_Request $req ) {
 		elseif ( 'civi' === cbm_save_mode( $req['save'] ) ) { $c = civicrm_api3( 'Contact', 'create', array_merge( $vals, array( 'contact_type' => 'Individual', 'email' => $email, 'source' => 'CB Mail' ) ) ); $cid = (int) $c['id']; }
 		else { cbm_list_remember( $email, $first, $last, $title ); $cid = 0; }
 	} catch ( Exception $e ) { return new WP_Error( 'cbm', 'CiviCRM did not save it: ' . $e->getMessage(), array( 'status' => 500 ) ); }
+	if ( $more ) cbm_persona_save( $email, $more );
+	if ( function_exists( 'cbm_persona_forget' ) ) cbm_persona_forget( $email );
 	return array( 'cid' => $cid, 'name' => trim( $first . ' ' . $last ), 'first' => $first, 'last' => $last, 'title' => $title );
-}
-
-/** /send: send (or schedule) and, if it came from a saved draft, remove the draft (its files stay for the message). */
-function cbm_r_send_draft( WP_REST_Request $req ) {
-	$res = cbm_r_send( $req );
-	if ( ! is_wp_error( $res ) && (int) $req['draft_id'] && function_exists( 'cbm_draft_delete' ) ) cbm_draft_delete( (int) $req['draft_id'], false );
-	return $res;
 }

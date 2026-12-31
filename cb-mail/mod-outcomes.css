@@ -1,0 +1,29 @@
+/* what happened after a click */
+.cbm-oc { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 20px; padding: 0 0 10px; }
+.cbm-oc h3 { margin: 0 0 10px; padding: 10px 14px; font-size: 13px; font-weight: 600; background: #f8fafd; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.cbm-ocs { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 2px 14px 6px; }
+.cbm-ocs > span { font-size: 13px; color: var(--mut); }
+.cbm-ocs b { display: block; font-size: 22px; line-height: 1.2; font-weight: 600; color: var(--ink); }
+.cbm-ocs .ok b { color: var(--green); }
+.cbm-ocs em { font-style: normal; display: block; color: var(--ink); }
+.cbm-ocs small { display: block; font-size: 12px; }
+.cbm-ocm { margin: 4px 14px 6px; font-size: 12.5px; color: var(--mut); }
+.cbm-ocp, .cbm-ocp ol { list-style: none; margin: 0; padding: 0; }
+.cbm-ocp > li { padding: 10px 14px; border-top: 1px solid var(--line); }
+.cbm-ocp ol { margin-top: 4px; }
+.cbm-ocp ol li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; padding: 3px 0; color: var(--mut); }
+.cbm-ocp ol li svg { width: 15px; height: 15px; flex: 0 0 auto; align-self: center; }
+.cbm-ocp ol li span { min-width: 0; overflow-wrap: anywhere; }
+.cbm-ocp ol li time { margin-left: auto; white-space: nowrap; font-size: 12px; padding-left: 8px; }
+.cbm-ocp ol li b { color: var(--ink); font-weight: 600; }
+.cbm-ocp ol li.ok svg { color: var(--green); }
+.cbm-oc > .cbm-btn2 { margin: 4px 14px 0; }
+.cbm-ocr .cbm-ocs { padding: 4px 0 12px; }
+.cbm-ocrow { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 9px 4px; border-top: 1px solid var(--line); }
+.cbm-ocrow:hover { background: var(--hov); }
+.cbm-ocrow span { min-width: 0; }
+.cbm-ocrow b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cbm-ocrow small { color: var(--mut); font-size: 12px; }
+.cbm-ocrow em { font-style: normal; font-size: 13px; color: var(--green); text-align: right; flex: 0 1 auto; }
+.cbm.dark .cbm-oc h3 { background: transparent; }
+@media (max-width: 782px) { .cbm-ocs { gap: 8px 20px; } .cbm-ocrow { flex-direction: column; align-items: flex-start; gap: 2px; } .cbm-ocrow em { text-align: left; } .cbm-ocrow > span { max-width: 100%; } .cbm-ocrow b { white-space: normal; } .cbm-ocp ol li { flex-wrap: wrap; gap: 0 8px; } .cbm-ocp ol li span { flex: 1 1 70%; } .cbm-ocp ol li time { margin-left: 23px; padding: 0; } }

@@ -165,7 +165,7 @@ Where things connect (all in `cb-mail/`):
 
 The same Chabad Mail, on its own. It answers at its own address (like `mail.yoursite.org`); everything is the same as above except sign-in, settings and the background timer, which it brings along.
 
-**What it needs:** PHP 8.0+ with `mysqli`, `openssl`, `curl`, `mbstring` and `dom` (the installer checks); one **empty MySQL or MariaDB database** and a user with all rights on it; an address of its own (a subdomain is easiest) with **HTTPS**. Apache or LiteSpeed work as they are (the zip has an `.htaccess`); for nginx use `nginx.conf.example`. It can't live in a folder like `yoursite.org/mail/`.
+**What it needs:** PHP 8.0+ with `mysqli`, `openssl`, `curl`, `mbstring` and `dom` (the installer checks); one **empty MySQL or MariaDB database** and a user with all rights on it; an address of its own (a subdomain is easiest) with **HTTPS**. Apache or LiteSpeed work as they are (the zip has an `.htaccess`); for nginx use `nginx.conf.example`. It can't live in a folder like `yoursite.org/mail/`. On a free Oracle server there are [two things to do first](#on-a-free-oracle-server).
 
 1. **Make the address.** In the hosting panel add a subdomain, e.g. `mail.yoursite.org`, with its own empty document root folder (Plesk: Websites & Domains → Add Subdomain; cPanel: Domains → Create A New Domain). Turn on HTTPS (Let's Encrypt). If DNS is at Cloudflare or the registrar, add a record for `mail` like the website's.
 2. **Make the database.** Plesk: Databases → Add Database; cPanel: MySQL Databases. Note the database name, user and password.
@@ -211,6 +211,30 @@ Deactivate and delete the plugin in wp-admin. Its tables (`*_cbm_*`), options (`
 ## Privacy
 
 Contacts, tracking and settings are kept on the Chabad institution's own server. Emails pass through the mail service you use (Gmail, SMTP2GO, Amazon SES or another), like any email does, and that service sees them. Gmail keys are encrypted. The location of an open or click is looked up on the server itself, from downloaded databases; readers' IP addresses are not sent out for the lookup. Phone notifications pass through the browser's push service encrypted for that phone; if one arrives empty, the phone asks the site for the text. Opens and clicks are recorded per person for the Chabad institution's own use. If you connect ChatGPT, what you ask it to look up or send (names, addresses, the email itself, open and click results) goes to ChatGPT; nothing is shared until you connect it.
+
+## On a free Oracle server
+
+A new Oracle Cloud server needs two things that other hosting usually has already.
+
+**1. Open it to visitors.** A new server is closed to the internet, except for signing in to it (SSH). So the app can be installed correctly and its address still doesn't open. There are two locks, and both have to be opened for ports 80 and 443:
+
+- **At Oracle:** Networking → Virtual cloud networks → your network → your subnet → its **security list** → **Add ingress rules**. Source `0.0.0.0/0`, protocol TCP, destination ports `80,443`.
+- **On the server itself.** Ubuntu from Oracle blocks these ports too:
+  ```bash
+  sudo iptables -I INPUT 1 -p tcp -m multiport --dports 80,443 -j ACCEPT
+  sudo netfilter-persistent save
+  ```
+  On Oracle Linux:
+  ```bash
+  sudo firewall-cmd --permanent --add-service=http --add-service=https
+  sudo firewall-cmd --reload
+  ```
+
+Don't remove the rule for port 22, or you lock yourself out, and never open the database port (3306). Then point `mail.yoursite.org` at the server's public IP address with an A record where your DNS is, turn on HTTPS, and open the address from a phone that is not on your Wi-Fi.
+
+If the DNS is at Cloudflare, set **SSL/TLS** there to **Full (strict)** once the server has its own certificate. "Flexible" can make the page reload forever.
+
+**2. Email can't go out the usual way.** Oracle blocks port 25, which servers use to send email by themselves ([Oracle's notice](https://docs.oracle.com/en-us/iaas/releasenotes/changes/f7e95770-9844-43db-916c-6ccbaf2cfe24/index.htm)). So *This server's own mail* and a website without a mail service won't work there. Send from a connected **Gmail** address, or under **Outgoing mail** pick **SMTP2GO** (port 2525) or **Amazon SES** (port 587). Then press **Send me a test email**.
 
 ## Tips for Claude (or another AI)
 

@@ -64,6 +64,7 @@ function cbm_cookie_domain() {
 /** The session cookie. On the own address it is set for the shared domain (see above). */
 function cbm_set_cookie( $tok, $expires = null ) {
 	$o = array( 'expires' => null === $expires ? time() + CBM_SESSION_DAYS * DAY_IN_SECONDS : $expires, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax' );
+	if ( function_exists( 'cbv_on_host' ) && cbv_on_host() && cbm_cookie_domain() ) { setcookie( CBM_COOKIE, '', array( 'expires' => 1 ) + $o ); $o['domain'] = cbm_cookie_domain(); } // Stats: the same cookie as the others, not one of its own that would hide it
 	if ( cbm_on_app_host() && cbm_cookie_domain() ) $o['domain'] = cbm_cookie_domain();
 	setcookie( CBM_COOKIE, $tok, $o );
 }
@@ -72,9 +73,11 @@ function cbm_set_cookie( $tok, $expires = null ) {
 function cbm_session_add( $tok, $uid = 0 ) {
 	$all = array_filter( (array) get_option( 'cbm_sessions', array() ), function ( $x ) { return $x['exp'] > time(); } );
 	uasort( $all, function ( $a, $b ) { return $b['at'] - $a['at']; } );
+	$old = (string) ( $_COOKIE[ CBM_COOKIE ] ?? '' ); if ( '' !== $old ) unset( $all[ hash( 'sha256', $old ) ] ); // the same browser signing in again replaces its old sign-in
 	$all = array_slice( $all, 0, 49, true );
-	$all[ hash( 'sha256', $tok ) ] = array( 'exp' => time() + CBM_SESSION_DAYS * DAY_IN_SECONDS, 'ps' => $uid ? '' : cbm_pass_sig(), 'uid' => (int) $uid, 'at' => time(), 'ip' => cbm_ip(), 'ua' => substr( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 160 ) );
+	$all[ hash( 'sha256', $tok ) ] = apply_filters( 'cbm_session_row', array( 'exp' => time() + CBM_SESSION_DAYS * DAY_IN_SECONDS, 'ps' => $uid ? '' : cbm_pass_sig(), 'uid' => (int) $uid, 'at' => time(), 'ip' => cbm_ip(), 'ua' => substr( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 160 ) ) );
 	update_option( 'cbm_sessions', $all, false );
+	$u = $uid ? get_userdata( $uid ) : null; do_action( 'cbs_signed_in', $u ? $u->user_login . ' (website administrator)' : get_option( 'cbm_user', '' ) . ' (the main sign-in)', cbm_on_app_host() ? 'Chabad Mail' : ( function_exists( 'cbv_on_host' ) && cbv_on_host() ? 'Chabad Stats' : 'Chabad Line' ) ); // one sign-in opens all three
 }
 
 add_filter( 'determine_current_user', function ( $uid ) {
@@ -91,7 +94,7 @@ function cbm_handoff() {
 	header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	header( 'X-Accel-Expires: 0' );
-	$admin = current_user_can( 'manage_options' );
+	$admin = cbm_user_ok( get_current_user_id() );
 
 	// "Connect a Google account" starts in the app but needs the WordPress admin session, which lives on the website.
 	if ( isset( $_GET['gconnect'] ) || isset( $_GET['wp'] ) ) {
@@ -109,7 +112,7 @@ function cbm_handoff() {
 	foreach ( array( 'box', 'compose', 'to', 'app', 'cbm_g', 'out' ) as $k ) if ( isset( $_GET[ $k ] ) ) $q[ $k ] = (string) wp_unslash( $_GET[ $k ] );
 	$t = null;
 	$s = cbm_session();
-	if ( $admin ) { if ( ! $s || (int) ( $s['uid'] ?? 0 ) !== get_current_user_id() ) $t = array( 'uid' => get_current_user_id() ); }
+	if ( $admin ) { if ( ! $s || (int) ( $s['uid'] ?? 0 ) !== get_current_user_id() ) $t = array( 'uid' => get_current_user_id(), 'wp' => function_exists( 'cbm_dev_wp' ) ? cbm_dev_wp() : '' ); }
 	elseif ( $s ) $t = array( 'tok' => (string) $_COOKIE[ CBM_COOKIE ] );
 	if ( $t ) {
 		$k = wp_generate_password( 40, false, false );
@@ -127,9 +130,9 @@ function cbm_sso_in() {
 	$t   = $k ? get_transient( $key ) : false;
 	delete_transient( $key );
 	if ( is_array( $t ) ) {
-		if ( ! empty( $t['uid'] ) && user_can( (int) $t['uid'], 'manage_options' ) ) {
+		if ( ! empty( $t['uid'] ) && cbm_user_ok( (int) $t['uid'] ) ) {
 			$tok = wp_generate_password( 40, false, false );
-			cbm_session_add( $tok, (int) $t['uid'] );
+			$GLOBALS['cbm_wp_ver'] = $t['wp'] ?? ''; cbm_session_add( $tok, (int) $t['uid'] );
 			cbm_set_cookie( $tok );
 		} elseif ( ! empty( $t['tok'] ) && preg_match( '/^[A-Za-z0-9]{40}$/', (string) $t['tok'] ) ) {
 			cbm_set_cookie( (string) $t['tok'] ); // the same session, now known on this address too

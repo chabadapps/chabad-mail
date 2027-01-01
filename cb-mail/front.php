@@ -12,6 +12,9 @@ function cbm_ip() {
 }
 function cbm_pass_sig() { return substr( hash( 'sha256', (string) get_option( 'cbm_pass_hash', '' ) ), 0, 16 ); }
 
+/** May this WordPress user use the apps? An admin, unless the site narrows it down (filter cbm_app_user). */
+function cbm_user_ok( $uid ) { return $uid && user_can( $uid, 'manage_options' ) && apply_filters( 'cbm_app_user', true, (int) ( is_object( $uid ) ? $uid->ID : $uid ) ); }
+
 /** The password session for this request, or false. */
 function cbm_session() {
 	static $s = null;
@@ -23,17 +26,17 @@ function cbm_session() {
 	$h   = hash( 'sha256', $tok );
 	if ( ! isset( $all[ $h ] ) || $all[ $h ]['exp'] <= time() ) return $s;
 	$uid = (int) ( $all[ $h ]['uid'] ?? 0 ); // a WordPress admin signed in on the app's own address (apphost.php)
-	if ( $uid ? user_can( $uid, 'manage_options' ) : ( get_option( 'cbm_pass_hash' ) && $all[ $h ]['ps'] === cbm_pass_sig() ) ) {
+	if ( $uid ? cbm_user_ok( $uid ) : ( get_option( 'cbm_pass_hash' ) && $all[ $h ]['ps'] === cbm_pass_sig() ) ) {
 		$s = array( 'hash' => $h, 'csrf' => hash_hmac( 'sha256', $tok, wp_salt( 'auth' ) ), 'uid' => $uid );
 	}
-	return $s;
+	return $s = apply_filters( 'cbm_session_ok', $s ); // devices.php
 }
 
 /** REST permission: a WordPress admin (with nonce), or a password session sending its X-CBM-Token. */
 function cbm_can() {
-	if ( current_user_can( 'manage_options' ) ) return true;
+	if ( cbm_user_ok( get_current_user_id() ) ) { cbm_dev_touch(); return true; }
 	$s = cbm_session();
-	return $s && hash_equals( $s['csrf'], (string) ( $_SERVER['HTTP_X_CBM_TOKEN'] ?? '' ) );
+	return $s && hash_equals( $s['csrf'], (string) ( $_SERVER['HTTP_X_CBM_TOKEN'] ?? '' ) ) && ( cbm_dev_touch() || true );
 }
 
 /** Per-user setting for WP users; one shared setting for the password sign-in. */
@@ -58,10 +61,10 @@ function cbm_try_password( $user, $pw ) {
 	// 1) a WordPress admin signs in with their normal WordPress username (or email) and password
 	if ( cbm_wp_login() && '' !== trim( $user ) && '' !== $pw ) {
 		$wu = wp_authenticate( trim( $user ), $pw );
-		if ( ! is_wp_error( $wu ) && user_can( $wu, 'manage_options' ) ) {
+		if ( ! is_wp_error( $wu ) && cbm_user_ok( $wu ) ) {
 			delete_transient( $ipk );
 			wp_set_current_user( $wu->ID );
-			if ( cbm_on_app_host() ) { // the app's own address has no WordPress cookie: a Chabad Mail session that remembers this admin (apphost.php)
+			if ( cbm_on_app_host() || ( function_exists( 'cbs_on_host' ) && cbs_on_host() ) || ( function_exists( 'cbv_on_host' ) && cbv_on_host() ) ) { // the app's own address (also Line's and Stats') has no WordPress cookie: a Chabad Mail session that remembers this admin (apphost.php)
 				$tok = wp_generate_password( 40, false, false );
 				cbm_session_add( $tok, $wu->ID );
 				cbm_set_cookie( $tok );
@@ -116,6 +119,7 @@ function cbm_front() {
 	$self = cbm_self();
 
 	if ( isset( $_GET['signout'] ) ) {
+		do_action( 'cbs_signing_out' ); // devices.php: this device gets no more notifications
 		$s = cbm_session();
 		if ( $s ) {
 			$all = (array) get_option( 'cbm_sessions', array() );
@@ -144,7 +148,7 @@ function cbm_front() {
 		else cbm_front_login( $err, sanitize_text_field( wp_unslash( $_POST['cbm_user'] ?? '' ) ) );
 		exit;
 	}
-	if ( current_user_can( 'manage_options' ) ) cbm_front_app( array_filter( array( 'nonce' => wp_create_nonce( 'wp_rest' ), 'admin' => defined( 'CBM_STANDALONE' ) ? admin_url( 'options-general.php?page=cbm-setup' ) : admin_url(), 'signout' => defined( 'CBM_STANDALONE' ) ? $self . '?signout=1' : '' ) ) ); // wp-admin → Mail now opens this page, so link to the dashboard
+	if ( cbm_user_ok( get_current_user_id() ) ) cbm_front_app( array_filter( array( 'nonce' => wp_create_nonce( 'wp_rest' ), 'admin' => defined( 'CBM_STANDALONE' ) ? admin_url( 'options-general.php?page=cbm-setup' ) : admin_url(), 'signout' => defined( 'CBM_STANDALONE' ) ? $self . '?signout=1' : '' ) ) ); // wp-admin → Mail now opens this page, so link to the dashboard
 	elseif ( $s = cbm_session() ) cbm_front_app( array( 'token' => $s['csrf'], 'signout' => $self . '?signout=1' ) );
 	else cbm_front_login( $err, sanitize_text_field( wp_unslash( $_POST['cbm_user'] ?? '' ) ) );
 	exit;
@@ -187,7 +191,7 @@ function cbm_front_app( $extra ) {
 <div id="cbm-app" class="cbm"><div class="cbm-loading">Loading mail…</div></div>
 <script>var CBM = <?php echo wp_json_encode( $c ); ?>;</script>
 <script src="<?php echo esc_url( $u . 'app.js?ver=' . filemtime( $d . 'app.js' ) ); ?>"></script>
-<?php foreach ( cbm_mods( 'js' ) as $f ) echo '<script src="' . esc_url( $u . $f . '?ver=' . filemtime( $d . $f ) ) . '"></script>' . "\n"; ?>
+<?php if ( is_file( $d . 'tour.js' ) ) echo '<script src="' . esc_url( $u . 'tour.js?ver=' . filemtime( $d . 'tour.js' ) ) . '"></script>' . "\n"; if ( is_file( $d . 'devices.js' ) ) echo '<script src="' . esc_url( $u . 'devices.js?ver=' . filemtime( $d . 'devices.js' ) ) . '"></script>' . "\n"; foreach ( cbm_mods( 'js' ) as $f ) echo '<script src="' . esc_url( $u . $f . '?ver=' . filemtime( $d . $f ) ) . '"></script>' . "\n"; ?>
 </body></html>
 <?php
 }
@@ -257,6 +261,7 @@ input.txt:focus { border-color: var(--maroon); background: #fff; box-shadow: 0 0
 			<button type="button" id="cbm-eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
 		</div>
 		<button class="go" type="submit">Sign in</button>
+		<?php if ( function_exists( 'cbs_in_form' ) ) cbs_in_form(); // signin.php ?>
 	</form>
 	<?php if ( defined( 'CBM_STANDALONE' ) ) : ?>
 	<p class="foot"><?php echo esc_html( get_bloginfo( 'name' ) ); ?><br><a href="<?php echo esc_url( admin_url( 'reset.php' ) ); ?>">Forgot your password?</a></p>

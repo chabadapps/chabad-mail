@@ -57,6 +57,11 @@ function cbm_vapid_auth( $endpoint ) {
 /* ---------- devices ---------- */
 function cbm_push_subs() { $s = get_option( 'cbm_push_subs', array() ); return is_array( $s ) ? $s : array(); }
 function cbm_push_save( $s ) { update_option( 'cbm_push_subs', $s, false ); }
+/** Change the list one at a time and from what is there now: sending takes seconds, and a phone that was added or signed out meanwhile must stay so. $f gets the list and gives it back; null = no change. */
+function cbm_push_edit( $f ) {
+	global $wpdb; $wpdb->get_var( "SELECT GET_LOCK('cbm_push_subs', 8)" ); wp_cache_delete( 'cbm_push_subs', 'options' );
+	try { $s = $f( cbm_push_subs() ); if ( is_array( $s ) ) cbm_push_save( $s ); } finally { $wpdb->query( "SELECT RELEASE_LOCK('cbm_push_subs')" ); }
+}
 
 function cbm_b64u_dec( $s ) { return (string) base64_decode( strtr( (string) $s, '-_', '+/' ) ); }
 /** Standard Web Push encryption (RFC 8291, "aes128gcm"): only the phone that owns $p256dh/$auth can read $plain. PHP openssl only. */
@@ -105,12 +110,10 @@ function cbm_push_wake( $id ) {
 	else { $headers['Content-Length'] = '0'; $upto = 0; }
 	$r = wp_remote_post( $subs[ $id ]['endpoint'], array( 'timeout' => 10, 'headers' => $headers, 'body' => $body ) );
 	$code = is_wp_error( $r ) ? 0 : (int) wp_remote_retrieve_response_code( $r );
-	$subs = cbm_push_subs();
-	if ( ! isset( $subs[ $id ] ) ) return false;
-	if ( in_array( $code, array( 404, 410 ), true ) ) { unset( $subs[ $id ] ); cbm_push_save( $subs ); return false; }
+	if ( in_array( $code, array( 404, 410 ), true ) ) { cbm_push_edit( function ( $s ) use ( $id ) { if ( ! isset( $s[ $id ] ) ) return null; unset( $s[ $id ] ); return $s; } ); return false; }
 	if ( $code >= 200 && $code < 300 ) {
 		if ( $upto ) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . cbm_push_table() . ' WHERE sub_id = %s AND id <= %d', $id, $upto ) ); // delivered inside the push
-		$subs[ $id ]['last_ok'] = time(); cbm_push_save( $subs ); return true;
+		cbm_push_edit( function ( $s ) use ( $id ) { if ( ! isset( $s[ $id ] ) ) return null; $s[ $id ]['last_ok'] = time(); return $s; } ); return true;
 	}
 	return false;
 }
@@ -168,7 +171,7 @@ add_action( 'init', function () {
 		$ep  = (string) ( $sub['endpoint'] ?? '' );
 		$subs = cbm_push_subs();
 		if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && strlen( $ep ) > 40 ) foreach ( $subs as $k => $s ) if ( hash_equals( (string) $s['endpoint'], $ep ) ) { $id = $k; break; }
-		if ( $id ) { $secret = (string) $subs[ $id ]['secret']; if ( cbm_push_keys_in( $subs[ $id ], $sub ) ) cbm_push_save( $subs ); }
+		if ( $id ) { $secret = (string) $subs[ $id ]['secret']; if ( cbm_push_keys_in( $subs[ $id ], $sub ) ) cbm_push_edit( function ( $l ) use ( $id, $sub ) { if ( ! isset( $l[ $id ] ) ) return null; cbm_push_keys_in( $l[ $id ], $sub ); return $l; } ); }
 	} else {
 		foreach ( cbm_push_subs() as $k => $s ) if ( hash_equals( (string) $s['secret'], $m[1] ) ) { $id = $k; break; }
 	}
@@ -208,13 +211,11 @@ function cbm_push_r_sub( WP_REST_Request $req ) {
 	$sub = (array) json_decode( (string) $req['sub'], true );
 	$ep  = esc_url_raw( (string) ( $sub['endpoint'] ?? '' ) );
 	if ( ! $ep || ! preg_match( '#^https://#', $ep ) ) return new WP_Error( 'cbm', 'The phone did not give a push address.', array( 'status' => 400 ) );
-	$subs = cbm_push_subs();
-	foreach ( $subs as $k => $s ) if ( $s['endpoint'] === $ep ) unset( $subs[ $k ] ); // same device again
 	$id = substr( md5( $ep ), 0, 16 );
-	$subs[ $id ] = array( 'endpoint' => $ep, 'secret' => wp_generate_password( 32, false ), 'prefs' => cbm_push_prefs_in( $req ), 'ua' => substr( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 160 ), 'created' => time(), 'last_ok' => 0 ) + (array) apply_filters( 'cbm_push_sub', array(), $req );
-	cbm_push_keys_in( $subs[ $id ], $sub ); cbm_push_whose( $subs[ $id ] );
-	cbm_push_save( $subs );
-	return array( 'id' => $id, 'secret' => $subs[ $id ]['secret'] );
+	$row = array( 'endpoint' => $ep, 'secret' => wp_generate_password( 32, false ), 'prefs' => cbm_push_prefs_in( $req ), 'ua' => substr( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 160 ), 'created' => time(), 'last_ok' => 0 ) + (array) apply_filters( 'cbm_push_sub', array(), $req );
+	cbm_push_keys_in( $row, $sub ); cbm_push_whose( $row );
+	cbm_push_edit( function ( $l ) use ( $id, $ep, $row ) { foreach ( $l as $k => $s ) if ( $s['endpoint'] === $ep ) unset( $l[ $k ] ); /* same device again */ $l[ $id ] = $row; return $l; } );
+	return array( 'id' => $id, 'secret' => $row['secret'] );
 }
 /** Every time the app opens it sends its subscription again: we keep the phone's keys current and hand the secret back, so a device that lost either repairs itself. */
 function cbm_push_r_refresh( WP_REST_Request $req ) {
@@ -226,7 +227,7 @@ function cbm_push_r_refresh( WP_REST_Request $req ) {
 	$was = $subs[ $id ];
 	cbm_push_keys_in( $subs[ $id ], $sub ); cbm_push_whose( $subs[ $id ] );
 	$subs[ $id ] = apply_filters( 'cbm_push_refresh', $subs[ $id ] );
-	if ( $subs[ $id ] !== $was ) cbm_push_save( $subs );
+	if ( $subs[ $id ] !== $was ) { $row = $subs[ $id ]; cbm_push_edit( function ( $l ) use ( $id, $row ) { if ( ! isset( $l[ $id ] ) ) return null; $l[ $id ] = array( 'last_ok' => $l[ $id ]['last_ok'] ?? 0 ) + $row; return $l; } ); }
 	return array( 'on' => true, 'id' => $id, 'secret' => $subs[ $id ]['secret'] );
 }
 function cbm_push_r_prefs( WP_REST_Request $req ) {
@@ -234,10 +235,10 @@ function cbm_push_r_prefs( WP_REST_Request $req ) {
 	if ( ! isset( $subs[ $id ] ) ) return new WP_Error( 'cbm', 'Notifications are off on this device.', array( 'status' => 404 ) );
 	$p = (array) json_decode( (string) $req['prefs'], true ); $n = cbm_push_prefs_in( $req );
 	if ( ! array_key_exists( 'hide', $p ) ) $n['hide'] = ! empty( $subs[ $id ]['prefs']['hide'] ); // not in this request: unchanged
-	$subs[ $id ]['prefs'] = $n; cbm_push_save( $subs );
+	cbm_push_edit( function ( $l ) use ( $id, $n ) { if ( ! isset( $l[ $id ] ) ) return null; $l[ $id ]['prefs'] = $n; return $l; } );
 	return array( 'ok' => true );
 }
-function cbm_push_r_unsub( WP_REST_Request $req ) { $subs = cbm_push_subs(); unset( $subs[ (string) $req['id'] ] ); cbm_push_save( $subs ); return array( 'ok' => true ); }
+function cbm_push_r_unsub( WP_REST_Request $req ) { $id = (string) $req['id']; cbm_push_edit( function ( $l ) use ( $id ) { if ( ! isset( $l[ $id ] ) ) return null; unset( $l[ $id ] ); return $l; } ); return array( 'ok' => true ); }
 function cbm_push_r_test( WP_REST_Request $req ) {
 	global $wpdb;
 	$id = (string) $req['id']; $subs = cbm_push_subs();

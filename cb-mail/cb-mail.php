@@ -225,6 +225,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 if ( is_file( __DIR__ . '/local.php' ) ) require_once __DIR__ . '/local.php';
 require_once __DIR__ . '/apphost.php'; // the app's own address, like mail.yourdomain.org (optional; Settings → Chabad Mail)
 require_once __DIR__ . '/front.php';
+require_once __DIR__ . '/devices.php'; // Settings → Signed-in devices
 require_once __DIR__ . '/track.php';
 require_once __DIR__ . '/crm.php'; // 2.4.0: Contacts — CiviCRM when the site has it, otherwise Chabad Mail's own contact book
 require_once __DIR__ . '/mailer.php'; // 2.4.0: sending without CiviCRM (website email, SMTP2GO, Amazon SES or any mail server)

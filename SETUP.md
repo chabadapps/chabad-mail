@@ -105,6 +105,7 @@ All in **Settings → Chabad Mail**.
 - **WordPress admins sign in with their normal WordPress username (or email) and password.** You don't need anything else. (Without WordPress: each person has their own email and password; see [below](#without-wordpress).)
 - *Optional:* for staff without a WordPress account, set a **team username and password** in Settings → Chabad Mail (at least 10 characters). Changing it signs everyone out.
 - Five wrong tries from one place pause sign-in for 15 minutes.
+- **Settings → Signed-in devices** lists every phone and computer that opened Chabad Mail and can sign one out. A device that came in through WordPress is then signed out of WordPress too.
 
 ## 8. Caching and security plugins (important)
 

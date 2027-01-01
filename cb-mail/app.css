@@ -925,3 +925,10 @@ button.pp-em:hover, a.pp-em:hover { background: var(--hov); }
 @media (max-width: 760px) { .cbm-outb { right: 16px; bottom: 76px; } }
 .cbm:has(.cbm-cw.min) .cbm-outb { bottom: 56px; }
 .cbm-ver { text-align: center; margin: 14px 0 0; }
+
+/* the first new email: several people, "Send separately" (app.js, sepTip) */
+.cbm-septip > div { width: 440px; max-height: 100%; overflow: auto; } .cbm-septip h2 { font-weight: 500; } .cbm-septip p, .cbm-septip li { font-size: 14px; line-height: 1.5; color: inherit; } .cbm-septip ul { margin: 0; padding-left: 20px; } .cbm-septip li { margin: 0 0 6px; }
+.cbm-septip .st-pic { margin: 12px 0 14px; padding: 14px 16px; border-radius: 12px; background: #f2f6fc; color: #1f1f1f; } .cbm-septip .st-pic > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #d5dbe5; }
+.cbm-septip .st-pic small { font-size: 13px; color: #5f6368; } .cbm-septip .st-pic b { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border: 1px solid #c4c7c5; border-radius: 16px; background: #fff; font-weight: 500; font-size: 13px; } .cbm-septip .st-pic i { width: 22px; height: 22px; border-radius: 50%; background: #8a1538; color: #fff; font: 500 12px/22px inherit; font-style: normal; text-align: center; } .cbm-septip .st-pic b + b i { background: #1b4580; }
+.cbm-septip .st-pic span { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 500; } .cbm-septip .st-pic span svg { width: 18px; height: 18px; padding: 1px; border-radius: 3px; background: #0b57d0; fill: #fff; color: #fff; }
+.cbm.dark .cbm-septip .st-pic { background: #2b2d31; color: #e3e3e3; } .cbm.dark .cbm-septip .st-pic > div { border-color: #5f6368; } .cbm.dark .cbm-septip .st-pic small { color: #c4c7c5; } .cbm.dark .cbm-septip .st-pic b { background: #1b1c1e; border-color: #8e918f; }

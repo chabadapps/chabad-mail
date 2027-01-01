@@ -160,6 +160,7 @@
 			'<button class="cbm-nav" id="cbm-accts" type="button">' + ic('acct') + '<span>Accounts</span></button>' +
 			'<button class="cbm-nav" id="cbm-sig" type="button">' + ic('sig') + '<span>Signature</span></button>' +
 			'<button class="cbm-nav" id="cbm-notif" type="button">' + ic('bell') + '<span>Notifications</span></button>' +
+			(document.body.classList.contains('wp-admin') ? '' : '<button class="cbm-nav" data-cbtour type="button">' + ic('book') + '<span>Take the tour</span></button>') +
 			'<button class="cbm-nav cbm-install" id="cbm-install" type="button">' + ic('down') + '<span>Install app</span></button>' +
 			(C.signout ? '<a class="cbm-nav cbm-out" href="' + esc(C.signout) + '">' + ic('out') + '<span>Sign out</span></a>' : '') +
 			(C.admin ? '<a class="cbm-nav cbm-out" href="' + esc(C.admin) + '">' + ic(SA() ? 'tpl' : 'back') + '<span>' + (SA() ? 'Setup' : 'WordPress admin') + '</span></a>' : '') +
@@ -520,6 +521,29 @@
 		(CW.f.to.list.length ? (CW.subj.value ? CW.ed : CW.subj) : CW.f.to.input).focus();
 		if (CW.f.to.list.length && CW.subj.value) placeCaretStart(CW.ed);
 		fire('compose', CW, d);
+		if (!d.reply && !d.draftId) sepTip(CW);
+	}
+	/* The first new email in this browser: you can write to several people, and "Send separately" gives each of them their own copy. */
+	function sepTip(cw) {
+		var KEY = 'cbm-tip-sep' + (window.CBTOUR_ID || '');
+		try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+		if (window.CBTOUR_ON) { setTimeout(function () { if (cw.el.isConnected) sepTip(cw); }, 1000); return; } // after the tour (tour.js)
+		if ($('.cbm-dlg')) return;
+		var auto = SET().sep === undefined || !!+SET().sep, d = document.createElement('div'); d.className = 'cbm-dlg cbm-septip';
+		d.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="cbm-st-h" aria-describedby="cbm-st-p"><h2 id="cbm-st-h">Writing to more than one person?</h2>' +
+			'<div class="st-pic" aria-hidden="true"><div><small>To</small><b><i>S</i>Sarah</b><b><i>D</i>David</b></div><span><svg viewBox="0 0 24 24"><path d="M9 16.170L4.830 12l-1.420 1.410L9 19 21 7l-1.410-1.410z"/></svg>Send separately</span></div>' +
+			'<p id="cbm-st-p">Add two or more email addresses in <b>To</b>, and <b>Send separately</b> shows up at the bottom' + (auto ? ', already checked' : '') + '.</p>' +
+			'<ul><li><b>Checked:</b> each person gets their own email. Nobody sees who else got it, and you see who opened it.</li><li><b>Not checked:</b> one email to everyone, and they see each other’s addresses.</li></ul>' +
+			'<div class="row"><button type="button" class="cbm-send" data-ok>Got it</button></div></div>';
+		var done = function () {
+			try { localStorage.setItem(KEY, '1'); } catch (e) {}
+			d.remove(); document.removeEventListener('keydown', key, true);
+			if (cw.el.isConnected) (cw.f.to.list.length ? cw.subj : cw.f.to.input).focus();
+		};
+		var key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(); } else if (e.key === 'Tab') { e.preventDefault(); $('[data-ok]', d).focus(); } };
+		document.addEventListener('keydown', key, true);
+		d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-ok]')) done(); });
+		app.appendChild(d); $('[data-ok]', d).focus();
 	}
 	function showRow(k, focus) {
 		CW.f[k].row.hidden = false;
@@ -1405,9 +1429,11 @@
 			row('Quiet hours', 'Every day between these times, for example overnight', chk('quiet_on', +st.quiet_on)) +
 			row('Quiet from … to', '', '<span class="cbm-times"><input type="time" data-s="quiet_from" step="900" value="' + esc(st.quiet_from || '22:00') + '" aria-label="Quiet from"><input type="time" data-s="quiet_to" step="900" value="' + esc(st.quiet_to || '07:00') + '" aria-label="Quiet until"></span>') +
 			fireHtml('settings', 'notifications', { row: row, chk: chk, opt: opt, st: st }) +
+			(window.CBDEV ? '<div class="cbm-setsec">Signed-in devices</div><div data-dev></div>' : '') +
 			'<div class="cbm-setsec">More</div><div class="cbm-setlinks"><button type="button" class="cbm-btn2 sm" data-go="sig">' + ic('sig') + 'Signature</button><button type="button" class="cbm-btn2 sm" data-go="notif">' + ic('bell') + 'Notifications</button><button type="button" class="cbm-btn2 sm" data-go="accts">' + ic('acct') + 'Accounts</button></div>' +
 			'<p class="small cbm-setmsg">Changes save by themselves.</p><div class="row"><button type="button" class="cbm-send" data-x>Done</button></div>' + (S.boot.ver ? '<p class="small cbm-ver">Chabad Mail<br>Version ' + esc(S.boot.ver) + '</p>' : '') + '</div>';
 		app.appendChild(d);
+		if (window.CBDEV) window.CBDEV($('[data-dev]', d), { get: function () { return api('devices?app=mail'); }, post: function (o) { o.app = 'mail'; return api('devices', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); } });
 		fire('settingsOpen', d);
 		var msg = $('.cbm-setmsg', d), tmr;
 		var save = function (k, v) {
@@ -1993,19 +2019,20 @@
 	   "Install app"), offer to turn notifications on. "Not now" asks again in a week; after 3 times it stops (Menu → Notifications still works). */
 	function isApp() { try { return (window.matchMedia && ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; })) || navigator.standalone === true; } catch (e) { return false; } }
 	function notifAsk(force) {
-		if (!isApp() || !pushOk() || Notification.permission === 'denied' || $('.cbm-notifask')) return;
+		if (window.CBTOUR_ON) { setTimeout(function () { notifAsk(force); }, 1500); return; } // after the tour (tour.js)
+		if (!pushOk() || document.body.classList.contains('wp-admin') || Notification.permission !== 'default' && !(isApp() && Notification.permission === 'granted') || $('.cbm-notifask')) return;
 		var has = null, ask = null;
 		try { has = localStorage.getItem('cbm-push-id'); ask = JSON.parse(localStorage.getItem('cbm-push-ask') || 'null'); } catch (e) {}
 		if (has) return;
 		if (!force && ask && (ask.n >= 3 || Date.now() - ask.t < 7 * 864e5)) return;
 		api('push').then(function (info) {
-			if ($('.cbm-dlg') || CW) { setTimeout(function () { notifAsk(force); }, 60000); return; } // busy (writing, another popup): try again in a minute
+			if ($('.cbm-dlg') || CW || document.visibilityState !== 'visible') { setTimeout(function () { notifAsk(force); }, 60000); return; } // busy (writing, another popup): try again in a minute
 			S.pushKey = info.key;
 			var phone = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'computer';
 			var d = document.createElement('div'); d.className = 'cbm-dlg cbm-notifask';
-			d.innerHTML = '<div role="dialog" tabindex="-1" aria-labelledby="cbm-na-h"><span class="cbm-na-ic">' + ic('bell') + '</span><h2 id="cbm-na-h">Turn on notifications?</h2>' +
-				'<p>Get a notification on this ' + phone + ' when someone opens an email you sent or clicks a link in it. (New mail can be switched on too, in Settings.)</p>' +
-				'<div class="row"><button type="button" class="cbm-btn2" data-later>Not now</button><button type="button" class="cbm-send" data-yes>Turn on</button></div></div>';
+			d.innerHTML = '<div role="dialog" tabindex="-1" aria-labelledby="cbm-na-h"><span class="cbm-na-ic">' + ic('bell') + '</span><h2 id="cbm-na-h">Know when someone opens your email</h2>' +
+				'<p>Chabad Mail sends a notification to this ' + phone + ' when someone opens an email you sent or clicks a link in it, so you can follow up at the right moment. You can turn on new mail too, in Settings.</p>' + (Notification.permission === 'default' ? '<p>Next, your browser asks. Press <b>Allow</b>.</p>' : '') +
+				'<div class="row"><button type="button" class="cbm-btn2" data-later>Not now</button><button type="button" class="cbm-send" data-yes>Continue</button></div></div>';
 			var later = function () { try { localStorage.setItem('cbm-push-ask', JSON.stringify({ t: Date.now(), n: ((ask && ask.n) || 0) + 1 })); } catch (e) {} d.remove(); };
 			d.addEventListener('click', function (e) {
 				if (e.target === d || e.target.closest('[data-later]')) { later(); return; }
@@ -2916,7 +2943,7 @@
 		phoneBits(); rowSwipe();
 		try { S.push = !!localStorage.getItem('cbm-push-id'); } catch (e) {}
 		setTimeout(pushRefresh, 2500);
-		if (isApp()) setTimeout(notifAsk, 1500); // only inside the installed app
+		setTimeout(notifAsk, 1500); // the app and the browser
 		if (/[?&]compose=1/.test(location.search)) { var to0 = new URLSearchParams(location.search).get('to') || ''; compose(/^[^\s@"<>?&]+@[^\s@"<>?&]+$/.test(to0) ? { to: [{ email: to0, name: '' }] } : undefined); } // app shortcut: New message
 		if (/[?&](box|compose|app)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 		if (isApp()) leaveGuard();

@@ -26,6 +26,8 @@ Chabad institutions. You don't need to be a programmer, but someone has to insta
 - **Follow-up reminders**, like "if they haven't replied in three days".
 - **Sender health** shows bounces, complaints and problems with your domain, and what to do about them.
 - **Also:** labels, keyboard shortcuts, split view, drafts, templates, signatures, snooze, unsubscribe links and reports.
+- **Signed-in devices:** a list of every phone and computer that opened the app, with a way to sign one out.
+- **A short tour** the first time the app opens.
 - **Phone app** with notifications. Choose them for each email, or get one daily summary.
 - **Writing help (optional):** Claude can draft, shorten or translate an email with your own Claude key. You approve every word before it is used, and you set the monthly limit.
 - **ChatGPT (optional):** ask it to write and send an email.
